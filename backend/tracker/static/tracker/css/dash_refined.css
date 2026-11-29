@@ -6,21 +6,53 @@
 
 /* ── KEYFRAME ANIMATIONS ── */
 @keyframes shimmerIn {
-    0% { opacity: 0; transform: translateY(8px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
+
 @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
-    50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12); }
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
+    }
 }
+
 @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
+
 @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 :root {
@@ -849,7 +881,7 @@ html[data-theme="dark"] .tab.active {
 }
 
 /* White CTA override inside Splits dark blue card */
-.hero > button[onclick*="splitModal"] {
+.hero>button[onclick*="splitModal"] {
     background: #FFFFFF !important;
     color: #1D4ED8 !important;
     border: none !important;
@@ -858,7 +890,7 @@ html[data-theme="dark"] .tab.active {
     transition: all 0.18s ease !important;
 }
 
-.hero > button[onclick*="splitModal"]:hover {
+.hero>button[onclick*="splitModal"]:hover {
     transform: translateY(-1px);
     box-shadow: 0 12px 30px rgba(7, 15, 42, 0.34) !important;
 }
@@ -1297,18 +1329,52 @@ html[data-theme="dark"] .mb-pill.active {
     gap: 8px;
 }
 
-.txn-kpi-lbl { font-size: 13px; font-weight: 600; }
-.txn-kpi-val { font-size: 28px; }
-.search-input-clean, .month-picker-clean { font-size: 15px; }
-.ftag { padding: 8px 16px; font-size: 13.5px; border-radius: 10px; }
-.export-btn { padding: 10px 18px; font-size: 13.5px; border-radius: 11px; }
+.txn-kpi-lbl {
+    font-size: 13px;
+    font-weight: 600;
+}
 
-.txn-icon { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-.txn-cat { font-size: 15px; }
-.txn-note { font-size: 13px; }
+.txn-kpi-val {
+    font-size: 28px;
+}
+
+.search-input-clean,
+.month-picker-clean {
+    font-size: 15px;
+}
+
+.ftag {
+    padding: 8px 16px;
+    font-size: 13.5px;
+    border-radius: 10px;
+}
+
+.export-btn {
+    padding: 10px 18px;
+    font-size: 13.5px;
+    border-radius: 11px;
+}
+
+.txn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.txn-cat {
+    font-size: 15px;
+}
+
+.txn-note {
+    font-size: 13px;
+}
 
 /* ── NOTES, GOALS, SPLITS CARDS ── */
-.note-card, .goal-card, .split-card {
+.note-card,
+.goal-card,
+.split-card {
     background: var(--surface2);
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -1316,15 +1382,27 @@ html[data-theme="dark"] .mb-pill.active {
     transition: all 0.22s ease;
 }
 
-.note-card:hover, .goal-card:hover, .split-card:hover {
+.note-card:hover,
+.goal-card:hover,
+.split-card:hover {
     box-shadow: var(--shadow-sm);
     border-color: var(--border2);
     transform: translateY(-2px);
 }
 
-.note-content { font-size: 15.5px; line-height: 1.6; }
-.goal-name, .split-name { font-size: 18px; }
-.split-total { font-size: 28px; }
+.note-content {
+    font-size: 15.5px;
+    line-height: 1.6;
+}
+
+.goal-name,
+.split-name {
+    font-size: 18px;
+}
+
+.split-total {
+    font-size: 28px;
+}
 
 .empty-workspace {
     border-radius: 18px;
@@ -1332,8 +1410,15 @@ html[data-theme="dark"] .mb-pill.active {
     background: linear-gradient(180deg, var(--surface2) 0%, rgba(37, 99, 235, 0.04) 100%);
 }
 
-.ew-title { font-size: 21px; }
-.ew-sub { font-size: 14.5px; line-height: 1.5; }
+.ew-title {
+    font-size: 21px;
+}
+
+.ew-sub {
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
 .ew-cta {
     border-radius: 12px;
     padding: 13px 26px;
@@ -1349,19 +1434,45 @@ html[data-theme="dark"] .mb-pill.active {
 }
 
 /* ── AI COACH & CHAT ── */
-.ai-banner, .ai-inline-head {
+.ai-banner,
+.ai-inline-head {
     background: linear-gradient(135deg, #0C1E56 0%, #1748B0 54%, #2563EB 100%) !important;
     border-radius: var(--radius);
     box-shadow: 0 8px 24px rgba(29, 78, 216, 0.22), 0 20px 48px rgba(12, 30, 86, 0.14);
 }
 
-.ai-banner { padding: 28px 30px; }
-.ai-banner-label { font-size: 12px; }
-.ai-banner-msg { font-size: 17.5px; }
-.ai-inline-head { border-radius: 0 !important; box-shadow: none !important; }
-.ai-inline-msgs .ai-bubble { font-size: 15.5px; }
-.ai-inline-chips .ai-chip { font-size: 13.5px; padding: 10px 18px; border-radius: 11px; }
-.ai-inline-input-row .ai-input { font-size: 15px; padding: 14px 20px; border-radius: 14px; }
+.ai-banner {
+    padding: 28px 30px;
+}
+
+.ai-banner-label {
+    font-size: 12px;
+}
+
+.ai-banner-msg {
+    font-size: 17.5px;
+}
+
+.ai-inline-head {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.ai-inline-msgs .ai-bubble {
+    font-size: 15.5px;
+}
+
+.ai-inline-chips .ai-chip {
+    font-size: 13.5px;
+    padding: 10px 18px;
+    border-radius: 11px;
+}
+
+.ai-inline-input-row .ai-input {
+    font-size: 15px;
+    padding: 14px 20px;
+    border-radius: 14px;
+}
 
 .ai-coach-prompts-card .cat-item {
     background: var(--surface2) !important;
@@ -1884,15 +1995,48 @@ html[data-theme="dark"] .set-segmented-pill .set-seg-btn.active {
     height: 20px;
 }
 
-.set-icon-tile--green { background: linear-gradient(135deg, var(--green-bg), rgba(5, 150, 105, 0.04)); color: var(--green); box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08); }
-.set-icon-tile--amber { background: linear-gradient(135deg, var(--amber-bg), rgba(217, 119, 6, 0.04)); color: var(--amber); box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08); }
-.set-icon-tile--rose { background: linear-gradient(135deg, var(--red-bg), rgba(220, 38, 38, 0.04)); color: var(--red); box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08); }
-.set-icon-tile--indigo { background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.04)); color: #6366F1; box-shadow: 0 2px 6px rgba(99, 102, 241, 0.08); }
-.set-icon-tile--cyan { background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(6, 182, 212, 0.04)); color: #0891B2; box-shadow: 0 2px 6px rgba(6, 182, 212, 0.08); }
-.set-icon-tile--blue { background: linear-gradient(135deg, var(--primary-l), rgba(37, 99, 235, 0.05)); color: var(--primary); }
+.set-icon-tile--green {
+    background: linear-gradient(135deg, var(--green-bg), rgba(5, 150, 105, 0.04));
+    color: var(--green);
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+}
 
-html[data-theme="dark"] .set-icon-tile--indigo { color: #818CF8; }
-html[data-theme="dark"] .set-icon-tile--cyan { color: #22D3EE; }
+.set-icon-tile--amber {
+    background: linear-gradient(135deg, var(--amber-bg), rgba(217, 119, 6, 0.04));
+    color: var(--amber);
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08);
+}
+
+.set-icon-tile--rose {
+    background: linear-gradient(135deg, var(--red-bg), rgba(220, 38, 38, 0.04));
+    color: var(--red);
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);
+}
+
+.set-icon-tile--indigo {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.04));
+    color: #6366F1;
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.08);
+}
+
+.set-icon-tile--cyan {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(6, 182, 212, 0.04));
+    color: #0891B2;
+    box-shadow: 0 2px 6px rgba(6, 182, 212, 0.08);
+}
+
+.set-icon-tile--blue {
+    background: linear-gradient(135deg, var(--primary-l), rgba(37, 99, 235, 0.05));
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .set-icon-tile--indigo {
+    color: #818CF8;
+}
+
+html[data-theme="dark"] .set-icon-tile--cyan {
+    color: #22D3EE;
+}
 
 .set-switch {
     width: 50px;
@@ -1906,7 +2050,7 @@ html[data-theme="dark"] .set-icon-tile--cyan { color: #22D3EE; }
     top: 3px;
 }
 
-.set-switch input:checked + .set-slider::before {
+.set-switch input:checked+.set-slider::before {
     transform: translateX(22px);
 }
 
@@ -2125,8 +2269,14 @@ html[data-theme="dark"] .set-icon-tile--cyan { color: #22D3EE; }
     box-shadow: 0 4px 14px rgba(37, 211, 102, 0.28);
 }
 
-.set-wa-meta strong { font-size: 18px; }
-.set-wa-meta p { font-size: 14px; line-height: 1.55; }
+.set-wa-meta strong {
+    font-size: 18px;
+}
+
+.set-wa-meta p {
+    font-size: 14px;
+    line-height: 1.55;
+}
 
 .set-wa-guide {
     margin-top: 18px;
@@ -2233,6 +2383,7 @@ html[data-theme="dark"] .set-icon-tile--cyan { color: #22D3EE; }
 
 /* ── RESPONSIVE BREAKPOINTS ── */
 @media (max-width: 1080px) {
+
     .set-pane-grid,
     .set-pane-grid--even,
     .set-sec-posture,
@@ -3122,4 +3273,1797 @@ html[data-theme="dark"] .card:hover {
     height: 42px !important;
     font-size: 14px !important;
     border-radius: 10px !important;
+}
+
+/* ==========================================================================
+   V7 HIGH-CRAFT FINTECH POLISH
+   Refined canvas contrast, crisp input focus rings, smoother chart &
+   ledger density, and cohesive dark-mode surfaces.
+   ========================================================================== */
+:root {
+    --bg: #F1F5FB;
+    --surface: #FFFFFF;
+    --surface2: #F8FAFD;
+    --surface3: #EDF2FA;
+    --border: rgba(15, 23, 42, 0.08);
+    --border2: rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="dark"] {
+    --bg: #070B14;
+    --surface: #0F172A;
+    --surface2: #162036;
+    --surface3: #1E293B;
+    --border: rgba(148, 163, 184, 0.12);
+    --border2: rgba(148, 163, 184, 0.22);
+}
+
+.dash-stage {
+    background-color: var(--bg) !important;
+    border-top-left-radius: 22px !important;
+    border-bottom-left-radius: 22px !important;
+}
+
+.form-input,
+.form-select {
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
+    padding: 9px 12px !important;
+    border: 1px solid var(--border2) !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.form-input:focus,
+.form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--primary-l) !important;
+    outline: none !important;
+}
+
+.overlay {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+}
+
+.analytics-split {
+    gap: 18px !important;
+    align-items: center !important;
+}
+
+.txn-controls-bar {
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+}
+
+.txn-search-box,
+.txn-month-box {
+    height: 38px !important;
+    border-radius: 10px !important;
+    padding: 0 12px !important;
+}
+
+.search-input-clean,
+.month-picker-clean {
+    font-size: 13px !important;
+}
+
+/* ==========================================================================
+   V8 VISUAL UPGRADE — FROSTED TOPBAR, SPOTLIGHT CONTAINERS & MESH DEPTH
+   ========================================================================== */
+
+/* Frosted Glass Topbar Card */
+.dash-topbar {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 15px !important;
+    padding: 12px 18px !important;
+    margin-bottom: 16px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="dark"] .dash-topbar {
+    background: rgba(15, 23, 42, 0.82) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Sleek Gradient Tip Strip */
+.tip-section {
+    background: linear-gradient(95deg, rgba(37, 99, 235, 0.08) 0%, rgba(99, 102, 241, 0.05) 50%, var(--surface) 100%) !important;
+    border: 1px solid rgba(37, 99, 235, 0.16) !important;
+    border-left: 3.5px solid var(--primary) !important;
+}
+
+html[data-theme="dark"] .tip-section {
+    background: linear-gradient(95deg, rgba(59, 130, 246, 0.16) 0%, rgba(99, 102, 241, 0.08) 50%, var(--surface) 100%) !important;
+}
+
+/* Hero Card Aurora Mesh */
+.hero {
+    background:
+        radial-gradient(260px 180px at 92% 8%, rgba(147, 197, 253, 0.28), transparent 65%),
+        radial-gradient(220px 160px at 10% 95%, rgba(56, 189, 248, 0.18), transparent 65%),
+        linear-gradient(135deg, #0B1F5C 0%, #1644AD 52%, #2563EB 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 10px 28px rgba(29, 78, 216, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Daily Budget Spotlight Box */
+.daily-pulse-spotlight {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(37, 99, 235, 0.04) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+}
+
+html[data-theme="dark"] .daily-pulse-spotlight {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.06) 100%);
+    border-color: rgba(52, 211, 153, 0.22);
+}
+
+/* Activity Chart Recessed Frame */
+.chart-hero-card #bar-chart {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px 8px;
+}
+
+/* Donut Soft Ambient Ring */
+.donut-box {
+    background: radial-gradient(circle, transparent 58%, rgba(37, 99, 235, 0.04) 72%, transparent 74%);
+    border-radius: 50%;
+}
+
+/* Crisp Interactive Row Hover */
+.mini-txn-row,
+.cat-item {
+    border-radius: 10px !important;
+}
+
+.mini-txn-row:hover,
+.cat-item:hover {
+    background: var(--surface2) !important;
+}
+
+/* ==========================================================================
+   V10 SWEET-SPOT SCALE + THEME UNITY + NOTEPAD FIX
+   15% larger readable typography, fixed Notepad card stretch, and unified
+   Obsidian (#141522) + Violet-Indigo (#635BFF) accent across all tabs.
+   ========================================================================== */
+
+body {
+    font-size: 14.5px !important;
+}
+
+/* Slightly roomier 86px Obsidian Rail */
+@media (min-width: 769px) {
+    .blue-rail {
+        width: 86px !important;
+    }
+
+    .rail-btn svg {
+        width: 22px !important;
+        height: 22px !important;
+    }
+
+    .dash-stage {
+        margin-left: 86px !important;
+        padding: 22px 30px 32px !important;
+    }
+}
+
+/* Sweet-Spot Headings & Topbar */
+.dash-heading-wrap h1 {
+    font-size: 26px !important;
+}
+
+.dash-heading-sub {
+    font-size: 13.5px !important;
+}
+
+.dash-search-pill {
+    height: 42px !important;
+    max-width: 380px !important;
+    padding: 0 16px !important;
+}
+
+.dash-search-pill input {
+    font-size: 14px !important;
+}
+
+.voice-pill-btn,
+.add-pill-btn,
+.icon-square-btn,
+.profile-trigger-card {
+    height: 42px !important;
+}
+
+.icon-square-btn {
+    width: 42px !important;
+}
+
+.voice-pill-btn {
+    font-size: 13.5px !important;
+    padding: 0 15px !important;
+}
+
+.add-pill-btn {
+    font-size: 14px !important;
+    padding: 0 18px !important;
+}
+
+.profile-btn,
+.profile-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 13.5px !important;
+}
+
+.profile-meta strong {
+    font-size: 13.5px !important;
+}
+
+.profile-meta span {
+    font-size: 11px !important;
+}
+
+/* Roomier 2-Column Bento */
+.ref-bento {
+    grid-template-columns: minmax(0, 1fr) 365px !important;
+    gap: 20px !important;
+}
+
+.ref-bento-main,
+.ref-bento-side {
+    gap: 18px !important;
+}
+
+.ref-kpi-row {
+    gap: 16px !important;
+}
+
+.ref-hero-dark {
+    padding: 18px 20px !important;
+}
+
+.ref-hero-dark .hero-label {
+    font-size: 11.5px !important;
+}
+
+.ref-hero-dark .hero-amount {
+    font-size: 30px !important;
+}
+
+.ref-hero-dark .hero-budget {
+    font-size: 12.5px !important;
+}
+
+.ref-hero-dark .h-stat-l {
+    font-size: 10px !important;
+}
+
+.ref-hero-dark .h-stat-v {
+    font-size: 14.5px !important;
+}
+
+.ref-kpi-card {
+    padding: 18px 18px !important;
+    min-height: 166px !important;
+}
+
+.ref-kpi-lbl {
+    font-size: 12.5px !important;
+}
+
+.ref-kpi-pill,
+.ref-kpi-meta {
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+}
+
+.ref-kpi-val {
+    font-size: 28px !important;
+}
+
+.ref-kpi-sub {
+    font-size: 12px !important;
+}
+
+/* Card Titles & Content */
+.fin-card,
+.card,
+.bills-section,
+.notepad-section,
+.goals-section,
+.split-section,
+.compare-section,
+.txn-section,
+.insight-panel {
+    padding: 20px 22px !important;
+    border-radius: 18px !important;
+}
+
+.card-title-lg,
+.section-title {
+    font-size: 17px !important;
+}
+
+.card-sub-sm {
+    font-size: 13px !important;
+}
+
+.sec-icon-badge {
+    width: 38px !important;
+    height: 38px !important;
+}
+
+/* Donut & Category Legend */
+.donut-box {
+    width: 172px !important;
+    height: 172px !important;
+}
+
+.donut-center strong {
+    font-size: 21px !important;
+}
+
+.cat-name,
+.mini-txn-title,
+.txn-cat {
+    font-size: 14.5px !important;
+}
+
+.cat-amt,
+.mini-txn-amt,
+.txn-col-amt {
+    font-size: 15.5px !important;
+}
+
+.mini-txn-date,
+.txn-note,
+.cat-pct {
+    font-size: 12.5px !important;
+}
+
+.mini-txn-icon,
+.txn-icon {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 18px !important;
+}
+
+/* Ledger KPIs & Controls */
+.txn-kpi-val {
+    font-size: 25px !important;
+}
+
+.txn-kpi-lbl {
+    font-size: 11.5px !important;
+}
+
+.txn-table-head {
+    font-size: 11.5px !important;
+    padding: 12px 18px !important;
+}
+
+.txn-ledger-body .txn-item {
+    padding: 13px 18px !important;
+}
+
+.ftag {
+    font-size: 13px !important;
+    padding: 7px 14px !important;
+}
+
+/* Fix Notepad Card Vertical Stretch Bug */
+.notes-grid {
+    align-items: start !important;
+    align-content: start !important;
+}
+
+.note-card {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: start !important;
+}
+
+.note-content {
+    font-size: 14.5px !important;
+}
+
+/* Settings Scale */
+.set-avatar-circle {
+    width: 54px !important;
+    height: 54px !important;
+    font-size: 21px !important;
+}
+
+.set-p-name {
+    font-size: 20px !important;
+}
+
+.set-p-meta {
+    font-size: 13px !important;
+}
+
+.set-p-stat strong {
+    font-size: 17px !important;
+}
+
+.set-row-title {
+    font-size: 15px !important;
+}
+
+.set-row-sub {
+    font-size: 13px !important;
+}
+
+.set-sim-hero strong {
+    font-size: 30px !important;
+}
+
+.set-primary-btn,
+.set-tint-btn,
+.ew-cta,
+.export-btn--solid {
+    background: linear-gradient(135deg, #141522 0%, #262942 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(20, 21, 34, 0.22) !important;
+}
+
+html[data-theme="dark"] .set-primary-btn,
+html[data-theme="dark"] .set-tint-btn,
+html[data-theme="dark"] .ew-cta,
+html[data-theme="dark"] .export-btn--solid {
+    background: linear-gradient(135deg, #635BFF 0%, #4F46E5 100%) !important;
+}
+
+/* Unify AI Coach & Splits Hero Cards to Obsidian-Violet Palette */
+.ai-banner,
+.ai-inline-head,
+.hero:not(.ref-hero-dark) {
+    background:
+        radial-gradient(240px 160px at 90% 90%, rgba(124, 58, 237, 0.34), transparent 70%),
+        radial-gradient(180px 120px at 10% 10%, rgba(99, 91, 255, 0.20), transparent 65%),
+        #141522 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 12px 30px rgba(11, 13, 20, 0.18) !important;
+}
+
+.hero:not(.ref-hero-dark)>button[onclick*="splitModal"] {
+    color: #141522 !important;
+}
+
+.ai-fab-btn {
+    width: 48px !important;
+    height: 48px !important;
+    background: linear-gradient(135deg, #141522 0%, #4F46E5 100%) !important;
+}
+
+/* Responsive Override for V10 */
+@media (max-width: 1200px) {
+    .ref-bento {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+:root {
+    --bg: #F6F7FB;
+    --surface: #FFFFFF;
+    --surface2: #F9FAFD;
+    --surface3: #EEF0F6;
+    --border: #E8EBF2;
+    --border2: #D8DCE8;
+    --primary: #635BFF;
+    --primary-d: #4F46E5;
+    --primary-l: rgba(99, 91, 255, 0.10);
+    --chart-line: #7C5CFC;
+}
+
+html[data-theme="dark"] {
+    --bg: #0D101B;
+    --surface: #141827;
+    --surface2: #1A1F33;
+    --surface3: #232942;
+    --border: rgba(148, 163, 184, 0.12);
+    --border2: rgba(148, 163, 184, 0.22);
+    --primary: #818CF8;
+    --primary-d: #6366F1;
+    --primary-l: rgba(129, 140, 248, 0.16);
+    --chart-line: #8B5CF6;
+}
+
+.dash-shell {
+    background: #0B0D14 !important;
+}
+
+/* ── SLIM 80px OBSIDIAN ICON RAIL WITH CURVED CUTOUT ACTIVE TAB ── */
+@media (min-width: 769px) {
+    .blue-rail {
+        width: 80px !important;
+        padding: 18px 0 18px 10px !important;
+        background: #0B0D14 !important;
+        box-shadow: none !important;
+        align-items: stretch !important;
+    }
+
+    html[data-theme="dark"] .blue-rail {
+        background: #07080D !important;
+        border-right: none !important;
+        box-shadow: none !important;
+    }
+
+    .rail-logo {
+        width: 44px !important;
+        height: 44px !important;
+        padding: 4px !important;
+        margin: 0 auto 18px !important;
+        border-radius: 13px !important;
+        justify-content: center !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+
+    .rail-logo::after,
+    .rail-nav::before,
+    .rail-divider::after,
+    .rail-label {
+        display: none !important;
+    }
+
+    .rail-logo img {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 10px !important;
+    }
+
+    .rail-nav {
+        gap: 8px !important;
+        align-items: stretch !important;
+    }
+
+    .rail-divider {
+        width: 28px !important;
+        height: 1px !important;
+        padding-top: 0 !important;
+        margin: 8px auto !important;
+        border-top: none !important;
+        background: rgba(255, 255, 255, 0.12) !important;
+    }
+
+    .rail-btn {
+        width: 100% !important;
+        min-height: 46px !important;
+        padding: 10px 10px 10px 0 !important;
+        border-radius: 18px 0 0 18px !important;
+        justify-content: center !important;
+        border: none !important;
+        color: rgba(255, 255, 255, 0.58) !important;
+        transform: none !important;
+    }
+
+    .rail-btn:hover {
+        background: rgba(255, 255, 255, 0.07) !important;
+        color: #FFFFFF !important;
+        transform: none !important;
+    }
+
+    .rail-btn svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+
+    /* Signature Curved White Cutout Active Tab */
+    .rail-btn.active {
+        background: var(--bg) !important;
+        color: #0B0D14 !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    html[data-theme="dark"] .rail-btn.active {
+        background: var(--bg) !important;
+        color: #FFFFFF !important;
+    }
+
+    .rail-btn.active svg {
+        stroke: #0B0D14 !important;
+    }
+
+    html[data-theme="dark"] .rail-btn.active svg {
+        stroke: #FFFFFF !important;
+    }
+
+    .rail-btn.active::before {
+        content: "" !important;
+        position: absolute !important;
+        top: -16px !important;
+        right: 0 !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: 16px !important;
+        height: 16px !important;
+        background: transparent !important;
+        border-radius: 0 0 16px 0 !important;
+        box-shadow: 6px 6px 0 6px var(--bg) !important;
+        animation: none !important;
+    }
+
+    .rail-btn.active::after {
+        content: "" !important;
+        position: absolute !important;
+        bottom: -16px !important;
+        right: 0 !important;
+        width: 16px !important;
+        height: 16px !important;
+        background: transparent !important;
+        border-radius: 0 16px 0 0 !important;
+        box-shadow: 6px -6px 0 6px var(--bg) !important;
+    }
+
+    .rail-bottom {
+        padding: 12px 10px 0 0 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .rail-bottom .rail-btn {
+        border-radius: 13px !important;
+        padding: 10px !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .dash-stage {
+        margin-left: 80px !important;
+        background: var(--bg) !important;
+        border-radius: 26px 0 0 26px !important;
+        padding: 20px 26px 28px !important;
+        box-shadow: none !important;
+    }
+}
+
+/* ── MINIMAL CLEAN TOPBAR ── */
+.dash-topbar {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 0 14px !important;
+    margin-bottom: 14px !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .dash-topbar {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.dash-search-pill {
+    border-radius: 9999px !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+
+.add-pill-btn {
+    background: #141522 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(20, 21, 34, 0.18) !important;
+}
+
+html[data-theme="dark"] .add-pill-btn {
+    background: var(--primary) !important;
+}
+
+/* ── 2-COLUMN ASYMMETRIC BENTO LAYOUT ── */
+.ref-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 18px;
+    align-items: start;
+}
+
+.ref-bento-main,
+.ref-bento-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* ── ROW 1: 4-CARD KPI SPOTLIGHT STRIP ── */
+.ref-kpi-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.ref-hero-dark {
+    background:
+        radial-gradient(190px 140px at 88% 92%, rgba(124, 58, 237, 0.36), transparent 70%),
+        radial-gradient(150px 110px at 12% 8%, rgba(59, 130, 246, 0.16), transparent 65%),
+        #141522 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 18px !important;
+    padding: 15px 17px !important;
+    box-shadow: 0 10px 26px rgba(11, 13, 20, 0.16) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ref-hero-dark .hero-label {
+    font-size: 10.5px !important;
+    opacity: 0.72 !important;
+}
+
+.ref-hero-dark .hero-amount {
+    font-size: 25px !important;
+    margin: 2px 0 1px !important;
+}
+
+.ref-hero-dark .hero-budget {
+    font-size: 11.5px !important;
+    opacity: 0.7 !important;
+}
+
+.ref-hero-dark .budget-btn {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+}
+
+.ref-hero-dark .progress-wrap {
+    height: 5px !important;
+    margin: 10px 0 !important;
+}
+
+.ref-hero-dark .hero-stats {
+    gap: 6px !important;
+}
+
+.ref-hero-dark .h-stat {
+    padding: 7px 8px !important;
+    border-radius: 9px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.ref-hero-dark .h-stat-l {
+    font-size: 9.5px !important;
+}
+
+.ref-hero-dark .h-stat-v {
+    font-size: 13px !important;
+}
+
+/* 3 White Mini KPI Cards */
+.ref-kpi-card {
+    padding: 15px 16px !important;
+    border-radius: 18px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 148px;
+}
+
+.ref-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.ref-kpi-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text3);
+}
+
+.ref-kpi-pill,
+.ref-kpi-meta {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    color: var(--text3);
+    background: var(--surface2);
+    white-space: nowrap;
+}
+
+.ref-kpi-val {
+    font-family: var(--display);
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text);
+    margin: 4px 0;
+}
+
+.ref-kpi-val.green {
+    color: var(--green);
+}
+
+.ref-sparkline {
+    width: 100%;
+    height: 26px;
+    margin: 2px 0;
+}
+
+.ref-kpi-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: auto;
+}
+
+.ref-kpi-sub strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* Export CSV Dark Pill */
+.ref-csv-btn {
+    background: #141522;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.ref-csv-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+}
+
+html[data-theme="dark"] .ref-csv-btn {
+    background: var(--primary);
+}
+
+/* ── RESPONSIVE BENTO BREAKPOINTS ── */
+@media (max-width: 1200px) {
+    .ref-bento {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ref-kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .ref-kpi-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── V10 FINAL CASCADE OVERRIDES (GUARANTEED TO WIN OVER V9) ── */
+@media (min-width: 769px) {
+    .blue-rail {
+        width: 86px !important;
+    }
+
+    .rail-btn svg {
+        width: 22px !important;
+        height: 22px !important;
+    }
+
+    .dash-stage {
+        margin-left: 86px !important;
+        padding: 22px 30px 32px !important;
+    }
+}
+
+.ref-bento {
+    grid-template-columns: minmax(0, 1fr) 365px !important;
+    gap: 20px !important;
+}
+
+.ref-hero-dark {
+    padding: 18px 20px !important;
+}
+
+.ref-hero-dark .hero-amount {
+    font-size: 30px !important;
+}
+
+.ref-hero-dark .hero-budget {
+    font-size: 12.5px !important;
+}
+
+.ref-hero-dark .h-stat-v {
+    font-size: 14.5px !important;
+}
+
+.ref-kpi-card {
+    padding: 18px 18px !important;
+    min-height: 166px !important;
+}
+
+.ref-kpi-lbl {
+    font-size: 12.5px !important;
+}
+
+.ref-kpi-val {
+    font-size: 28px !important;
+}
+
+.ref-kpi-sub {
+    font-size: 12px !important;
+}
+
+@media (max-width: 1200px) {
+    .ref-bento {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+/* ==========================================================================
+   V11 SETTINGS WORKSPACE CLARITY — OBSIDIAN PROFILE HERO + 2-COL NAV
+   Eliminates nested boxes-inside-boxes & turns folder tabs into a
+   clean vertical Settings sidebar + focused right workspace.
+   ========================================================================== */
+.set-profile-strip {
+    background:
+        radial-gradient(260px 160px at 92% 85%, rgba(124, 58, 237, 0.34), transparent 70%),
+        radial-gradient(180px 120px at 8% 15%, rgba(99, 91, 255, 0.18), transparent 65%),
+        #141522 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 18px !important;
+    padding: 20px 24px !important;
+    box-shadow: 0 10px 28px rgba(11, 13, 20, 0.14) !important;
+}
+
+.set-profile-strip::before {
+    display: none !important;
+    content: none !important;
+}
+
+.set-avatar-circle {
+    background: linear-gradient(135deg, #635BFF 0%, #8B5CF6 100%) !important;
+    box-shadow: 0 6px 18px rgba(99, 91, 255, 0.38) !important;
+}
+
+.set-p-name {
+    color: #FFFFFF !important;
+}
+
+.set-p-meta {
+    color: rgba(226, 232, 240, 0.72) !important;
+}
+
+.set-p-stat {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.set-p-stat span {
+    color: rgba(226, 232, 240, 0.65) !important;
+}
+
+.set-p-stat strong {
+    color: #FFFFFF !important;
+}
+
+.set-outline-btn {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+}
+
+.set-outline-btn:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+}
+
+.set-tint-btn {
+    background: #FFFFFF !important;
+    color: #141522 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* 2-Column Settings Layout (Vertical Left Menu + Clean Right Cards) */
+@media (min-width: 901px) {
+    .set-tabbed-frame {
+        display: grid !important;
+        grid-template-columns: 235px minmax(0, 1fr) !important;
+        gap: 20px !important;
+        align-items: start !important;
+    }
+
+    .set-nav-tabs {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        background: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 18px !important;
+        padding: 10px !important;
+        gap: 4px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        border-radius: 12px !important;
+        border: none !important;
+        padding: 12px 14px !important;
+        margin: 0 !important;
+        font-size: 14px !important;
+        color: var(--text2) !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn:hover {
+        background: var(--surface2) !important;
+        color: var(--text) !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn.active {
+        background: #141522 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 16px rgba(20, 21, 34, 0.18) !important;
+        padding-bottom: 12px !important;
+    }
+
+    html[data-theme="dark"] .set-nav-tabs .set-subnav-btn.active {
+        background: var(--primary) !important;
+        color: #FFFFFF !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn.active::after {
+        display: none !important;
+        content: none !important;
+    }
+}
+
+/* Remove Confusing Outer Sheet Wrapper so Cards Sit Cleanly on Stage */
+.set-sheet-panel {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+.set-sheet-panel .fin-card,
+.set-sheet-panel .set-sec-stat-card {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+}
+
+.set-sheet-panel .set-action-row {
+    background: var(--surface2) !important;
+}
+
+.set-sheet-panel .set-action-row:hover {
+    background: var(--primary-l) !important;
+    border-color: var(--primary) !important;
+}
+
+/* ==========================================================================
+   V12 ULTRA-CLEAN MINIMAL TOPBAR (MATCHES REFERENCE SCREENSHOT)
+   Removes boxy clutter: ghost circular icons, sleek pill CTA, clean avatar.
+   ========================================================================== */
+.dash-top-actions {
+    gap: 6px !important;
+    align-items: center !important;
+}
+
+.dash-search-pill {
+    height: 40px !important;
+    border-radius: 9999px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    padding: 0 16px !important;
+}
+
+.voice-pill-btn {
+    height: 38px !important;
+    padding: 0 12px !important;
+    border-radius: 9999px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: var(--text2) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+.voice-pill-btn:hover {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+.add-pill-btn {
+    height: 38px !important;
+    padding: 0 16px !important;
+    border-radius: 9999px !important;
+    background: #141522 !important;
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(20, 21, 34, 0.16) !important;
+}
+
+html[data-theme="dark"] .add-pill-btn {
+    background: var(--primary) !important;
+}
+
+.icon-square-btn,
+.icon-square-btn--blue {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: var(--text2) !important;
+    position: relative !important;
+}
+
+.icon-square-btn:hover,
+.icon-square-btn--blue:hover {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+.icon-square-btn--blue::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F97316;
+    box-shadow: 0 0 0 2px var(--bg);
+}
+
+.profile-trigger-card {
+    height: 38px !important;
+    padding: 2px 6px 2px 8px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    gap: 8px !important;
+}
+
+.profile-trigger-card:hover {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+.profile-meta span {
+    display: none !important;
+}
+
+.profile-meta strong {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+}
+
+.profile-btn,
+.profile-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    background: linear-gradient(135deg, #141522 0%, #635BFF 100%) !important;
+    font-size: 13px !important;
+    box-shadow: 0 2px 8px rgba(20, 21, 34, 0.16) !important;
+}
+
+/* ==========================================================================
+   V13 SETTINGS INPUT FIX + OVERVIEW MICRO-POLISH
+   ========================================================================== */
+
+/* Fix double-border inside .set-num-wrap caused by V7 .form-input rule */
+.set-num-wrap {
+    display: flex !important;
+    align-items: center !important;
+    background: var(--surface2) !important;
+    border: 1px solid var(--border2) !important;
+    border-radius: 11px !important;
+    padding: 0 12px !important;
+    min-height: 44px !important;
+    overflow: hidden !important;
+}
+
+.set-num-wrap:focus-within {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--primary-l) !important;
+    background: var(--surface) !important;
+}
+
+.set-num-wrap .set-num-inp,
+.set-num-wrap .form-input {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 9px 8px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+    outline: none !important;
+}
+
+.set-num-wrap .set-num-inp:focus,
+.set-num-wrap .form-input:focus {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.set-num-pfx,
+.set-num-sfx {
+    color: var(--text3) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+}
+
+/* Settings Left Menu Header */
+@media (min-width: 901px) {
+    .set-nav-tabs::before {
+        content: "PREFERENCES";
+        display: block;
+        padding: 4px 12px 8px;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.10em;
+        color: var(--text3);
+    }
+}
+
+/* Overview: Give bottom breathing room so AI FAB never overlaps cards */
+.dash-stage {
+    padding-bottom: 64px !important;
+}
+
+/* Overview: Make Aaj Ka Bacha progress track crisper */
+.ref-kpi-card #safe-progress-fill {
+    background: linear-gradient(90deg, #10B981, #635BFF) !important;
+}
+
+/* Overview: Crisp Tip Strip */
+.tip-section {
+    padding: 12px 18px !important;
+}
+
+/* ==========================================================================
+   V14 FINAL POLISH — CHART TOOLTIP, FAB CLEARANCE & SETTINGS ACCENTS
+   ========================================================================== */
+.chart-pill,
+.bar-tooltip,
+#bar-chart rect[fill="#2563eb"] {
+    fill: #141522 !important;
+}
+
+.ai-fab {
+    bottom: 16px !important;
+    right: 16px !important;
+}
+
+.ai-fab-btn {
+    width: 44px !important;
+    height: 44px !important;
+}
+
+.set-sim-hero {
+    background: linear-gradient(135deg, rgba(99, 91, 255, 0.08) 0%, rgba(124, 58, 237, 0.03) 100%) !important;
+    border: 1px solid rgba(99, 91, 255, 0.18) !important;
+}
+
+.set-sim-hero strong {
+    color: var(--text) !important;
+}
+
+@media (min-width: 901px) {
+    .set-nav-tabs::after {
+        content: "● Synced across Web & App";
+        display: block;
+        margin-top: 8px;
+        padding: 8px 12px 2px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--green);
+    }
+}
+
+/* ==========================================================================
+   V15 ANIMATED BRAND LOGO (EXACT SHIELD + ₹ + GROWTH ARROW ON HOVER)
+   ========================================================================== */
+@keyframes logoSheen {
+    0% {
+        transform: translateX(-140%) rotate(24deg);
+    }
+
+    100% {
+        transform: translateX(180%) rotate(24deg);
+    }
+}
+
+@keyframes logoArrowBoost {
+    0% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+
+    40% {
+        transform: translate(2.5px, -2.5px);
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+}
+
+.rail-logo.rail-logo--svg {
+    position: relative !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 13px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+    transition: transform 0.28s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.28s ease !important;
+}
+
+.rail-logo.rail-logo--svg::before {
+    content: "";
+    position: absolute;
+    inset: -40% auto -40% -30%;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: translateX(-140%) rotate(24deg);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.rail-logo.rail-logo--svg .et-brand-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.rail-logo.rail-logo--svg .logo-shield,
+.rail-logo.rail-logo--svg .logo-rupee,
+.rail-logo.rail-logo--svg .logo-arrow {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(.34, 1.56, .64, 1), filter 0.28s ease;
+}
+
+.rail-logo.rail-logo--svg:hover {
+    transform: translateY(-2px) scale(1.08) !important;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.50), 0 0 0 2px rgba(147, 197, 253, 0.45) !important;
+}
+
+.rail-logo.rail-logo--svg:hover::before {
+    animation: logoSheen 0.68s ease forwards;
+}
+
+.rail-logo.rail-logo--svg:hover .logo-shield {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+}
+
+.rail-logo.rail-logo--svg:hover .logo-rupee {
+    transform: scale(1.12) translateY(-1px);
+}
+
+.rail-logo.rail-logo--svg:hover .logo-arrow {
+    animation: logoArrowBoost 0.55s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* ==========================================================================
+   V16 DISTINCTIVE COLOR TINTS, DARK CYCLE PREVIEW & FAB CLEARANCE
+   ========================================================================== */
+
+/* Pastel-Glass Tinted KPI Cards (Aaj Ka Bacha, Avg/Day, Savings Rate) */
+.ref-kpi-row .ref-kpi-card:nth-of-type(2) {
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.09) 0%, var(--surface) 62%) !important;
+    border-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+.ref-kpi-row .ref-kpi-card:nth-of-type(3) {
+    background: linear-gradient(155deg, rgba(99, 91, 255, 0.09) 0%, var(--surface) 62%) !important;
+    border-color: rgba(99, 91, 255, 0.20) !important;
+}
+
+.ref-kpi-row .ref-kpi-card:nth-of-type(4) {
+    background: linear-gradient(155deg, rgba(14, 165, 233, 0.09) 0%, var(--surface) 62%) !important;
+    border-color: rgba(14, 165, 233, 0.20) !important;
+}
+
+/* Tighter Right Bento Panel so Upcoming Bills clears AI FAB */
+.ref-bento-side {
+    gap: 14px !important;
+}
+
+.ref-bento-side .card,
+.ref-bento-side .bills-section {
+    padding: 16px 18px !important;
+}
+
+.ref-bento-side .card-head-row {
+    padding-bottom: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+.ref-bento-side .donut-box {
+    width: 148px !important;
+    height: 148px !important;
+}
+
+.ref-bento-side .mini-txn-row {
+    padding: 8px 6px !important;
+}
+
+/* Settings: Vibrant Violet Active Menu Pill */
+@media (min-width: 901px) {
+    .set-nav-tabs .set-subnav-btn.active {
+        background: linear-gradient(135deg, #635BFF 0%, #4F46E5 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 18px rgba(99, 91, 255, 0.28) !important;
+    }
+}
+
+/* Settings: Dark Obsidian Live Cycle Preview Card */
+section[aria-label="Live Cycle Preview"] {
+    background:
+        radial-gradient(200px 140px at 90% 90%, rgba(124, 58, 237, 0.34), transparent 70%),
+        #141522 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+}
+
+section[aria-label="Live Cycle Preview"] .card-head-row {
+    border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+section[aria-label="Live Cycle Preview"] .card-title-lg {
+    color: #FFFFFF !important;
+}
+
+section[aria-label="Live Cycle Preview"] .card-sub-sm {
+    color: rgba(226, 232, 240, 0.68) !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-hero {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-hero span {
+    color: #A5B4FC !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-hero strong {
+    color: #FFFFFF !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-row {
+    border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+    color: rgba(226, 232, 240, 0.72) !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-row strong {
+    color: #FFFFFF !important;
+}
+
+section[aria-label="Live Cycle Preview"] .set-sim-note {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    color: rgba(226, 232, 240, 0.72) !important;
+}
+
+/* Settings: Rollover Box Accent */
+.set-pref-row--box {
+    border-left: 3px solid var(--green) !important;
+}
+
+/* ==========================================================================
+   V17 SMOOTH SLIDING SIDEBAR CUTOUT + TAB TRANSITION ANIMATION
+   ========================================================================== */
+@keyframes tabPaneIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tab-pane.active {
+    animation: tabPaneIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rail-active-pill {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    .rail-nav {
+        position: relative !important;
+    }
+
+    .rail-nav .rail-btn {
+        z-index: 1;
+        transition: color 0.25s ease, background-color 0.2s ease !important;
+    }
+
+    .rail-active-pill {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 46px;
+        border-radius: 18px 0 0 18px;
+        background: var(--bg);
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), height 0.25s ease, opacity 0.18s ease;
+    }
+
+    .rail-active-pill::before {
+        content: "";
+        position: absolute;
+        top: -16px;
+        right: 0;
+        width: 16px;
+        height: 16px;
+        background: transparent;
+        border-radius: 0 0 16px 0;
+        box-shadow: 6px 6px 0 6px var(--bg);
+    }
+
+    .rail-active-pill::after {
+        content: "";
+        position: absolute;
+        bottom: -16px;
+        right: 0;
+        width: 16px;
+        height: 16px;
+        background: transparent;
+        border-radius: 0 16px 0 0;
+        box-shadow: 6px -6px 0 6px var(--bg);
+    }
+
+    /* Let sliding pill render the cutout on dashboard */
+    .rail-nav:has(.rail-active-pill) .rail-btn.active {
+        background: transparent !important;
+    }
+
+    .rail-nav:has(.rail-active-pill) .rail-btn.active::before,
+    .rail-nav:has(.rail-active-pill) .rail-btn.active::after {
+        display: none !important;
+        content: none !important;
+    }
+}
+
+/* ==========================================================================
+   V18 HIGH-CONTRAST CANVAS, STRUCTURED TXN PILLS & RICH SETTINGS MENU
+   ========================================================================== */
+:root {
+    --bg: #ECEFF7 !important;
+}
+
+html[data-theme="dark"] {
+    --bg: #0A0D16 !important;
+}
+
+.dash-stage {
+    background-image:
+        radial-gradient(900px 420px at 88% -5%, rgba(99, 91, 255, 0.08), transparent 65%),
+        radial-gradient(600px 320px at 12% 95%, rgba(16, 185, 129, 0.05), transparent 60%) !important;
+}
+
+/* Stronger KPI Card Personality */
+.ref-kpi-row .ref-kpi-card:nth-of-type(2) {
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.14) 0%, #FFFFFF 60%) !important;
+    border: 1px solid rgba(16, 185, 129, 0.28) !important;
+    border-top: 3px solid #10B981 !important;
+}
+
+.ref-kpi-row .ref-kpi-card:nth-of-type(3) {
+    background: linear-gradient(155deg, rgba(99, 91, 255, 0.13) 0%, #FFFFFF 60%) !important;
+    border: 1px solid rgba(99, 91, 255, 0.26) !important;
+    border-top: 3px solid #635BFF !important;
+}
+
+.ref-kpi-row .ref-kpi-card:nth-of-type(4) {
+    background: linear-gradient(155deg, rgba(14, 165, 233, 0.13) 0%, #FFFFFF 60%) !important;
+    border: 1px solid rgba(14, 165, 233, 0.26) !important;
+    border-top: 3px solid #0EA5E9 !important;
+}
+
+html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(2) {
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, var(--surface) 65%) !important;
+}
+
+html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(3) {
+    background: linear-gradient(155deg, rgba(99, 91, 255, 0.16) 0%, var(--surface) 65%) !important;
+}
+
+html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(4) {
+    background: linear-gradient(155deg, rgba(14, 165, 233, 0.16) 0%, var(--surface) 65%) !important;
+}
+
+/* Recent Transactions: Structured Pill Rows */
+.ref-bento-side #mini-txn-list {
+    gap: 8px !important;
+}
+
+.ref-bento-side .mini-txn-row {
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    padding: 9px 12px !important;
+}
+
+.ref-bento-side .mini-txn-row:hover {
+    background: var(--primary-l) !important;
+    border-color: rgba(99, 91, 255, 0.28) !important;
+    transform: translateX(3px) !important;
+}
+
+/* Settings: Richer Preferences Menu & Form Card */
+@media (min-width: 901px) {
+    .set-nav-tabs {
+        padding: 14px !important;
+        gap: 6px !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn {
+        padding: 13px 14px !important;
+        border-radius: 12px !important;
+    }
+
+    .set-nav-tabs .set-subnav-btn svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+}
+
+.set-sheet-panel .fin-card {
+    border-top: 3px solid var(--primary) !important;
+}
+
+.set-sheet-panel section[aria-label="Live Cycle Preview"] {
+    border-top: 3px solid #8B5CF6 !important;
+}
+
+/* ==========================================================================
+   V19 3-TIER BALANCED BENTO OVERVIEW LAYOUT
+   Full-width KPI Strip -> Chart + Donut Split -> 3-Col Bottom Grid
+   ========================================================================== */
+.ref-overview-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ref-mid-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.ref-mid-grid > .card,
+.ref-mid-grid > .fin-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start !important;
+}
+
+.ref-mid-grid > .card .analytics-split {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px !important;
+}
+
+.ref-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.ref-bottom-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.ref-bottom-grid #mini-txn-list {
+    gap: 8px !important;
+}
+
+.ref-bottom-grid .mini-txn-row {
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    padding: 9px 12px !important;
+}
+
+.ref-bottom-grid .mini-txn-row:hover {
+    background: var(--primary-l) !important;
+    border-color: rgba(99, 91, 255, 0.28) !important;
+    transform: translateX(3px) !important;
+}
+
+@media (max-width: 1180px) {
+    .ref-mid-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ref-bottom-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ref-bottom-stack {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .ref-bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ==========================================================================
+   V21 SETTINGS CONTRAST FIX & LAYOUT POLISH
+   Fixes .set-sheet-panel .fin-card overriding dark Live Cycle Preview bg
+   ========================================================================== */
+@media (min-width: 901px) {
+    .set-tabbed-frame {
+        grid-template-columns: 215px minmax(0, 1fr) !important;
+        gap: 18px !important;
+    }
+}
+
+.set-pane-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr) !important;
+    gap: 18px !important;
+}
+
+.set-sheet-panel .fin-card {
+    border-top: 1px solid var(--border) !important;
+}
+
+.set-sheet-panel section[aria-label="Live Cycle Preview"].fin-card {
+    background:
+        radial-gradient(220px 150px at 90% 90%, rgba(124, 58, 237, 0.36), transparent 70%),
+        radial-gradient(160px 120px at 10% 10%, rgba(99, 91, 255, 0.18), transparent 65%),
+        #141522 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #FFFFFF !important;
 }

@@ -31,12 +31,25 @@ document.addEventListener('keydown', e => {
   }
 });
 
-function openAI()   { if (!aiOpen) toggleAI(); }
+function openAI() {
+  const popup = document.getElementById('ai-popup');
+  if (popup) {
+    if (!aiOpen) toggleAI();
+  } else if (typeof toggleFabAI === 'function') {
+    toggleFabAI();
+  }
+}
 function toggleAI() {
+  const popup = document.getElementById('ai-popup');
+  if (!popup) {
+    if (typeof toggleFabAI === 'function') toggleFabAI();
+    return;
+  }
   aiOpen = !aiOpen;
-  document.getElementById('ai-popup').classList.toggle('open', aiOpen);
+  popup.classList.toggle('open', aiOpen);
   if (aiOpen) {
-    document.getElementById('ai-notif').style.display = 'none';
+    const notif = document.getElementById('ai-notif');
+    if (notif) notif.style.display = 'none';
     if (!aiHistory.length) sendWelcome();
     setTimeout(() => document.getElementById('ai-input').focus(), 350);
   }

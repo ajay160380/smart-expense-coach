@@ -25,8 +25,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261128v7">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261128v7">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261129v22">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261129v22">
 </head>
 
 <body>
@@ -57,11 +57,31 @@
 
     <!-- LEFT VERTICAL ELECTRIC BLUE ICON RAIL (Matches Reference) -->
     <aside class="blue-rail" aria-label="Dashboard navigation">
-      <a href="{% url 'landing' %}" class="rail-logo" title="ExpenseTracker Home">
-        <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker">
+      <a href="{% url 'landing' %}" class="rail-logo rail-logo--svg" title="ExpenseTracker Home" aria-label="ExpenseTracker Home">
+        <svg class="et-brand-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="etLogoBg" x1="4" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60A5FA"/>
+              <stop offset="48%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
+            </linearGradient>
+            <linearGradient id="etLogoArrow" x1="10" y1="30" x2="34" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#BAE6FD"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+          <rect width="44" height="44" rx="12" fill="url(#etLogoBg)"/>
+          <path class="logo-shield" d="M22 7.5L33.5 11.8V21.5C33.5 28.4 28.6 33.9 22 36.5C15.4 33.9 10.5 28.4 10.5 21.5V11.8L22 7.5Z" stroke="rgba(255,255,255,0.88)" stroke-width="2.2" stroke-linejoin="round"/>
+          <text class="logo-rupee" x="22" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="13.5" font-weight="800">₹</text>
+          <g class="logo-arrow">
+            <path class="logo-arrow-line" d="M10.5 29.5L18.5 22.5L23.5 26L33.5 15" stroke="url(#etLogoArrow)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28 14.5H34V20.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
       </a>
 
       <nav class="rail-nav">
+        <div class="rail-active-pill" id="rail-active-pill" aria-hidden="true"></div>
         <button type="button" class="rail-btn app-sidebar-btn active" onclick="switchTab('overview', this)"
           title="Overview" aria-label="Overview">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -182,15 +202,6 @@
           </button>
 
           <button class="add-pill-btn" onclick="openModal('addModal')">+ Add Expense</button>
-
-          <button type="button" class="icon-square-btn icon-square-btn--blue" onclick="openAI()"
-            title="AI Insights & Coach" aria-label="AI Insights & Coach">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-          </button>
 
           <button type="button" class="icon-square-btn" id="nav-theme-btn" onclick="toggleTheme()" title="Toggle Theme"
             aria-label="Toggle Theme">
@@ -428,48 +439,51 @@
       <!-- TAB CONTENT AREA -->
       <div class="app-content">
 
-        <!-- OVERVIEW TAB (Executive Hero-First Fintech Architecture) -->
+        <!-- OVERVIEW TAB (3-Tier Balanced Executive Bento Layout) -->
         <div id="tab-overview" class="tab-pane active">
-          <div class="overview-tip-band">
-            {% include 'tracker/partials/daily_tip.html' %}
-          </div>
+          <div class="ref-overview-stack">
+            <!-- Daily Money Tip Banner -->
+            <div class="overview-tip-band" style="margin-bottom:0;">
+              {% include 'tracker/partials/daily_tip.html' %}
+            </div>
 
-          <!-- Band 1: Executive KPI Spotlight (Monthly Budget Hero + Daily Budget Pulse) -->
-          <div class="overview-band overview-band--heroes">
-            {% include 'tracker/partials/hero_stats.html' %}
-            {% include 'tracker/partials/daily_budget_card.html' %}
-          </div>
+            <!-- Tier 1: Full-Width 4-Card KPI Spotlight Strip -->
+            <div class="ref-kpi-row">
+              {% include 'tracker/partials/hero_stats.html' %}
+              {% include 'tracker/partials/daily_budget_card.html' %}
+            </div>
 
-          <!-- Band 2: Activity Summary Chart + Recent Transactions Feed -->
-          <div class="overview-band overview-band--analytics">
-            <div class="fin-card chart-hero-card">
-              <div class="card-head-row">
-                <div>
-                  <div class="card-title-lg">Activity Summary</div>
-                  <div class="card-sub-sm">Click any data point to inspect period spend</div>
+            <!-- Tier 2: Activity Summary Chart + Expense Analytics Donut -->
+            <div class="ref-mid-grid">
+              <div class="fin-card chart-hero-card">
+                <div class="card-head-row">
+                  <div>
+                    <div class="card-title-lg">Activity Summary</div>
+                    <div class="card-sub-sm">Click any data point to inspect period spend</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div class="tabs">
+                      <button class="tab" data-period="week" onclick="setFilter('week',this)">This week</button>
+                      <button class="tab active" data-period="month" onclick="setFilter('month',this)">This month</button>
+                      <button class="tab" data-period="all" onclick="setFilter('all',this)">All time</button>
+                    </div>
+                    <button type="button" class="ref-csv-btn" onclick="exportCSV()" title="Download CSV">↓ Export CSV</button>
+                  </div>
                 </div>
-                <div class="tabs">
-                  <button class="tab" data-period="week" onclick="setFilter('week',this)">This week</button>
-                  <button class="tab active" data-period="month" onclick="setFilter('month',this)">This month</button>
-                  <button class="tab" data-period="all" onclick="setFilter('all',this)">All time</button>
-                </div>
+                <div class="chart-area" id="bar-chart"></div>
               </div>
-              <div class="chart-area" id="bar-chart"></div>
-            </div>
 
-            {% include 'tracker/partials/recent_transactions_mini.html' %}
-          </div>
-
-          <!-- Band 3: Category Deep Dive | Expense Analytics Donut + Upcoming Bills -->
-          <div class="overview-band overview-band--deep">
-            <div class="overview-deep-left">
-              {% include 'tracker/partials/insight_panel.html' %}
-              {% include 'tracker/partials/money_breakdown.html' %}
-            </div>
-
-            <div class="overview-deep-right">
               {% include 'tracker/partials/analytics.html' %}
+            </div>
+
+            <!-- Tier 3: 3-Column Bottom Feed (Recent Transactions | Upcoming Bills | Money Breakdown & Insights) -->
+            <div class="ref-bottom-grid">
+              {% include 'tracker/partials/recent_transactions_mini.html' %}
               {% include 'tracker/partials/bills.html' %}
+              <div class="ref-bottom-stack">
+                {% include 'tracker/partials/insight_panel.html' %}
+                {% include 'tracker/partials/money_breakdown.html' %}
+              </div>
             </div>
           </div>
         </div>
@@ -511,16 +525,6 @@
         </div>
 
       </div>
-
-      <footer class="dash-footer">
-        <div>ExpenseTracker · Crafted by <strong>Ajay Vishwakarma</strong></div>
-        <div class="dash-footer-links">
-          <a href="https://github.com/ajay160380" target="_blank" rel="noopener noreferrer"
-            class="dash-footer-link">GitHub · ajay160380</a>
-          <a href="https://ajay-vishwakarmaa.netlify.app/" target="_blank" rel="noopener noreferrer"
-            class="dash-footer-link">Portfolio ↗</a>
-        </div>
-      </footer>
     </div>
   </div>
 
@@ -549,7 +553,10 @@
       if (pane) pane.classList.add('active');
       const btns = document.querySelectorAll('.app-sidebar-btn');
       const targetBtn = btn || btns[TAB_INDEX_MAP[tabId]];
-      if (targetBtn) targetBtn.classList.add('active');
+      if (targetBtn) {
+        targetBtn.classList.add('active');
+        positionRailIndicator(targetBtn);
+      }
       const titleEl = document.getElementById('dash-page-title');
       if (titleEl && TAB_TITLES[tabId]) titleEl.textContent = TAB_TITLES[tabId];
       const subEl = document.getElementById('dash-page-sub');
@@ -581,12 +588,32 @@
       return 'overview';
     }
 
+    function positionRailIndicator(targetBtn, instant = false) {
+      const pill = document.getElementById('rail-active-pill');
+      if (!pill || !targetBtn) return;
+      if (instant) pill.style.transition = 'none';
+      pill.style.transform = `translateY(${targetBtn.offsetTop}px)`;
+      pill.style.height = `${targetBtn.offsetHeight}px`;
+      pill.style.opacity = '1';
+      if (instant) {
+        pill.offsetHeight;
+        pill.style.transition = '';
+      }
+    }
+
     (function applyInitialTabImmediately() {
       const t = _resolveInitialDashTab();
       if (t !== 'overview') {
         switchTab(t, null, false);
       }
+      const activeBtn = document.querySelector('.rail-nav .rail-btn.active');
+      if (activeBtn) positionRailIndicator(activeBtn, true);
     })();
+
+    window.addEventListener('resize', () => {
+      const activeBtn = document.querySelector('.rail-nav .rail-btn.active');
+      if (activeBtn) positionRailIndicator(activeBtn, true);
+    });
 
     window.addEventListener('hashchange', () => {
       const h = (window.location.hash || '').replace('#', '');
@@ -917,7 +944,12 @@
       const colors = { success: '#10b981', error: '#ef4444', info: '#2563eb', warning: '#f59e0b' };
       const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
       toast.style.cssText = `background:${colors[type] || colors.info};color:#fff;padding:12px 20px;border-radius:12px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.3);display:flex;align-items:center;gap:8px;animation:slideIn 0.3s ease;min-width:250px;max-width:400px;`;
-      toast.innerHTML = `<span>${icons[type] || ''}</span><span>${message}</span>`;
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = icons[type] || '';
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = String(message ?? '');
+      toast.appendChild(iconSpan);
+      toast.appendChild(msgSpan);
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.animation = 'slideOut 0.3s ease';
@@ -1312,7 +1344,7 @@
       <rect x="${(p.x - 22).toFixed(1)}" y="${padT}" width="44" height="${plotH}" fill="transparent" style="cursor:pointer;" onclick="setChartPoint(${i})"/>
     `).join('')}
     <g transform="translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)})" pointer-events="none">
-      <rect width="${tipW}" height="30" rx="9" fill="#1D4ED8" stroke="rgba(147,197,253,0.45)" stroke-width="1"/>
+      <rect width="${tipW}" height="30" rx="9" fill="#141522" stroke="rgba(124,92,252,0.50)" stroke-width="1"/>
       <text x="${(tipW / 2).toFixed(1)}" y="19.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="var(--display)">${tipText}</text>
     </g>
   </svg>`;
@@ -1621,12 +1653,25 @@
       }
     });
 
-    function openAI() { if (!aiOpen) toggleAI(); }
+    function openAI() {
+      const popup = document.getElementById('ai-popup');
+      if (popup) {
+        if (!aiOpen) toggleAI();
+      } else if (typeof toggleFabAI === 'function') {
+        toggleFabAI();
+      }
+    }
     function toggleAI() {
+      const popup = document.getElementById('ai-popup');
+      if (!popup) {
+        if (typeof toggleFabAI === 'function') toggleFabAI();
+        return;
+      }
       aiOpen = !aiOpen;
-      document.getElementById('ai-popup').classList.toggle('open', aiOpen);
+      popup.classList.toggle('open', aiOpen);
       if (aiOpen) {
-        document.getElementById('ai-notif').style.display = 'none';
+        const notif = document.getElementById('ai-notif');
+        if (notif) notif.style.display = 'none';
         if (!aiHistory.length) sendWelcome();
         setTimeout(() => document.getElementById('ai-input').focus(), 350);
       }
@@ -2116,12 +2161,18 @@
     }
 
     // ── DAILY MONEY TIP ───────────────────────────────────────────────────
-    function loadDailyTip() { return fetchDailyTip(); }
-    async function fetchDailyTip() {
+    function loadDailyTip(forceRefresh = false) { return fetchDailyTip(forceRefresh); }
+    async function fetchDailyTip(forceRefresh = false) {
       const tipEl = document.getElementById('daily-tip-text');
+      const btn = document.getElementById('tip-refresh-btn');
       if (!tipEl) return;
+      if (forceRefresh) {
+        if (btn) btn.disabled = true;
+        tipEl.style.opacity = '0.55';
+      }
       try {
-        const res = await fetch('/api/daily-tip/');
+        const url = forceRefresh ? `/api/daily-tip/?refresh=1&_=${Date.now()}` : '/api/daily-tip/';
+        const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
           const rawTip = data.tip || "Save more today!";
@@ -2131,6 +2182,9 @@
         }
       } catch (err) {
         tipEl.textContent = "Ready to start saving? 💸";
+      } finally {
+        tipEl.style.opacity = '1';
+        if (btn) btn.disabled = false;
       }
     }
 

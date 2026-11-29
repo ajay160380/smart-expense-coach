@@ -6413,10 +6413,12 @@ def api_daily_tip(request: HttpRequest) -> JsonResponse:
         now_local, _ = _get_user_local_dt(profile)
         tip_type = "night" if (now_local.hour >= 18 or now_local.hour < 5) else "morning"
 
+    force_refresh = request.GET.get('refresh') in ('1', 'true', 'yes')
     ck = f"daily_tip_{tip_type}_{tone}_{request.user.id}_{date.today().isoformat()}"
-    cached = cache.get(ck)
-    if cached:
-        return JsonResponse({"tip": cached, "cached": True, "type": tip_type, "tone": tone})
+    if not force_refresh:
+        cached = cache.get(ck)
+        if cached:
+            return JsonResponse({"tip": cached, "cached": True, "type": tip_type, "tone": tone})
 
     tip = generate_daily_tip(request.user, tip_type)
     cache.set(ck, tip, 86400)  # Cache for 24 hours
@@ -7464,9 +7466,10 @@ def api_public_toggle_group_settled(request: HttpRequest, share_token: str) -> J
     cache.set(cache_key_ip, ip_count + 1, timeout=300)
     cache.set(cache_key_token, token_count + 1, timeout=300)
 
-    # If the user is authenticated in this browser session, enforce owner check; if using public share link, share_token grants access
-    if request.user.is_authenticated and request.user != group.creator and not (request.user.is_staff or request.user.is_superuser):
-        return JsonResponse({"error": "Permission denied: Only the group owner or link holders can settle or reopen this group."}, status=403)
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required: Only the group owner can settle or reopen this group."}, status=401)
+    if request.user != group.creator and not (request.user.is_staff or request.user.is_superuser):
+        return JsonResponse({"error": "Permission denied: Only the group owner can settle or reopen this group."}, status=403)
 
     group.is_settled = not group.is_settled
     group.save(update_fields=["is_settled"])

@@ -12,7 +12,7 @@
       <div class="tip-text" id="daily-tip-text">Loading your personalized tip...</div>
     </div>
   </div>
-  <button class="tip-refresh" onclick="fetchDailyTip()" title="Refresh tip" aria-label="Refresh daily tip">
+  <button type="button" class="tip-refresh" id="tip-refresh-btn" onclick="fetchDailyTip(true)" title="Refresh tip" aria-label="Refresh daily tip">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="23 4 23 10 17 10"/>
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
