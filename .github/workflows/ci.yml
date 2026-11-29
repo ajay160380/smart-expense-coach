@@ -11,8 +11,10 @@ jobs:
     name: Backend Tests & Quality
     runs-on: ubuntu-latest
     env:
-      DJANGO_SECRET_KEY: ci-testing-secret-key-do-not-use-in-prod-12345
+      DJANGO_SECRET_KEY: ci-testing-secret-key-do-not-use-in-prod-12345-xyzabc987654321
       DEBUG: "True"
+      # Use SQLite in CI — no Postgres service needed
+      DATABASE_URL: "sqlite:///ci_test.db"
     steps:
       - uses: actions/checkout@v4
 
@@ -22,16 +24,25 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libpq-dev tesseract-ocr
+
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
+      - name: Django system check
+        run: |
+          cd backend
+          python manage.py check
+
       - name: Run Django Tests
         run: |
           cd backend
           python manage.py test tracker --verbosity=2
-        continue-on-error: true
 
   bot-audit:
     name: WhatsApp Bot Security Audit
