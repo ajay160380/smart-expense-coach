@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261128z">
   <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261129v17">
   <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261129v17">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261129v22">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261129v22">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261129v23">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261129v23">
   <style>
     .admin-kpi-grid {
       display: grid;
@@ -142,37 +142,41 @@
         aria-label="ExpenseTracker Home">
         <svg class="et-brand-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="etLogoBg" x1="2" y1="0" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7C3AED"/>
-              <stop offset="45%" stop-color="#4F46E5"/>
-              <stop offset="100%" stop-color="#1D4ED8"/>
+            <linearGradient id="etLogoBg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2563EB"/>
+              <stop offset="55%" stop-color="#1D4ED8"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
             </linearGradient>
-            <radialGradient id="etLogoGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(12 10) rotate(45) scale(34)">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.34)"/>
+            <radialGradient id="etShimmer" cx="0.28" cy="0.18" r="0.7" gradientUnits="objectBoundingBox">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
               <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
             </radialGradient>
-            <linearGradient id="etLogoShieldFill" x1="22" y1="7" x2="22" y2="37" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+            <linearGradient id="etShieldFill" x1="22" y1="7" x2="22" y2="37" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.03)"/>
             </linearGradient>
-            <linearGradient id="etLogoArrow" x1="12" y1="30" x2="32" y2="18" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#67E8F9"/>
-              <stop offset="100%" stop-color="#FFFFFF"/>
+            <linearGradient id="etArrow" x1="13" y1="30" x2="31" y2="18" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#E0F2FE"/>
             </linearGradient>
+            <filter id="etGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="1.4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
           </defs>
-          <rect width="44" height="44" rx="12.5" fill="url(#etLogoBg)"/>
-          <rect width="44" height="44" rx="12.5" fill="url(#etLogoGlow)"/>
-          <rect x="0.75" y="0.75" width="42.5" height="42.5" rx="11.75" stroke="rgba(255,255,255,0.34)" stroke-width="1.2"/>
-          <path class="logo-shield" d="M22 6.6L33.2 11.1V21.2C33.2 28.2 28.4 33.9 22 36.8C15.6 33.9 10.8 28.2 10.8 21.2V11.1L22 6.6Z" fill="url(#etLogoShieldFill)" stroke="rgba(255,255,255,0.92)" stroke-width="1.8" stroke-linejoin="round"/>
-          <g class="logo-rupee" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18.2 12.2H25.8"/>
-            <path d="M18.2 15.1H25.8"/>
-            <path d="M21 12.2C23.1 12.2 24.3 13.4 24.3 15C24.3 16.8 22.9 18 20.6 18H18.4L24 22"/>
+          <rect width="44" height="44" rx="13" fill="url(#etLogoBg)"/>
+          <rect width="44" height="44" rx="13" fill="url(#etShimmer)"/>
+          <rect x="0.9" y="0.9" width="42.2" height="42.2" rx="12.2" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          <path class="logo-shield" d="M22 7.5L32.5 11.6V21C32.5 27.6 28 33 22 35.8C16 33 11.5 27.6 11.5 21V11.6L22 7.5Z" fill="url(#etShieldFill)" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linejoin="round"/>
+          <g class="logo-rupee" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line x1="18.5" y1="13" x2="25.5" y2="13"/>
+            <line x1="18.5" y1="15.8" x2="25.5" y2="15.8"/>
+            <path d="M20.8 13C22.9 13 24.2 14.1 24.2 15.6C24.2 17.3 22.8 18.4 20.5 18.4H18.5L24.2 22.8"/>
           </g>
           <g class="logo-arrow">
-            <path class="logo-arrow-line" d="M13.5 29.8L18.8 24.8L23 27.4L30.8 19.6" stroke="url(#etLogoArrow)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M26.6 19.6H31V24" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="31" cy="19.6" r="1.4" fill="#67E8F9"/>
+            <path class="logo-arrow-line" d="M14 29.5L19 24.8L23 27.2L30.5 19.8" stroke="url(#etArrow)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M26.8 19.8H30.8V23.6" stroke="rgba(255,255,255,0.95)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30.8" cy="19.8" r="1.5" fill="#38BDF8" filter="url(#etGlow)"/>
           </g>
         </svg>
       </a>
