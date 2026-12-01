@@ -465,6 +465,47 @@ class ContactFormTests(TestCase):
         self.assertEqual(ContactMessage.objects.filter(name='Pooja Sharma').count(), 0)
 
 
+class RecentFixesRegressionTests(TestCase):
+    """Regression coverage for APK QR popup, download page behavior, and dashboard auto-refresh baseline."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username="regcheckuser", password="Password123!")
+        UserProfile.objects.create(user=self.user, phone_number="919998887771", monthly_budget=25000)
+
+    def test_app_download_qr_popup_present_across_public_and_auth_pages(self):
+        for route in ['/', '/login/', '/register/', '/features/']:
+            res = self.client.get(route)
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, 'etApkPopupBackdrop')
+            self.assertContains(res, 'etApkQrCanvas')
+            self.assertContains(res, 'etApkInstalledBtn')
+
+    def test_download_page_does_not_auto_trigger_download_on_load(self):
+        res = self.client.get('/download-apk/', HTTP_USER_AGENT='Mozilla/5.0')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, 'Auto-download starting')
+        self.assertContains(res, 'Ready to download')
+
+    def test_dashboard_global_latest_expense_id_prevents_empty_month_refresh_loop(self):
+        # Prior-month expense exists while current month has zero expenses
+        old_exp = Expense.objects.create(
+            user=self.user,
+            amount=Decimal('350.00'),
+            category='food',
+            description='Last month meal',
+            date=timezone.localdate() - timedelta(days=35),
+        )
+        self.client.force_login(self.user)
+        res = self.client.get('/dashboard/')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context['global_latest_expense_id'], old_exp.id)
+
+        api_res = self.client.get('/api/latest-update-time/')
+        self.assertEqual(api_res.status_code, 200)
+        self.assertEqual(api_res.json()['latest_id'], old_exp.id)
+
+
 # Import baseline characterization test suite
 from tracker.tests_characterization import BaselineCharacterizationTests
 from tracker.tests_phase3_auth import AuthHardeningTests
