@@ -1,0 +1,586 @@
+{% load static %}
+<!-- Auto App Download & Direct APK QR Popup (Obsidian Glassmorphism) -->
+<style>
+  #etApkPopupBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 7, 15, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  #etApkPopupBackdrop.is-visible {
+    display: flex;
+  }
+  #etApkPopupBackdrop.is-open {
+    opacity: 1;
+  }
+  .et-apk-card {
+    position: relative;
+    width: 100%;
+    max-width: 432px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    background: linear-gradient(165deg, #161926 0%, #0F121B 58%, #0B0D14 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 26px;
+    padding: 24px 22px 20px;
+    color: #F8FAFC;
+    box-shadow:
+      0 32px 80px -16px rgba(0, 0, 0, 0.82),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+      0 1px 0 rgba(255, 255, 255, 0.12) inset;
+    transform: translateY(16px) scale(0.965);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    box-sizing: border-box;
+  }
+  #etApkPopupBackdrop.is-open .et-apk-card {
+    transform: translateY(0) scale(1);
+  }
+  /* Subtle top edge ambient glow bar */
+  .et-apk-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.72), rgba(99, 102, 241, 0.65), transparent);
+    pointer-events: none;
+  }
+  .et-apk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .et-apk-badge-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+    overflow: hidden;
+  }
+  .et-apk-badge-icon svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+  .et-apk-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #94A3B8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    padding: 0;
+  }
+  .et-apk-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+  }
+  .et-apk-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 8px;
+  }
+  .et-apk-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #38BDF8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    animation: etApkPulse 2s ease-in-out infinite;
+  }
+  @keyframes etApkPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.84); }
+  }
+  .et-apk-title {
+    margin: 0 0 6px;
+    font-family: 'Manrope', 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .et-apk-title .et-apk-em {
+    font-style: italic;
+    background: linear-gradient(120deg, #38BDF8 0%, #818CF8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding-right: 2px;
+  }
+  .et-apk-sub {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #94A3B8;
+  }
+  .et-apk-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .et-apk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .et-apk-row--primary {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.22) 0%, rgba(56, 189, 248, 0.08) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    box-shadow: 0 10px 26px -12px rgba(37, 99, 235, 0.48);
+  }
+  .et-apk-row--primary:hover {
+    transform: translateY(-1px);
+    border-color: rgba(103, 232, 249, 0.65);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.30) 0%, rgba(56, 189, 248, 0.13) 100%);
+  }
+  .et-apk-row--secondary {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+  }
+  .et-apk-row--secondary:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .et-apk-row-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 3px;
+  }
+  .et-apk-row--primary .et-apk-row-label {
+    color: #93C5FD;
+  }
+  .et-apk-row-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: #F8FAFC;
+    letter-spacing: -0.01em;
+  }
+  .et-apk-row--primary .et-apk-row-val {
+    color: #67E8F9;
+  }
+  .et-apk-row-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .et-apk-row--primary .et-apk-row-ico {
+    background: linear-gradient(135deg, #2563EB, #38BDF8);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+  }
+  .et-apk-row--secondary .et-apk-row-ico {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+  }
+  .et-apk-qr-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+  }
+  .et-apk-qr-frame {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 7px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+  .et-apk-qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+  .et-apk-qr-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .et-apk-qr-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 5px;
+  }
+  .et-apk-qr-desc {
+    margin: 0 0 11px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    color: #CBD5E1;
+  }
+  .et-apk-save-qr {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.11);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    color: #7DD3FC;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+  }
+  .et-apk-save-qr:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(103, 232, 249, 0.6);
+    transform: translateY(-1px);
+  }
+  .et-apk-dismiss-bar {
+    width: 100%;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    box-sizing: border-box;
+  }
+  .et-apk-dismiss-bar:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .et-apk-dismiss-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #F1F5F9;
+  }
+  .et-apk-dismiss-hint {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #64748B;
+  }
+  @media (max-width: 440px) {
+    .et-apk-card {
+      padding: 20px 16px 16px;
+      border-radius: 22px;
+    }
+    .et-apk-title {
+      font-size: 22px;
+    }
+    .et-apk-qr-frame {
+      width: 98px;
+      height: 98px;
+    }
+  }
+</style>
+
+<div id="etApkPopupBackdrop" role="dialog" aria-modal="true" aria-labelledby="etApkPopupHeading" aria-hidden="true">
+  <div class="et-apk-card">
+    <div class="et-apk-head">
+      <div class="et-apk-badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="etPopupLogoBg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2563EB"/>
+              <stop offset="60%" stop-color="#1D4ED8"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
+            </linearGradient>
+          </defs>
+          <rect width="44" height="44" rx="12" fill="url(#etPopupLogoBg)"/>
+          <path d="M22 7.5L32.5 11.6V21C32.5 27.6 28 33 22 35.8C16 33 11.5 27.6 11.5 21V11.6L22 7.5Z" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.9)" stroke-width="1.6" stroke-linejoin="round"/>
+          <g stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18.5" y1="13" x2="25.5" y2="13"/>
+            <line x1="18.5" y1="15.8" x2="25.5" y2="15.8"/>
+            <path d="M20.8 13C22.9 13 24.2 14.1 24.2 15.6C24.2 17.3 22.8 18.4 20.5 18.4H18.5L24.2 22.8"/>
+          </g>
+          <path d="M14 29.5L19 24.8L23 27.2L30.5 19.8" stroke="#67E8F9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26.8 19.8H30.8V23.6" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <button type="button" class="et-apk-close" id="etApkCloseBtn" aria-label="Close popup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="et-apk-kicker">
+      <span class="et-apk-dot"></span>
+      <span>EXPENSETRACKER MOBILE • v1.4.2</span>
+    </div>
+
+    <h2 id="etApkPopupHeading" class="et-apk-title">
+      Get our <span class="et-apk-em">official</span> Android app
+    </h2>
+    <p class="et-apk-sub" id="etApkSubtext">
+      Scan the QR with your phone camera or tap below for direct 1-tap APK download.
+    </p>
+
+    <div class="et-apk-stack">
+      <!-- 1-Tap Direct APK Download -->
+      <a id="etApkDirectBtn"
+         href="https://github.com/ajay160380/smart-expense-coach/releases/latest/download/ExpenseTracker.apk"
+         download="ExpenseTracker.apk"
+         class="et-apk-row et-apk-row--primary">
+        <div>
+          <div class="et-apk-row-label" id="etApkPrimaryLabel">1-TAP DIRECT DOWNLOAD • 43.4 MB</div>
+          <div class="et-apk-row-val" id="etApkPrimaryTitle">Download Android APK</div>
+        </div>
+        <span class="et-apk-row-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+      </a>
+
+      <!-- Secondary: Mirror + Install Steps -->
+      <a href="{% url 'download_apk' %}" class="et-apk-row et-apk-row--secondary">
+        <div>
+          <div class="et-apk-row-label">CLOUD MIRROR &amp; INSTALL GUIDE</div>
+          <div class="et-apk-row-val">Open Download Page</div>
+        </div>
+        <span class="et-apk-row-ico" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </span>
+      </a>
+
+      <!-- Official Scannable QR Code -> Direct APK Download -->
+      <div class="et-apk-qr-box">
+        <div class="et-apk-qr-frame" title="Scan to download ExpenseTracker.apk">
+          <svg id="etApkQrSvg" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code to download ExpenseTracker Android APK">
+            <rect width="41" height="41" fill="#FFFFFF"/>
+            <path id="etApkQrPath" fill="#0B0F19" d="M0,0h7v1h-7zM10,0h1v1h-1zM12,0h1v1h-1zM16,0h2v1h-2zM19,0h3v1h-3zM23,0h1v1h-1zM25,0h1v1h-1zM28,0h1v1h-1zM30,0h3v1h-3zM34,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM10,1h1v1h-1zM16,1h2v1h-2zM21,1h1v1h-1zM25,1h3v1h-3zM29,1h2v1h-2zM34,1h1v1h-1zM40,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM8,2h2v1h-2zM12,2h1v1h-1zM17,2h2v1h-2zM21,2h3v1h-3zM25,2h1v1h-1zM27,2h2v1h-2zM30,2h1v1h-1zM32,2h1v1h-1zM34,2h1v1h-1zM36,2h3v1h-3zM40,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h1v1h-1zM13,3h4v1h-4zM19,3h3v1h-3zM23,3h2v1h-2zM26,3h2v1h-2zM29,3h2v1h-2zM34,3h1v1h-1zM36,3h3v1h-3zM40,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM8,4h5v1h-5zM15,4h2v1h-2zM18,4h3v1h-3zM22,4h2v1h-2zM28,4h1v1h-1zM30,4h2v1h-2zM34,4h1v1h-1zM36,4h3v1h-3zM40,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM25,5h1v1h-1zM27,5h3v1h-3zM34,5h1v1h-1zM40,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM34,6h7v1h-7zM8,7h8v1h-8zM19,7h6v1h-6zM27,7h2v1h-2zM32,7h1v1h-1zM0,8h1v1h-1zM2,8h5v1h-5zM9,8h2v1h-2zM13,8h1v1h-1zM16,8h5v1h-5zM22,8h1v1h-1zM24,8h2v1h-2zM27,8h1v1h-1zM29,8h1v1h-1zM34,8h5v1h-5zM1,9h4v1h-4zM10,9h1v1h-1zM12,9h2v1h-2zM15,9h2v1h-2zM19,9h1v1h-1zM23,9h3v1h-3zM28,9h7v1h-7zM36,9h1v1h-1zM38,9h3v1h-3zM1,10h1v1h-1zM3,10h4v1h-4zM8,10h2v1h-2zM12,10h1v1h-1zM16,10h3v1h-3zM20,10h1v1h-1zM22,10h1v1h-1zM25,10h4v1h-4zM32,10h2v1h-2zM35,10h1v1h-1zM0,11h1v1h-1zM2,11h2v1h-2zM7,11h1v1h-1zM12,11h4v1h-4zM18,11h1v1h-1zM21,11h2v1h-2zM27,11h2v1h-2zM31,11h2v1h-2zM36,11h2v1h-2zM40,11h1v1h-1zM1,12h6v1h-6zM14,12h1v1h-1zM17,12h1v1h-1zM19,12h2v1h-2zM22,12h6v1h-6zM29,12h1v1h-1zM31,12h2v1h-2zM37,12h3v1h-3zM3,13h3v1h-3zM13,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM25,13h3v1h-3zM30,13h7v1h-7zM38,13h3v1h-3zM0,14h4v1h-4zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h2v1h-2zM16,14h1v1h-1zM18,14h1v1h-1zM20,14h2v1h-2zM23,14h6v1h-6zM32,14h2v1h-2zM35,14h1v1h-1zM0,15h2v1h-2zM10,15h2v1h-2zM18,15h1v1h-1zM21,15h3v1h-3zM26,15h1v1h-1zM32,15h1v1h-1zM34,15h1v1h-1zM36,15h1v1h-1zM0,16h2v1h-2zM3,16h4v1h-4zM12,16h1v1h-1zM14,16h4v1h-4zM20,16h1v1h-1zM22,16h5v1h-5zM29,16h1v1h-1zM32,16h2v1h-2zM35,16h1v1h-1zM37,16h2v1h-2zM2,17h3v1h-3zM7,17h2v1h-2zM11,17h3v1h-3zM16,17h1v1h-1zM18,17h3v1h-3zM23,17h1v1h-1zM26,17h1v1h-1zM28,17h2v1h-2zM31,17h2v1h-2zM34,17h3v1h-3zM40,17h1v1h-1zM3,18h2v1h-2zM6,18h1v1h-1zM8,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM27,18h3v1h-3zM32,18h1v1h-1zM34,18h1v1h-1zM36,18h2v1h-2zM39,18h1v1h-1zM2,19h1v1h-1zM8,19h1v1h-1zM10,19h5v1h-5zM16,19h1v1h-1zM20,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM36,19h2v1h-2zM40,19h1v1h-1zM0,20h3v1h-3zM4,20h1v1h-1zM6,20h3v1h-3zM11,20h1v1h-1zM13,20h4v1h-4zM18,20h1v1h-1zM21,20h4v1h-4zM29,20h1v1h-1zM32,20h1v1h-1zM37,20h3v1h-3zM1,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM13,21h2v1h-2zM16,21h1v1h-1zM19,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM25,21h2v1h-2zM28,21h10v1h-10zM39,21h2v1h-2zM1,22h1v1h-1zM4,22h1v1h-1zM6,22h2v1h-2zM9,22h2v1h-2zM12,22h3v1h-3zM17,22h1v1h-1zM21,22h1v1h-1zM25,22h3v1h-3zM30,22h1v1h-1zM34,22h1v1h-1zM37,22h1v1h-1zM1,23h1v1h-1zM4,23h1v1h-1zM7,23h1v1h-1zM10,23h1v1h-1zM13,23h1v1h-1zM15,23h1v1h-1zM18,23h1v1h-1zM21,23h2v1h-2zM27,23h1v1h-1zM31,23h1v1h-1zM34,23h1v1h-1zM36,23h2v1h-2zM0,24h8v1h-8zM9,24h1v1h-1zM16,24h5v1h-5zM22,24h8v1h-8zM35,24h1v1h-1zM37,24h1v1h-1zM40,24h1v1h-1zM0,25h1v1h-1zM2,25h1v1h-1zM4,25h2v1h-2zM7,25h1v1h-1zM9,25h3v1h-3zM14,25h2v1h-2zM19,25h3v1h-3zM23,25h1v1h-1zM28,25h1v1h-1zM31,25h1v1h-1zM33,25h5v1h-5zM40,25h1v1h-1zM0,26h1v1h-1zM2,26h3v1h-3zM6,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM20,26h2v1h-2zM25,26h1v1h-1zM27,26h1v1h-1zM32,26h2v1h-2zM35,26h2v1h-2zM2,27h3v1h-3zM7,27h1v1h-1zM9,27h1v1h-1zM11,27h1v1h-1zM14,27h2v1h-2zM21,27h3v1h-3zM26,27h2v1h-2zM31,27h2v1h-2zM34,27h4v1h-4zM39,27h2v1h-2zM0,28h1v1h-1zM2,28h3v1h-3zM6,28h1v1h-1zM10,28h2v1h-2zM13,28h1v1h-1zM17,28h1v1h-1zM22,28h2v1h-2zM25,28h2v1h-2zM29,28h1v1h-1zM31,28h1v1h-1zM35,28h1v1h-1zM37,28h2v1h-2zM40,28h1v1h-1zM0,29h1v1h-1zM3,29h3v1h-3zM7,29h1v1h-1zM9,29h1v1h-1zM11,29h1v1h-1zM14,29h2v1h-2zM18,29h1v1h-1zM20,29h2v1h-2zM24,29h1v1h-1zM28,29h1v1h-1zM31,29h6v1h-6zM39,29h2v1h-2zM0,30h1v1h-1zM3,30h1v1h-1zM5,30h2v1h-2zM8,30h4v1h-4zM13,30h1v1h-1zM15,30h1v1h-1zM19,30h1v1h-1zM21,30h2v1h-2zM25,30h3v1h-3zM29,30h2v1h-2zM32,30h4v1h-4zM0,31h1v1h-1zM2,31h2v1h-2zM8,31h1v1h-1zM12,31h4v1h-4zM19,31h3v1h-3zM24,31h1v1h-1zM26,31h2v1h-2zM31,31h1v1h-1zM33,31h3v1h-3zM39,31h1v1h-1zM0,32h1v1h-1zM2,32h5v1h-5zM8,32h1v1h-1zM10,32h5v1h-5zM17,32h1v1h-1zM19,32h1v1h-1zM24,32h4v1h-4zM29,32h1v1h-1zM31,32h6v1h-6zM38,32h1v1h-1zM40,32h1v1h-1zM8,33h1v1h-1zM15,33h4v1h-4zM20,33h2v1h-2zM23,33h1v1h-1zM25,33h1v1h-1zM32,33h1v1h-1zM36,33h1v1h-1zM40,33h1v1h-1zM0,34h7v1h-7zM9,34h1v1h-1zM11,34h3v1h-3zM16,34h2v1h-2zM20,34h2v1h-2zM24,34h4v1h-4zM30,34h3v1h-3zM34,34h1v1h-1zM36,34h4v1h-4zM0,35h1v1h-1zM6,35h1v1h-1zM8,35h16v1h-16zM25,35h1v1h-1zM27,35h2v1h-2zM31,35h2v1h-2zM36,35h2v1h-2zM39,35h1v1h-1zM0,36h1v1h-1zM2,36h3v1h-3zM6,36h1v1h-1zM8,36h2v1h-2zM12,36h1v1h-1zM15,36h1v1h-1zM19,36h1v1h-1zM21,36h1v1h-1zM23,36h2v1h-2zM26,36h4v1h-4zM32,36h5v1h-5zM38,36h2v1h-2zM0,37h1v1h-1zM2,37h3v1h-3zM6,37h1v1h-1zM8,37h1v1h-1zM10,37h1v1h-1zM12,37h2v1h-2zM17,37h4v1h-4zM22,37h3v1h-3zM28,37h1v1h-1zM33,37h1v1h-1zM35,37h1v1h-1zM37,37h1v1h-1zM0,38h1v1h-1zM2,38h3v1h-3zM6,38h1v1h-1zM8,38h2v1h-2zM11,38h1v1h-1zM14,38h1v1h-1zM20,38h1v1h-1zM25,38h1v1h-1zM27,38h1v1h-1zM31,38h6v1h-6zM0,39h1v1h-1zM6,39h1v1h-1zM9,39h1v1h-1zM11,39h1v1h-1zM16,39h2v1h-2zM19,39h1v1h-1zM21,39h1v1h-1zM26,39h2v1h-2zM30,39h4v1h-4zM36,39h2v1h-2zM39,39h1v1h-1zM0,40h7v1h-7zM8,40h2v1h-2zM11,40h1v1h-1zM13,40h1v1h-1zM15,40h4v1h-4zM22,40h1v1h-1zM24,40h3v1h-3zM29,40h1v1h-1zM31,40h1v1h-1zM35,40h4v1h-4z"/>
+          </svg>
+        </div>
+        <div class="et-apk-qr-info">
+          <div class="et-apk-qr-kicker">OFFICIAL APK QR CODE</div>
+          <p class="et-apk-qr-desc">Scan with your phone camera to download the Android APK directly.</p>
+          <button type="button" class="et-apk-save-qr" id="etApkSaveQrBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="etApkSaveQrText">Save QR Code</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dismiss + Hide for 7d -->
+      <button type="button" class="et-apk-dismiss-bar" id="etApkDismiss7dBtn">
+        <span class="et-apk-dismiss-label">Dismiss</span>
+        <span class="et-apk-dismiss-hint">hide for 7d</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SNOOZE_KEY = 'et_apk_popup_snooze_until';
+  var SESSION_KEY = 'et_apk_popup_closed';
+  var DELAY_MS = 2200;
+
+  var backdrop = document.getElementById('etApkPopupBackdrop');
+  if (!backdrop) return;
+
+  // Device-aware copy (1-tap highlight on mobile, scan hint on laptop)
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isMobile = isAndroid || /iPhone|iPad|iPod|Mobile/i.test(ua);
+  var subEl = document.getElementById('etApkSubtext');
+  var primaryLabel = document.getElementById('etApkPrimaryLabel');
+  var primaryTitle = document.getElementById('etApkPrimaryTitle');
+
+  if (isAndroid) {
+    if (subEl) subEl.textContent = 'You are on Android — tap below for instant 1-tap APK download & install.';
+    if (primaryLabel) primaryLabel.textContent = '1-TAP MOBILE DOWNLOAD • v1.4.2 (43.4 MB)';
+    if (primaryTitle) primaryTitle.textContent = 'Tap to Download APK Now';
+  } else if (isMobile) {
+    if (subEl) subEl.textContent = 'Download Android APK or scan the QR below from an Android phone.';
+  } else {
+    if (subEl) subEl.textContent = 'Scan the QR code with your mobile camera for direct APK download, or grab the file below.';
+  }
+
+  function openPopup() {
+    backdrop.classList.add('is-visible');
+    backdrop.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        backdrop.classList.add('is-open');
+      });
+    });
+  }
+
+  function closePopup(snooze7d) {
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    setTimeout(function () {
+      backdrop.classList.remove('is-visible');
+    }, 280);
+    try {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      if (snooze7d) {
+        localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+      }
+    } catch (e) {}
+  }
+
+  window.openAppDownloadPopup = openPopup;
+
+  var closeBtn = document.getElementById('etApkCloseBtn');
+  var dismiss7dBtn = document.getElementById('etApkDismiss7dBtn');
+  var directBtn = document.getElementById('etApkDirectBtn');
+  var saveQrBtn = document.getElementById('etApkSaveQrBtn');
+  var saveQrText = document.getElementById('etApkSaveQrText');
+
+  if (closeBtn) closeBtn.addEventListener('click', function () { closePopup(false); });
+  if (dismiss7dBtn) dismiss7dBtn.addEventListener('click', function () { closePopup(true); });
+
+  backdrop.addEventListener('click', function (e) {
+    if (e.target === backdrop) closePopup(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
+      closePopup(false);
+    }
+  });
+
+  if (directBtn && primaryTitle) {
+    directBtn.addEventListener('click', function () {
+      var orig = primaryTitle.textContent;
+      primaryTitle.textContent = 'Starting APK download...';
+      setTimeout(function () {
+        primaryTitle.textContent = orig;
+      }, 2800);
+    });
+  }
+
+  if (saveQrBtn) {
+    saveQrBtn.addEventListener('click', function () {
+      var pathEl = document.getElementById('etApkQrPath');
+      if (!pathEl) return;
+      try {
+        var pathStr = pathEl.getAttribute('d');
+        var canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 720;
+        var ctx = canvas.getContext('2d');
+        // White card background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Draw razor-sharp QR matrix
+        ctx.save();
+        ctx.translate(64, 52);
+        var scale = 512 / 41;
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#0B0F19';
+        ctx.fill(new Path2D(pathStr));
+        ctx.restore();
+        // Clean footer branding
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ExpenseTracker Android APK', 320, 622);
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText('Scan with phone camera for direct v1.4.2 download', 320, 658);
+
+        var link = document.createElement('a');
+        link.download = 'ExpenseTracker-APK-QR.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (saveQrText) {
+          saveQrText.textContent = 'QR Saved ✓';
+          setTimeout(function () { saveQrText.textContent = 'Save QR Code'; }, 2400);
+        }
+      } catch (err) {}
+    });
+  }
+
+  // Skip auto-popup on download page itself
+  if (/^\/(download|download-apk|downloads)\b/i.test(window.location.pathname)) {
+    return;
+  }
+
+  var shouldSkip = false;
+  try {
+    if (sessionStorage.getItem(SESSION_KEY) === '1') shouldSkip = true;
+    var snoozeUntil = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10);
+    if (snoozeUntil && Date.now() < snoozeUntil) shouldSkip = true;
+  } catch (e) {}
+
+  if (!shouldSkip) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(openPopup, DELAY_MS);
+      });
+    } else {
+      setTimeout(openPopup, DELAY_MS);
+    }
+  }
+})();
+</script>
