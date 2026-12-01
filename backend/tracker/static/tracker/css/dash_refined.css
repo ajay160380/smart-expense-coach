@@ -5067,3 +5067,270 @@ html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(4) {
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
     color: #FFFFFF !important;
 }
+
+/* ==========================================================================
+   V22 MOBILE-FIRST POLISH (App-grade responsiveness across <=900px / <=640px)
+   Fixes Settings 2-col overflow, scrollable top rail, 2-up mobile KPI grid,
+   donut chart stacking, clean mobile topbar, and safe-area floating dock.
+   ========================================================================== */
+@media (max-width: 900px) {
+    html, body {
+        overflow-x: clip;
+    }
+
+    .set-tabbed-frame {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px !important;
+    }
+
+    .set-pane-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px !important;
+    }
+
+    .set-nav-tabs {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px !important;
+        padding: 6px !important;
+        border-radius: 14px !important;
+    }
+
+    .set-nav-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .set-nav-tabs .set-subnav-btn {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        padding: 9px 13px !important;
+        font-size: 13px !important;
+        border-radius: 10px !important;
+    }
+
+    .set-profile-strip {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        padding: 16px !important;
+    }
+
+    .set-p-stats {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .set-p-stat {
+        min-width: 0 !important;
+        padding: 9px 10px !important;
+    }
+
+    .set-p-stat strong {
+        font-size: 14px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .blue-rail {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 95 !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 8px 12px !important;
+        gap: 10px !important;
+        border-radius: 0 !important;
+        box-shadow: 0 6px 20px rgba(7, 10, 22, 0.28) !important;
+    }
+
+    .rail-logo {
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .rail-nav {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 5px !important;
+        padding: 2px 0 !important;
+    }
+
+    .rail-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .rail-btn {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 6px 11px !important;
+        border-radius: 10px !important;
+        gap: 6px !important;
+    }
+
+    .rail-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+
+    .rail-btn.active {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+    }
+
+    .rail-logout {
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
+    }
+
+    .dash-stage {
+        margin-left: 0 !important;
+        padding: 12px 12px 92px !important;
+        border-radius: 0 !important;
+    }
+
+    .dash-topbar {
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+        gap: 10px !important;
+        margin-bottom: 14px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .dash-heading-wrap h1 {
+        font-size: 19px !important;
+    }
+
+    .dash-heading-sub {
+        font-size: 11.5px !important;
+    }
+
+    .dash-top-actions {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .dash-search-pill {
+        order: 10 !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+        height: 38px !important;
+    }
+
+    .ref-overview-stack {
+        gap: 12px !important;
+    }
+
+    .tip-section {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+    }
+
+    .ref-chart-head {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+
+    .ref-chart-tabs {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .ref-mid-grid > .card .analytics-split {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 16px !important;
+    }
+
+    .analytics-legend {
+        width: 100% !important;
+    }
+
+    .txn-controls-bar {
+        flex-wrap: wrap !important;
+    }
+
+    .txn-search-box,
+    .txn-month-box {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    .floating-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 5px !important;
+        gap: 6px !important;
+        border-radius: 999px !important;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28) !important;
+    }
+
+    .floating-dock .voice-btn,
+    .floating-dock .add-btn {
+        padding: 9px 15px !important;
+        font-size: 13px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Hide duplicate topbar voice/add buttons on dashboard mobile — floating dock already provides both */
+    .dash-topbar .voice-pill-btn[onclick*="startVoice"],
+    .dash-topbar .add-pill-btn[onclick*="addModal"] {
+        display: none !important;
+    }
+
+    .ref-kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .ref-hero-dark {
+        grid-column: 1 / -1 !important;
+        padding: 16px !important;
+    }
+
+    .ref-hero-dark .hero-amount {
+        font-size: 26px !important;
+    }
+
+    .ref-kpi-card {
+        min-height: 130px !important;
+        padding: 13px 14px !important;
+        border-radius: 15px !important;
+    }
+
+    .ref-kpi-row .ref-kpi-card:nth-of-type(4) {
+        grid-column: 1 / -1 !important;
+        min-height: auto !important;
+    }
+
+    .ref-kpi-val {
+        font-size: 22px !important;
+    }
+
+    .ref-kpi-lbl {
+        font-size: 11.5px !important;
+    }
+
+    .modal,
+    .modal-card {
+        width: calc(100vw - 20px) !important;
+        max-width: none !important;
+        max-height: calc(100dvh - 28px) !important;
+        padding: 18px 16px !important;
+        border-radius: 20px !important;
+    }
+}

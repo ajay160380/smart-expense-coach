@@ -1722,8 +1722,37 @@ main {
 }
 
 @media (max-width: 640px) {
+    html, body {
+        overflow-x: clip;
+    }
+
+    .site-header {
+        padding: 10px 12px 0;
+    }
+
+    .pill-nav {
+        padding: 7px 10px 7px 14px;
+        border-radius: 16px;
+    }
+
+    .brand {
+        font-size: 16px;
+        gap: 9px;
+    }
+
+    .brand-logo {
+        width: 30px;
+        height: 30px;
+    }
+
     .noir-bento-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .noir-card {
+        padding: 18px 16px;
+        border-radius: 18px;
     }
 
     .noir-card--hero,
@@ -1731,27 +1760,69 @@ main {
         grid-column: span 1;
     }
 
+    .surface-card,
+    .review-card {
+        padding: 18px 16px;
+    }
+
     .footer-grid {
         grid-template-columns: 1fr;
-        gap: 32px;
+        gap: 28px;
     }
 
     .subpage-panel {
-        padding: 26px 20px;
+        padding: 22px 16px;
     }
 
     .hero {
-        padding-top: 120px;
+        padding: 96px 16px 48px;
+    }
+
+    .status-pill {
+        font-size: 11px;
+        padding: 6px 12px;
+        margin-bottom: 18px;
+    }
+
+    .hero-h1 {
+        font-size: clamp(32px, 8.8vw, 44px);
+        line-height: 1.09;
+        letter-spacing: -0.035em;
+        margin-bottom: 16px;
+    }
+
+    .hero-sub {
+        font-size: 14.5px;
+        line-height: 1.55;
+        margin-bottom: 24px;
     }
 
     .hero-ctas {
         flex-direction: column;
         align-items: stretch;
+        gap: 10px;
     }
 
     .shiny-cta,
     .ghost-pill-btn {
         width: 100%;
+        min-height: 46px;
+    }
+
+    .section-heading {
+        font-size: clamp(26px, 7.2vw, 34px);
+    }
+
+    .stack-strip {
+        margin-top: 28px;
+    }
+
+    .stack-strip__items {
+        gap: 8px;
+    }
+
+    .noir-footer {
+        padding: 52px 16px 32px;
     }
 }
 
