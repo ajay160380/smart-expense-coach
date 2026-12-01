@@ -617,7 +617,7 @@
             {% else %}
                 <a href="{% url 'landing' %}" class="navbar-brand">
             {% endif %}
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo" class="navbar-brand-logo">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='navbar-brand-logo' %}
                 <div style="display: flex; flex-direction: column; line-height: 1.1; margin-left: 2px;">
                     <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.03em;">Expense<span style="color: var(--primary);">Tracker</span></span>
                 </div>

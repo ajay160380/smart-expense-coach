@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>ExpenseTracker — WhatsApp AI Personal Finance</title>
     <meta name="description"
         content="Text or speak expenses in English, Hindi, or Hinglish on WhatsApp. ExpenseTracker categorizes spend, guards daily budgets, splits trips, and syncs live.">
@@ -14,7 +15,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261128e">
+    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261201a">
 </head>
 
 <body>
@@ -40,8 +41,7 @@
     <header class="site-header">
         <nav class="pill-nav" aria-label="Primary navigation">
             <a href="{% url 'landing' %}" class="brand">
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                    class="brand-logo">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                 <span>Expense<span class="brand-accent">Tracker</span></span>
             </a>
 
@@ -97,8 +97,7 @@
     <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
         <div class="mobile-drawer__top">
             <a href="{% url 'landing' %}" class="brand">
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                    class="brand-logo">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                 <span>Expense<span class="brand-accent">Tracker</span></span>
             </a>
             <button type="button" class="mobile-menu-btn" id="closeMobileNav" aria-label="Close menu"
@@ -196,14 +195,10 @@
                     <p class="stack-strip__label">Synced Live Across:</p>
                     <div class="stack-strip__items">
                         <a href="#platforms" class="stack-item"><span class="stack-dot"></span>WhatsApp Bot</a>
-                        <a href="#features" class="stack-item" data-jump-sample="voice"><span
-                                class="stack-dot"></span>Voice Notes AI</a>
-                        <a href="{% url 'dashboard' %}" class="stack-item"><span class="stack-dot"></span>Web
-                            Analytics</a>
-                        <a href="{% url 'download_apk' %}" class="stack-item"><span class="stack-dot"></span>Android
-                            APK</a>
-                        <a href="#features" class="stack-item" data-jump-sample="split"><span
-                                class="stack-dot"></span>Trip Splits</a>
+                        <a href="#features" class="stack-item" data-jump-sample="voice"><span class="stack-dot"></span>Voice Notes AI</a>
+                        <a href="{% url 'dashboard' %}" class="stack-item"><span class="stack-dot"></span>Web Analytics</a>
+                        <a href="{% url 'download_apk' %}" class="stack-item"><span class="stack-dot"></span>Android APK</a>
+                        <a href="#features" class="stack-item" data-jump-sample="split"><span class="stack-dot"></span>Trip Splits</a>
                     </div>
                 </div>
             </div>
@@ -415,368 +410,163 @@
             </div>
         </section>
 
-        <!-- 4. UNIFIED ECOSYSTEM ARCHITECTURE (WhatsApp -> Web -> Android) -->
-        <section class="eco-section" id="platforms">
+        <!-- 4. THREE SURFACES (Clean Minimal Blue Noir Cards — Non-Pricing, Non-Cluttered) -->
+        <section class="surfaces-section" id="platforms">
             <div class="container">
                 <div class="section-intro reveal">
-                    <span class="eco-eyebrow">THREE SURFACES · ONE LIVE LEDGER</span>
-                    <h2 class="section-heading">Built Around Your <span>WhatsApp</span>.<br>Synced Everywhere.</h2>
-                    <p class="section-lead">Capture expenses in 840ms inside chat, dissect monthly burn on Desktop Web,
-                        and settle group trips on Android — every ledger stays live in real time.</p>
+                    <h2 class="section-heading">Built for <span>Every Surface</span></h2>
+                    <p class="section-lead">Capture inside WhatsApp — stay effortlessly synced across Web Analytics and Android APK.</p>
                 </div>
 
-                <div class="eco-grid reveal">
-                    <!-- Surface 01 (Full-width Hero Showcase): WhatsApp AI Bot -->
-                    <article class="eco-card eco-card--lead" data-spotlight>
-                        <div class="eco-lead__info">
-                            <div class="eco-card__top">
-                                <span class="eco-surface-code">01 / WHATSAPP CAPTURE ENGINE</span>
-                                <span class="eco-live-pill">
-                                    <span class="eco-live-dot" aria-hidden="true"></span>
-                                    ALWAYS ONLINE
-                                </span>
-                            </div>
-
-                            <h3 class="eco-card__title">WhatsApp Bot &amp; Voice AI</h3>
-                            <p class="eco-card__desc">
-                                Message or drop a quick Hindi, English, or Hinglish voice note straight after paying at
-                                a
-                                stall or petrol pump. Our AI extracts items, classifies necessity, updates your daily
-                                allowance, and awards Streak XP without opening any form.
-                            </p>
-
-                            <div class="eco-cap-pills">
-                                <span class="eco-cap-pill">EN · HI · Hinglish LLM</span>
-                                <span class="eco-cap-pill">Voice Note Transcription</span>
-                                <span class="eco-cap-pill">Auto Bill Splits</span>
-                                <span class="eco-cap-pill">Smart Roast Alerts</span>
-                            </div>
-
-                            <div class="eco-actions">
-                                <a href="{% url 'register' %}" class="eco-cta eco-cta--primary">
-                                    <span>Connect WhatsApp Bot</span>
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.2" aria-hidden="true">
-                                        <path d="M5 12h14M12 5l7 7-7 7" />
-                                    </svg>
-                                </a>
-                                <a href="#features" class="eco-cta eco-cta--ghost" data-jump-sample="voice">
-                                    Test Live Parser
-                                </a>
-                            </div>
+                <div class="surfaces-grid reveal">
+                    <!-- Surface 1: Web Dashboard -->
+                    <article class="surface-card" data-spotlight>
+                        <div class="surface-head">
+                            <span class="surface-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="18" x2="12" y2="20"/></svg>
+                            </span>
+                            <span class="surface-kicker">01 · WEB</span>
                         </div>
-
-                        <!-- Live WhatsApp -> Ledger Pipeline Preview -->
-                        <div class="eco-lead__mockup" aria-label="Live WhatsApp expense parsing preview">
-                            <div class="eco-mock-head">
-                                <div class="eco-mock-peer">
-                                    <span class="eco-live-dot" aria-hidden="true"></span>
-                                    <span>ExpenseTracker Bot · WhatsApp</span>
-                                </div>
-                                <span class="eco-mock-latency">840MS PARSE</span>
-                            </div>
-
-                            <div class="eco-mock-bubble">
-                                <div class="eco-wave" aria-hidden="true">
-                                    <span></span><span></span><span></span><span></span><span></span>
-                                </div>
-                                <span class="eco-mock-msg">0:04 · "Bhai 250 ka petrol aur 80 chai"</span>
-                            </div>
-
-                            <div class="eco-mock-divider">
-                                <span>AI EXTRACTED · 2 ENTRIES SYNCED</span>
-                            </div>
-
-                            <div class="eco-mock-rows">
-                                <div class="eco-mock-row">
-                                    <div>
-                                        <strong>Fuel · Petrol</strong>
-                                        <span>Necessary · Auto-tagged</span>
-                                    </div>
-                                    <span class="eco-amt-neg">-₹250</span>
-                                </div>
-                                <div class="eco-mock-row">
-                                    <div>
-                                        <strong>Food · Chai</strong>
-                                        <span>Discretionary · Auto-tagged</span>
-                                    </div>
-                                    <span class="eco-amt-neg">-₹80</span>
-                                </div>
-                            </div>
-
-                            <div class="eco-mock-foot">
-                                <span>Safe-to-Spend Today: <strong>₹5,480 left</strong></span>
-                                <span class="eco-xp-badge">+25 XP STREAK</span>
-                            </div>
-                        </div>
+                        <h3>Web Dashboard</h3>
+                        <p class="surface-sub">Full-screen budget runway, monthly trends, and private ledger exports.</p>
+                        <div class="surface-divider" aria-hidden="true"></div>
+                        <ul class="surface-list">
+                            <li><span class="surface-dot" aria-hidden="true"></span>Safe-to-Spend daily targets</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>AI Coach &amp; anomaly alerts</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>One-click CSV / JSON export</li>
+                        </ul>
+                        <a href="{% url 'dashboard' %}" class="surface-btn">Open Dashboard</a>
                     </article>
 
-                    <!-- Surface 02 (Left 6-col): Web Control Center -->
-                    <article class="eco-card" data-spotlight>
-                        <div class="eco-card__top">
-                            <span class="eco-surface-code">02 / WEB CONTROL CENTER</span>
-                            <span class="eco-tag-muted">DESKTOP ANALYTICS</span>
+                    <!-- Surface 2: WhatsApp AI Bot -->
+                    <article class="surface-card surface-card--focus" data-spotlight>
+                        <div class="surface-head">
+                            <span class="surface-icon surface-icon--blue" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            </span>
+                            <span class="surface-kicker surface-kicker--blue">02 · WHATSAPP BOT</span>
                         </div>
-
-                        <h3 class="eco-card__title">Web Analytics &amp; Budget Studio</h3>
-                        <p class="eco-card__desc">
-                            Track your monthly Safe-to-Spend runway, inspect category drift, catch unusual spending
-                            spikes, and export private CSV or JSON ledgers anytime.
-                        </p>
-
-                        <div class="eco-mini-screen">
-                            <div class="eco-mini-row">
-                                <div>
-                                    <div class="eco-mini-k">SAFE-TO-SPEND TODAY</div>
-                                    <div class="eco-mini-v">₹5,810</div>
-                                </div>
-                                <span class="eco-status-badge eco-status-badge--blue">ON TRACK</span>
-                            </div>
-                            <div class="eco-bar-track" aria-hidden="true">
-                                <span class="eco-bar-seg eco-bar-seg--1" style="width:42%;"></span>
-                                <span class="eco-bar-seg eco-bar-seg--2" style="width:26%;"></span>
-                                <span class="eco-bar-seg eco-bar-seg--3" style="width:18%;"></span>
-                            </div>
-                            <div class="eco-mini-legend">
-                                <span>Food 42%</span>
-                                <span>Transport 26%</span>
-                                <span>Bills 18%</span>
-                            </div>
-                        </div>
-
-                        <div class="eco-cap-pills">
-                            <span class="eco-cap-pill">AI Coach</span>
-                            <span class="eco-cap-pill">Anomaly Alerts</span>
-                            <span class="eco-cap-pill">CSV / JSON Export</span>
-                        </div>
-
-                        <a href="{% url 'dashboard' %}" class="eco-cta">
-                            <span>Open Web Dashboard</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2" aria-hidden="true">
-                                <path d="M5 12h14M12 5l7 7-7 7" />
-                            </svg>
-                        </a>
+                        <h3>WhatsApp AI Bot</h3>
+                        <p class="surface-sub">Text or speak expenses in English, Hindi, or Hinglish right inside chat.</p>
+                        <div class="surface-divider" aria-hidden="true"></div>
+                        <ul class="surface-list">
+                            <li><span class="surface-dot" aria-hidden="true"></span>Sub-second Hinglish text AI</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>Voice note transcription</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>Instant budget alerts &amp; roasts</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>Streak XP &amp; group trip splits</li>
+                        </ul>
+                        <a href="{% url 'register' %}" class="surface-btn surface-btn--primary">Connect WhatsApp</a>
                     </article>
 
-                    <!-- Surface 03 (Right 6-col): Native Android & Trip Splits -->
-                    <article class="eco-card" data-spotlight>
-                        <div class="eco-card__top">
-                            <span class="eco-surface-code">03 / ANDROID COMPANION &amp; SPLITS</span>
-                            <span class="eco-tag-muted">NATIVE APK</span>
+                    <!-- Surface 3: Native Android APK -->
+                    <article class="surface-card" data-spotlight>
+                        <div class="surface-head">
+                            <span class="surface-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                            </span>
+                            <span class="surface-kicker">03 · ANDROID</span>
                         </div>
-
-                        <h3 class="eco-card__title">Mobile App &amp; Live Trip Splits</h3>
-                        <p class="eco-card__desc">
-                            Log cash spends in one tap, maintain savings Notepad goals, and share real-time group trip
-                            split links friends can view right in any browser.
-                        </p>
-
-                        <div class="eco-mini-screen">
-                            <div class="eco-mini-row">
-                                <div>
-                                    <div class="eco-mini-k">GOA TRIP LEDGER · SHARED LINK</div>
-                                    <div class="eco-mini-v">3 Members Synced</div>
-                                </div>
-                                <span class="eco-status-badge eco-status-badge--green">LIVE</span>
-                            </div>
-                            <div class="eco-split-preview">
-                                <div class="eco-split-line">
-                                    <span>Hotel &amp; Cab (You paid)</span>
-                                    <strong>₹4,200</strong>
-                                </div>
-                                <div class="eco-split-line">
-                                    <span>Net balance to collect</span>
-                                    <strong class="eco-pos">+₹2,800</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="eco-cap-pills">
-                            <span class="eco-cap-pill">Notepad Goals</span>
-                            <span class="eco-cap-pill">Public Split Links</span>
-                            <span class="eco-cap-pill">Signed Direct APK</span>
-                        </div>
-
-                        <a href="{% url 'download_apk' %}" class="eco-cta">
-                            <span>Get Native Android APK</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2" aria-hidden="true">
-                                <path d="M5 12h14M12 5l7 7-7 7" />
-                            </svg>
-                        </a>
+                        <h3>Android Companion</h3>
+                        <p class="surface-sub">Lightweight mobile app for quick expense logs, goals, and live trip splits.</p>
+                        <div class="surface-divider" aria-hidden="true"></div>
+                        <ul class="surface-list">
+                            <li><span class="surface-dot" aria-hidden="true"></span>Quick transactions &amp; filters</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>Notepad goals &amp; trip splits</li>
+                            <li><span class="surface-dot" aria-hidden="true"></span>Direct signed APK install</li>
+                        </ul>
+                        <a href="{% url 'download_apk' %}" class="surface-btn">Download Android APK</a>
                     </article>
                 </div>
             </div>
         </section>
 
-        <!-- 5. FAQ / QNA SECTION -->
+        <!-- 5. FAQ (Clean Airy Hairline Accordion with 8 Q&As) -->
         <section class="faq-section" id="faq">
             <div class="faq-wrap reveal">
                 <div class="section-intro" style="margin-bottom:44px;">
-                    <span class="eco-eyebrow">Q&amp;A · HOW EXPENSETRACKER WORKS</span>
                     <h2 class="section-heading">Common <span>Questions</span></h2>
-                    <p class="section-lead">Everything about Hinglish WhatsApp AI, voice logging, Safe-to-Spend budgets,
-                        group splits, and data privacy.</p>
+                    <p class="section-lead">Everything you need to know before connecting your WhatsApp number.</p>
                 </div>
 
-                <div class="faq-list">
-                    <details class="faq-item" open>
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">01</span>
-                                <div>
-                                    <span class="faq-topic">AI PARSING</span>
-                                    <span class="faq-q-text">How does WhatsApp Hinglish &amp; Hindi AI categorization
-                                        work?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Just text naturally like you talk to a friend — for example <code>"150 for coffee"</code>,
-                            <code>"250 ka petrol dalwaya"</code>, or <code>"Swiggy dinner 420"</code>. Our AI parses
-                            the exact amount, merchant/context, category, and whether it was Necessary or Discretionary
-                            in ~840ms with zero manual forms.
-                        </div>
-                    </details>
+                <details class="faq-item" open>
+                    <summary>
+                        <span>How does the WhatsApp AI categorization work?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Send casual messages in English, Hindi, or Hinglish like "150 for coffee" or "250 ka petrol dalwaya". ExpenseTracker automatically extracts the amount, category, and whether it was Necessary or Discretionary in ~840ms with zero dropdown forms.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">02</span>
-                                <div>
-                                    <span class="faq-topic">VOICE NOTES</span>
-                                    <span class="faq-q-text">Can I record WhatsApp voice notes instead of typing?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Yes. Hold the mic button in WhatsApp and speak in English, Hindi, or Hinglish while walking
-                            or riding (e.g., <code>"50 rupay chai aur 120 auto"</code>). ExpenseTracker transcribes the
-                            audio automatically, splits multi-item sentences if needed, and replies with your updated
-                            budget.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>Can I send WhatsApp voice notes instead of typing?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Yes. Hold the mic in WhatsApp and speak naturally — for example "50 rupay chai aur 120 auto". Our audio pipeline transcribes the voice note, logs the spend, and replies immediately with your remaining daily balance.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">03</span>
-                                <div>
-                                    <span class="faq-topic">BUDGETING</span>
-                                    <span class="faq-q-text">What is "Safe-to-Spend Today" and how does the AI Coach
-                                        help?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Once you set a monthly budget target, ExpenseTracker divides your remaining budget across
-                            the days left in the month to give you a dynamic daily Safe-to-Spend limit. If you
-                            overspend one day, it recalculates tomorrow's guardrail, flags category anomalies, and
-                            keeps you consistent with Streak XP and optional AI Coach roasts.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>How does Safe-to-Spend Today &amp; AI Coach budgeting work?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Once you set a monthly budget target, ExpenseTracker divides your remaining allowance across the days left in your cycle. If spending spikes on one day, your daily target recalibrates automatically, with anomaly alerts, streaks, and optional AI Coach roasts.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">04</span>
-                                <div>
-                                    <span class="faq-topic">TRIP SPLITS</span>
-                                    <span class="faq-q-text">How do Group &amp; Trip Splits work if friends aren't on
-                                        the
-                                        app?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Create a split for hostel rent, dinners, or trips like Goa directly from the Web Dashboard,
-                            Android app, or WhatsApp chat. ExpenseTracker calculates exact net balances and generates a
-                            read-only public settlement link — anyone in the group can open that link in their browser
-                            without installing an app or signing up.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>How do Group &amp; Trip Splits work for friends?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Create a split for hostel dinners, cabs, or trips like Goa directly from the Web Dashboard or Android app. ExpenseTracker computes exact net balances and gives you a live shareable link that friends can open in any browser without signing up.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">05</span>
-                                <div>
-                                    <span class="faq-topic">PLATFORMS</span>
-                                    <span class="faq-q-text">Do I need to install a separate app or use all three
-                                        surfaces?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            No — WhatsApp alone handles 100% of daily logging, instant replies, and balance checks. The
-                            Web Dashboard and native Android APK are optional companions that stay synced in real time
-                            when you want deep visual charts, CSV exports, notepad goals, or trip split management.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>Do I need to install a separate app?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        No. WhatsApp alone handles daily logging and instant budget replies. The Web Analytics Dashboard and native Android APK stay synced in real time whenever you want deep charts, notepad goals, or trip split management.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">06</span>
-                                <div>
-                                    <span class="faq-topic">EDITING &amp; GOALS</span>
-                                    <span class="faq-q-text">Can I edit AI-parsed expenses or track custom savings
-                                        goals?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Yes. Every transaction parsed on WhatsApp is editable anytime from the Web Dashboard or
-                            Android app — you can change its amount, category, date, or delete duplicates. You can also
-                            track personal savings targets and quick notes inside the built-in Notepad &amp; Goals tab.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>Can I edit an expense or track personal savings goals?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Yes. Every transaction logged via WhatsApp can be edited or deleted anytime from the Web Dashboard or Android app, and your budget recalculates immediately. You can also manage quick notes and savings goals inside the Notepad &amp; Goals tab.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">07</span>
-                                <div>
-                                    <span class="faq-topic">EXPORT &amp; CONTROL</span>
-                                    <span class="faq-q-text">Can I download my data in CSV/JSON or delete my account
-                                        anytime?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Always. There is zero data lock-in: export your full expense ledger cleanly as CSV or JSON
-                            straight from the Web Dashboard. If you ever decide to leave, you can permanently delete
-                            your account and all stored expense history from the dedicated Delete Account page.
-                        </div>
-                    </details>
+                <details class="faq-item">
+                    <summary>
+                        <span>Can I export my expenses or delete my account anytime?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Yes — there is zero lock-in. Export your transaction ledger cleanly as CSV or JSON from the dashboard, or permanently delete your account and stored data anytime from the Delete Account page.
+                    </div>
+                </details>
 
-                    <details class="faq-item">
-                        <summary>
-                            <div class="faq-q-left">
-                                <span class="faq-num">08</span>
-                                <div>
-                                    <span class="faq-topic">PRIVACY &amp; SECURITY</span>
-                                    <span class="faq-q-text">Is my financial data private, encrypted, and free from
-                                        ads?</span>
-                                </div>
-                            </div>
-                            <span class="faq-plus" aria-hidden="true">+</span>
-                        </summary>
-                        <div class="faq-answer">
-                            Yes. All web sessions and synced transactions are transmitted over HTTPS and stored securely
-                            strictly to power your personal ledger, budget calculations, and alerts. We never sell your
-                            financial history to advertisers, lenders, or third-party data brokers.
-                        </div>
-                    </details>
-                </div>
+                <details class="faq-item">
+                    <summary>
+                        <span>Is my financial data private and encrypted?</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-answer">
+                        Yes. All expenses are transmitted over HTTPS and stored securely strictly for your personal budgeting, alerts, and reports — never sold to third parties or advertisers.
+                    </div>
+                </details>
             </div>
         </section>
 
@@ -808,8 +598,7 @@
         <div class="footer-grid">
             <div>
                 <a href="{% url 'landing' %}" class="brand">
-                    <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                        class="brand-logo">
+                    {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                     <span>Expense<span class="brand-accent">Tracker</span></span>
                 </a>
                 <p class="footer-brand-desc">
@@ -846,6 +635,13 @@
 
         <div class="footer-bottom">
             <p>© 2026 EXPENSETRACKER · BUILT FOR REAL SPENDERS.</p>
+            <p class="footer-credit">
+                Made by <a href="https://ajay-vishwakarmaa.netlify.app/" target="_blank" rel="noopener noreferrer">Ajay Vishwakarma</a>
+                <span aria-hidden="true">·</span>
+                <a href="https://github.com/ajay160380" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <span aria-hidden="true">·</span>
+                <a href="https://ajay-vishwakarmaa.netlify.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+            </p>
             <div class="footer-bottom__links">
                 <a href="{% url 'privacy' %}">Privacy</a>
                 <a href="{% url 'terms' %}">Terms</a>
@@ -890,7 +686,7 @@
     </dialog>
 
     {% include 'tracker/partials/app_download_popup.html' %}
-    <script src="{% static 'tracker/js/landing.js' %}?v=20261128e" defer></script>
+    <script src="{% static 'tracker/js/landing.js' %}?v=20261128g" defer></script>
 </body>
 
 </html>

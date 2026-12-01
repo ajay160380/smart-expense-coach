@@ -4,6 +4,7 @@
    Fonts: Manrope (display) + Inter (body) + Geist Mono (telemetry)
    ══════════════════════════════════════════════════ */
 :root {
+    color-scheme: dark;
     --bg: #000000;
     --bg-top: #040d21;
     --surface: #09090b;
@@ -553,16 +554,16 @@ main {
 
 .hero-h1__line {
     display: block;
-    background: linear-gradient(to bottom, #ffffff 35%, rgba(255, 255, 255, 0.42));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #F8FAFC;
+    -webkit-text-fill-color: #F8FAFC;
+    text-shadow: 0 4px 26px rgba(148, 163, 184, 0.16);
 }
 
 .hero-h1__blue {
     position: relative;
     display: inline-block;
     color: var(--accent-blue);
+    -webkit-text-fill-color: var(--accent-blue);
     text-shadow: 0 0 38px rgba(59, 130, 246, 0.35);
 }
 

@@ -228,23 +228,29 @@
     border: 1px solid rgba(255, 255, 255, 0.085);
   }
   .et-apk-qr-frame {
-    width: 112px;
-    height: 112px;
+    width: 114px;
+    height: 114px;
     flex-shrink: 0;
     background: #FFFFFF;
     border-radius: 12px;
-    padding: 7px;
+    padding: 0;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    color-scheme: only light;
+    forced-color-adjust: none;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   }
-  .et-apk-qr-frame svg {
+  .et-apk-qr-frame canvas {
     width: 100%;
     height: 100%;
     display: block;
-    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    color-scheme: only light;
+    forced-color-adjust: none;
   }
   .et-apk-qr-info {
     flex: 1;
@@ -352,20 +358,54 @@
     color: #64748B;
     white-space: nowrap;
   }
-  @media (max-width: 440px) {
+  @media (max-width: 480px) {
     .et-apk-card {
-      padding: 20px 16px 16px;
+      padding: 18px 15px 15px;
       border-radius: 22px;
     }
+    .et-apk-head {
+      margin-bottom: 12px;
+    }
+    .et-apk-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
     .et-apk-title {
-      font-size: 22px;
+      font-size: 21px;
+    }
+    .et-apk-sub {
+      font-size: 12.5px;
+      margin-bottom: 13px;
+    }
+    .et-apk-stack {
+      gap: 8px;
+    }
+    .et-apk-row {
+      padding: 11px 13px;
+    }
+    .et-apk-qr-box {
+      padding: 11px 12px;
+      gap: 12px;
     }
     .et-apk-qr-frame {
-      width: 98px;
-      height: 98px;
+      width: 100px;
+      height: 100px;
+    }
+    .et-apk-footer-actions {
+      grid-template-columns: 1.55fr 1fr;
+      gap: 8px;
+    }
+    .et-apk-installed-btn,
+    .et-apk-dismiss-bar {
+      padding: 10px 11px;
+    }
+    .et-apk-installed-left,
+    .et-apk-dismiss-label {
+      font-size: 12px;
     }
   }
-  @media (max-width: 390px) {
+  @media (max-width: 350px) {
     .et-apk-footer-actions {
       grid-template-columns: 1fr;
     }
@@ -451,10 +491,7 @@
       <!-- Official Scannable QR Code -> Direct APK Download -->
       <div class="et-apk-qr-box">
         <div class="et-apk-qr-frame" title="Scan to download ExpenseTracker.apk">
-          <svg id="etApkQrSvg" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code to download ExpenseTracker Android APK">
-            <rect width="41" height="41" fill="#FFFFFF"/>
-            <path id="etApkQrPath" fill="#0B0F19" d="M0,0h7v1h-7zM10,0h1v1h-1zM12,0h1v1h-1zM16,0h2v1h-2zM19,0h3v1h-3zM23,0h1v1h-1zM25,0h1v1h-1zM28,0h1v1h-1zM30,0h3v1h-3zM34,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM10,1h1v1h-1zM16,1h2v1h-2zM21,1h1v1h-1zM25,1h3v1h-3zM29,1h2v1h-2zM34,1h1v1h-1zM40,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM8,2h2v1h-2zM12,2h1v1h-1zM17,2h2v1h-2zM21,2h3v1h-3zM25,2h1v1h-1zM27,2h2v1h-2zM30,2h1v1h-1zM32,2h1v1h-1zM34,2h1v1h-1zM36,2h3v1h-3zM40,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h1v1h-1zM13,3h4v1h-4zM19,3h3v1h-3zM23,3h2v1h-2zM26,3h2v1h-2zM29,3h2v1h-2zM34,3h1v1h-1zM36,3h3v1h-3zM40,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM8,4h5v1h-5zM15,4h2v1h-2zM18,4h3v1h-3zM22,4h2v1h-2zM28,4h1v1h-1zM30,4h2v1h-2zM34,4h1v1h-1zM36,4h3v1h-3zM40,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM25,5h1v1h-1zM27,5h3v1h-3zM34,5h1v1h-1zM40,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM34,6h7v1h-7zM8,7h8v1h-8zM19,7h6v1h-6zM27,7h2v1h-2zM32,7h1v1h-1zM0,8h1v1h-1zM2,8h5v1h-5zM9,8h2v1h-2zM13,8h1v1h-1zM16,8h5v1h-5zM22,8h1v1h-1zM24,8h2v1h-2zM27,8h1v1h-1zM29,8h1v1h-1zM34,8h5v1h-5zM1,9h4v1h-4zM10,9h1v1h-1zM12,9h2v1h-2zM15,9h2v1h-2zM19,9h1v1h-1zM23,9h3v1h-3zM28,9h7v1h-7zM36,9h1v1h-1zM38,9h3v1h-3zM1,10h1v1h-1zM3,10h4v1h-4zM8,10h2v1h-2zM12,10h1v1h-1zM16,10h3v1h-3zM20,10h1v1h-1zM22,10h1v1h-1zM25,10h4v1h-4zM32,10h2v1h-2zM35,10h1v1h-1zM0,11h1v1h-1zM2,11h2v1h-2zM7,11h1v1h-1zM12,11h4v1h-4zM18,11h1v1h-1zM21,11h2v1h-2zM27,11h2v1h-2zM31,11h2v1h-2zM36,11h2v1h-2zM40,11h1v1h-1zM1,12h6v1h-6zM14,12h1v1h-1zM17,12h1v1h-1zM19,12h2v1h-2zM22,12h6v1h-6zM29,12h1v1h-1zM31,12h2v1h-2zM37,12h3v1h-3zM3,13h3v1h-3zM13,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM25,13h3v1h-3zM30,13h7v1h-7zM38,13h3v1h-3zM0,14h4v1h-4zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h2v1h-2zM16,14h1v1h-1zM18,14h1v1h-1zM20,14h2v1h-2zM23,14h6v1h-6zM32,14h2v1h-2zM35,14h1v1h-1zM0,15h2v1h-2zM10,15h2v1h-2zM18,15h1v1h-1zM21,15h3v1h-3zM26,15h1v1h-1zM32,15h1v1h-1zM34,15h1v1h-1zM36,15h1v1h-1zM0,16h2v1h-2zM3,16h4v1h-4zM12,16h1v1h-1zM14,16h4v1h-4zM20,16h1v1h-1zM22,16h5v1h-5zM29,16h1v1h-1zM32,16h2v1h-2zM35,16h1v1h-1zM37,16h2v1h-2zM2,17h3v1h-3zM7,17h2v1h-2zM11,17h3v1h-3zM16,17h1v1h-1zM18,17h3v1h-3zM23,17h1v1h-1zM26,17h1v1h-1zM28,17h2v1h-2zM31,17h2v1h-2zM34,17h3v1h-3zM40,17h1v1h-1zM3,18h2v1h-2zM6,18h1v1h-1zM8,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM27,18h3v1h-3zM32,18h1v1h-1zM34,18h1v1h-1zM36,18h2v1h-2zM39,18h1v1h-1zM2,19h1v1h-1zM8,19h1v1h-1zM10,19h5v1h-5zM16,19h1v1h-1zM20,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM36,19h2v1h-2zM40,19h1v1h-1zM0,20h3v1h-3zM4,20h1v1h-1zM6,20h3v1h-3zM11,20h1v1h-1zM13,20h4v1h-4zM18,20h1v1h-1zM21,20h4v1h-4zM29,20h1v1h-1zM32,20h1v1h-1zM37,20h3v1h-3zM1,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM13,21h2v1h-2zM16,21h1v1h-1zM19,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM25,21h2v1h-2zM28,21h10v1h-10zM39,21h2v1h-2zM1,22h1v1h-1zM4,22h1v1h-1zM6,22h2v1h-2zM9,22h2v1h-2zM12,22h3v1h-3zM17,22h1v1h-1zM21,22h1v1h-1zM25,22h3v1h-3zM30,22h1v1h-1zM34,22h1v1h-1zM37,22h1v1h-1zM1,23h1v1h-1zM4,23h1v1h-1zM7,23h1v1h-1zM10,23h1v1h-1zM13,23h1v1h-1zM15,23h1v1h-1zM18,23h1v1h-1zM21,23h2v1h-2zM27,23h1v1h-1zM31,23h1v1h-1zM34,23h1v1h-1zM36,23h2v1h-2zM0,24h8v1h-8zM9,24h1v1h-1zM16,24h5v1h-5zM22,24h8v1h-8zM35,24h1v1h-1zM37,24h1v1h-1zM40,24h1v1h-1zM0,25h1v1h-1zM2,25h1v1h-1zM4,25h2v1h-2zM7,25h1v1h-1zM9,25h3v1h-3zM14,25h2v1h-2zM19,25h3v1h-3zM23,25h1v1h-1zM28,25h1v1h-1zM31,25h1v1h-1zM33,25h5v1h-5zM40,25h1v1h-1zM0,26h1v1h-1zM2,26h3v1h-3zM6,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM20,26h2v1h-2zM25,26h1v1h-1zM27,26h1v1h-1zM32,26h2v1h-2zM35,26h2v1h-2zM2,27h3v1h-3zM7,27h1v1h-1zM9,27h1v1h-1zM11,27h1v1h-1zM14,27h2v1h-2zM21,27h3v1h-3zM26,27h2v1h-2zM31,27h2v1h-2zM34,27h4v1h-4zM39,27h2v1h-2zM0,28h1v1h-1zM2,28h3v1h-3zM6,28h1v1h-1zM10,28h2v1h-2zM13,28h1v1h-1zM17,28h1v1h-1zM22,28h2v1h-2zM25,28h2v1h-2zM29,28h1v1h-1zM31,28h1v1h-1zM35,28h1v1h-1zM37,28h2v1h-2zM40,28h1v1h-1zM0,29h1v1h-1zM3,29h3v1h-3zM7,29h1v1h-1zM9,29h1v1h-1zM11,29h1v1h-1zM14,29h2v1h-2zM18,29h1v1h-1zM20,29h2v1h-2zM24,29h1v1h-1zM28,29h1v1h-1zM31,29h6v1h-6zM39,29h2v1h-2zM0,30h1v1h-1zM3,30h1v1h-1zM5,30h2v1h-2zM8,30h4v1h-4zM13,30h1v1h-1zM15,30h1v1h-1zM19,30h1v1h-1zM21,30h2v1h-2zM25,30h3v1h-3zM29,30h2v1h-2zM32,30h4v1h-4zM0,31h1v1h-1zM2,31h2v1h-2zM8,31h1v1h-1zM12,31h4v1h-4zM19,31h3v1h-3zM24,31h1v1h-1zM26,31h2v1h-2zM31,31h1v1h-1zM33,31h3v1h-3zM39,31h1v1h-1zM0,32h1v1h-1zM2,32h5v1h-5zM8,32h1v1h-1zM10,32h5v1h-5zM17,32h1v1h-1zM19,32h1v1h-1zM24,32h4v1h-4zM29,32h1v1h-1zM31,32h6v1h-6zM38,32h1v1h-1zM40,32h1v1h-1zM8,33h1v1h-1zM15,33h4v1h-4zM20,33h2v1h-2zM23,33h1v1h-1zM25,33h1v1h-1zM32,33h1v1h-1zM36,33h1v1h-1zM40,33h1v1h-1zM0,34h7v1h-7zM9,34h1v1h-1zM11,34h3v1h-3zM16,34h2v1h-2zM20,34h2v1h-2zM24,34h4v1h-4zM30,34h3v1h-3zM34,34h1v1h-1zM36,34h4v1h-4zM0,35h1v1h-1zM6,35h1v1h-1zM8,35h16v1h-16zM25,35h1v1h-1zM27,35h2v1h-2zM31,35h2v1h-2zM36,35h2v1h-2zM39,35h1v1h-1zM0,36h1v1h-1zM2,36h3v1h-3zM6,36h1v1h-1zM8,36h2v1h-2zM12,36h1v1h-1zM15,36h1v1h-1zM19,36h1v1h-1zM21,36h1v1h-1zM23,36h2v1h-2zM26,36h4v1h-4zM32,36h5v1h-5zM38,36h2v1h-2zM0,37h1v1h-1zM2,37h3v1h-3zM6,37h1v1h-1zM8,37h1v1h-1zM10,37h1v1h-1zM12,37h2v1h-2zM17,37h4v1h-4zM22,37h3v1h-3zM28,37h1v1h-1zM33,37h1v1h-1zM35,37h1v1h-1zM37,37h1v1h-1zM0,38h1v1h-1zM2,38h3v1h-3zM6,38h1v1h-1zM8,38h2v1h-2zM11,38h1v1h-1zM14,38h1v1h-1zM20,38h1v1h-1zM25,38h1v1h-1zM27,38h1v1h-1zM31,38h6v1h-6zM0,39h1v1h-1zM6,39h1v1h-1zM9,39h1v1h-1zM11,39h1v1h-1zM16,39h2v1h-2zM19,39h1v1h-1zM21,39h1v1h-1zM26,39h2v1h-2zM30,39h4v1h-4zM36,39h2v1h-2zM39,39h1v1h-1zM0,40h7v1h-7zM8,40h2v1h-2zM11,40h1v1h-1zM13,40h1v1h-1zM15,40h4v1h-4zM22,40h1v1h-1zM24,40h3v1h-3zM29,40h1v1h-1zM31,40h1v1h-1zM35,40h4v1h-4z"/>
-          </svg>
+          <canvas id="etApkQrCanvas" width="246" height="246" role="img" aria-label="QR Code to download ExpenseTracker Android APK"></canvas>
         </div>
         <div class="et-apk-qr-info">
           <div class="et-apk-qr-kicker">OFFICIAL APK QR CODE</div>
@@ -578,28 +615,81 @@
     });
   }
 
+  var QR_ROWS = [
+    "11111110001010001101110101001011101111111",
+    "10000010001000001100010001110110001000001",
+    "10111010110010000110011101011010101011101",
+    "10111010100001111001110110110110001011101",
+    "10111010111110011011101100001011001011101",
+    "10000010101000001010101001011100001000001",
+    "11111110101010101010101010101010101111111",
+    "00000000111111110001111110011000100000000",
+    "10111110011001001111101011010100001111100",
+    "01111000001011011001000111001111111010111",
+    "01011110110010001110101001111000110100000",
+    "10110001000011110010011000011001100011001",
+    "01111110000000100101101111110101100001110",
+    "00011100000001000010010001110011111110111",
+    "11110010101100001010110111111000110100000",
+    "11000000001100000010011100100000101010000",
+    "11011110000010111100101111100100110101100",
+    "00111001100111001011100100101101101110001",
+    "00011010100010100010101010011100101011010",
+    "00100000101111101000100000101010000011001",
+    "11101011100101111010011110000100100001110",
+    "01000001000101101001010101101111111111011",
+    "01001011011011100100010001110010001001000",
+    "01001001001001010010011000010001001011000",
+    "11111111010000001111101111111100000101001",
+    "10101101011100110001110100001001011111001",
+    "10111010000010100000110001010000110110000",
+    "00111001010100110000011100110001101111011",
+    "10111010001101000100001101100101000101101",
+    "10011101010100110010110010001001111110011",
+    "10010110111101010001011001110110111100000",
+    "10110000100011110001110010110001011100010",
+    "10111110101111100101000011110101111110101",
+    "00000000100000011110110101000000100010001",
+    "11111110010111001100110011110011101011110",
+    "10000010111111111111111101011001100011010",
+    "10111010110010010001010110111100111110110",
+    "10111010101011000111101110001000010101000",
+    "10111010110100100000100001010001111110000",
+    "10000010010100001101010000110011110011010",
+    "11111110110101011110001011100101000111100"
+  ];
+
+  function drawQrMatrix(ctx, offsetX, offsetY, modulePx) {
+    ctx.fillStyle = '#0B0F19';
+    for (var r = 0; r < QR_ROWS.length; r++) {
+      var row = QR_ROWS[r];
+      for (var c = 0; c < row.length; c++) {
+        if (row.charCodeAt(c) === 49) {
+          ctx.fillRect(offsetX + c * modulePx, offsetY + r * modulePx, modulePx, modulePx);
+        }
+      }
+    }
+  }
+
+  // Render crisp Force-Dark-proof QR directly on <canvas> with baked-in white quiet zone
+  var qrCanvas = document.getElementById('etApkQrCanvas');
+  if (qrCanvas && qrCanvas.getContext) {
+    var qctx = qrCanvas.getContext('2d');
+    qctx.fillStyle = '#FFFFFF';
+    qctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+    drawQrMatrix(qctx, 20, 20, 5);
+  }
+
   if (saveQrBtn) {
     saveQrBtn.addEventListener('click', function () {
-      var pathEl = document.getElementById('etApkQrPath');
-      if (!pathEl) return;
       try {
-        var pathStr = pathEl.getAttribute('d');
         var canvas = document.createElement('canvas');
         canvas.width = 640;
         canvas.height = 720;
         var ctx = canvas.getContext('2d');
-        // White card background
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        // Draw razor-sharp QR matrix
-        ctx.save();
-        ctx.translate(64, 52);
-        var scale = 512 / 41;
-        ctx.scale(scale, scale);
-        ctx.fillStyle = '#0B0F19';
-        ctx.fill(new Path2D(pathStr));
-        ctx.restore();
-        // Clean footer branding
+        drawQrMatrix(ctx, 74, 56, 12);
         ctx.fillStyle = '#0F172A';
         ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
         ctx.textAlign = 'center';

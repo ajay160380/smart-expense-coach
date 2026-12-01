@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>{% block title %}ExpenseTracker — WhatsApp AI Personal Finance{% endblock %}</title>
     <meta name="description"
         content="{% block meta_description %}Track expenses effortlessly on WhatsApp with Hinglish voice & text AI, dynamic daily budgets, group trip splits, and live Web/Android analytics.{% endblock %}">
@@ -14,7 +15,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261128g">
+    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261201a">
     {% block extra_head %}{% endblock %}
 </head>
 
@@ -40,8 +41,7 @@
     <header class="site-header">
         <nav class="pill-nav" aria-label="Primary navigation">
             <a href="{% url 'landing' %}" class="brand">
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                    class="brand-logo">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                 <span>Expense<span class="brand-accent">Tracker</span></span>
             </a>
 
@@ -95,8 +95,7 @@
     <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
         <div class="mobile-drawer__top">
             <a href="{% url 'landing' %}" class="brand">
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                    class="brand-logo">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                 <span>Expense<span class="brand-accent">Tracker</span></span>
             </a>
             <button type="button" class="mobile-menu-btn" id="closeMobileNav" aria-label="Close menu"
@@ -132,8 +131,7 @@
         <div class="footer-grid">
             <div>
                 <a href="{% url 'landing' %}" class="brand">
-                    <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-                        class="brand-logo">
+                    {% include 'tracker/partials/brand_logo_svg.html' with cls='brand-logo' %}
                     <span>Expense<span class="brand-accent">Tracker</span></span>
                 </a>
                 <p class="footer-brand-desc">

@@ -586,7 +586,7 @@
         <!-- RIGHT PANEL: Form -->
         <div class="auth-right">
             <div class="mobile-brand-header" style="display: none; flex-direction: column; align-items: center; text-align: center; margin-bottom: 16px;">
-                <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="Logo" style="height: 48px; width: 48px; border-radius: 12px; box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25); margin-bottom: 8px;">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='height: 48px; width: 48px; border-radius: 13px; margin-bottom: 8px;' %}
                 <h1 style="font-size: 1.5rem; font-weight: 800; margin: 0 0 4px; color: var(--text-main);">Welcome Back</h1>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Sign in to your account</p>
             </div>

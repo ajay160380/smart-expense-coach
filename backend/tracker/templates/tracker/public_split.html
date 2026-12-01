@@ -835,8 +835,7 @@
     <!-- Top Brand Bar -->
     <div class="brand-bar">
       <a href="/" class="brand-logo">
-        <img src="{% static 'tracker/images/icon.png' %}?v=1784926718" alt="ExpenseTracker Logo"
-          style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 16px var(--primary-glow);">
+        {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='width: 38px; height: 38px; border-radius: 10px;' %}
         <div class="brand-text-col">
           <div class="brand-title">
             <span>Expense Tracker</span>
