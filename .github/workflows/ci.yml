@@ -23,11 +23,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install system dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libpq-dev tesseract-ocr
+          sudo apt-get install -y libpq-dev libcairo2-dev pkg-config tesseract-ocr
 
       - name: Install Dependencies
         run: |

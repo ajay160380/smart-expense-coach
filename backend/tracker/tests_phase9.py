@@ -395,7 +395,7 @@ class Phase9MoneyBreakdownTests(TestCase):
 
     def test_money_breakdown_categories_and_top_merchants(self):
         """9.6: Test GET /api/money-breakdown/ returns 7 buckets, top 5 merchants, and daily status"""
-        today = date.today()
+        today = timezone.localdate()
         # Create expenses across categories
         Expense.objects.create(user=self.user, amount=Decimal('500.00'), category='food', description='Swiggy lunch', date=today)
         Expense.objects.create(user=self.user, amount=Decimal('400.00'), category='food', description='Swiggy dinner', date=today)
@@ -427,8 +427,10 @@ class Phase9MoneyBreakdownTests(TestCase):
         self.assertIn('swiggy lunch', top_names)
 
         # Check daily budget status
+        start_date, end_date = get_budget_cycle_dates(self.user, today)
+        expected_daily = round(60000.0 / max((end_date - start_date).days + 1, 1), 2)
         self.assertIn('daily_budget_status', data)
-        self.assertEqual(data['daily_budget_status']['daily_budget'], 2000.0) # 60000 / 30 = 2000
+        self.assertEqual(data['daily_budget_status']['daily_budget'], expected_daily)
         self.assertEqual(data['daily_budget_status']['spent_today'], 3500.0)
         self.assertEqual(data['daily_budget_status']['status'], 'over')
 
