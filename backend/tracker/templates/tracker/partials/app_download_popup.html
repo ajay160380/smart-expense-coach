@@ -283,13 +283,52 @@
     border-color: rgba(103, 232, 249, 0.6);
     transform: translateY(-1px);
   }
-  .et-apk-dismiss-bar {
-    width: 100%;
+  .et-apk-footer-actions {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 9px;
     margin-top: 2px;
+  }
+  .et-apk-installed-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px 16px;
+    gap: 8px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.085);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #ECFDF5;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    box-sizing: border-box;
+  }
+  .et-apk-installed-btn:hover {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    transform: translateY(-1px);
+  }
+  .et-apk-installed-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6EE7B7;
+    white-space: nowrap;
+  }
+  .et-apk-installed-hint {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: rgba(110, 231, 183, 0.72);
+    white-space: nowrap;
+  }
+  .et-apk-dismiss-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.075);
@@ -303,14 +342,15 @@
     border-color: rgba(255, 255, 255, 0.15);
   }
   .et-apk-dismiss-label {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     color: #F1F5F9;
   }
   .et-apk-dismiss-hint {
     font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
+    font-size: 11.5px;
     color: #64748B;
+    white-space: nowrap;
   }
   @media (max-width: 440px) {
     .et-apk-card {
@@ -323,6 +363,11 @@
     .et-apk-qr-frame {
       width: 98px;
       height: 98px;
+    }
+  }
+  @media (max-width: 390px) {
+    .et-apk-footer-actions {
+      grid-template-columns: 1fr;
     }
   }
 </style>
@@ -425,11 +470,23 @@
         </div>
       </div>
 
-      <!-- Dismiss + Hide for 7d -->
-      <button type="button" class="et-apk-dismiss-bar" id="etApkDismiss7dBtn">
-        <span class="et-apk-dismiss-label">Dismiss</span>
-        <span class="et-apk-dismiss-hint">hide for 7d</span>
-      </button>
+      <!-- Footer: Already Downloaded (Never Show Again) + Dismiss (7d) -->
+      <div class="et-apk-footer-actions">
+        <button type="button" class="et-apk-installed-btn" id="etApkInstalledBtn" title="Hide this popup permanently">
+          <span class="et-apk-installed-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>Already Downloaded</span>
+          </span>
+          <span class="et-apk-installed-hint">never show</span>
+        </button>
+
+        <button type="button" class="et-apk-dismiss-bar" id="etApkDismiss7dBtn" title="Hide for 7 days">
+          <span class="et-apk-dismiss-label">Dismiss</span>
+          <span class="et-apk-dismiss-hint">7d</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -437,6 +494,7 @@
 <script>
 (function () {
   var SNOOZE_KEY = 'et_apk_popup_snooze_until';
+  var INSTALLED_KEY = 'et_apk_popup_installed';
   var SESSION_KEY = 'et_apk_popup_closed';
   var DELAY_MS = 2200;
 
@@ -471,7 +529,7 @@
     });
   }
 
-  function closePopup(snooze7d) {
+  function closePopup(mode) {
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
     setTimeout(function () {
@@ -479,8 +537,10 @@
     }, 280);
     try {
       sessionStorage.setItem(SESSION_KEY, '1');
-      if (snooze7d) {
+      if (mode === '7d') {
         localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+      } else if (mode === 'forever') {
+        localStorage.setItem(INSTALLED_KEY, '1');
       }
     } catch (e) {}
   }
@@ -488,21 +548,23 @@
   window.openAppDownloadPopup = openPopup;
 
   var closeBtn = document.getElementById('etApkCloseBtn');
+  var installedBtn = document.getElementById('etApkInstalledBtn');
   var dismiss7dBtn = document.getElementById('etApkDismiss7dBtn');
   var directBtn = document.getElementById('etApkDirectBtn');
   var saveQrBtn = document.getElementById('etApkSaveQrBtn');
   var saveQrText = document.getElementById('etApkSaveQrText');
 
-  if (closeBtn) closeBtn.addEventListener('click', function () { closePopup(false); });
-  if (dismiss7dBtn) dismiss7dBtn.addEventListener('click', function () { closePopup(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { closePopup('session'); });
+  if (installedBtn) installedBtn.addEventListener('click', function () { closePopup('forever'); });
+  if (dismiss7dBtn) dismiss7dBtn.addEventListener('click', function () { closePopup('7d'); });
 
   backdrop.addEventListener('click', function (e) {
-    if (e.target === backdrop) closePopup(false);
+    if (e.target === backdrop) closePopup('session');
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
-      closePopup(false);
+      closePopup('session');
     }
   });
 
@@ -568,6 +630,7 @@
 
   var shouldSkip = false;
   try {
+    if (localStorage.getItem(INSTALLED_KEY) === '1') shouldSkip = true;
     if (sessionStorage.getItem(SESSION_KEY) === '1') shouldSkip = true;
     var snoozeUntil = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10);
     if (snoozeUntil && Date.now() < snoozeUntil) shouldSkip = true;
