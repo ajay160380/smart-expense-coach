@@ -647,67 +647,7 @@ html[data-theme="dark"] select:focus {
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
 }
 
-/* ── BLUE NOIR AUTH SPLIT CARDS (Login & Register) ── */
-html[data-theme="dark"] .auth-split-card {
-    background: #070B14 !important;
-    border: 1px solid rgba(255, 255, 255, 0.11) !important;
-    box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(59, 130, 246, 0.14) !important;
-}
-
-html[data-theme="dark"] .auth-left {
-    background:
-        radial-gradient(circle at 18% 14%, rgba(59, 130, 246, 0.24), transparent 55%),
-        radial-gradient(circle at 84% 88%, rgba(99, 102, 241, 0.18), transparent 52%),
-        linear-gradient(160deg, #07132E 0%, #040917 58%, #02040A 100%) !important;
-    animation: none !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .auth-left::before {
-    inset: 0 !important;
-    width: auto !important;
-    height: auto !important;
-    top: 0 !important;
-    right: 0 !important;
-    border-radius: 0 !important;
-    background:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
-    background-size: 32px 32px !important;
-}
-
-html[data-theme="dark"] .wa-mockup {
-    background: rgba(11, 17, 32, 0.86) !important;
-    border: 1px solid rgba(59, 130, 246, 0.28) !important;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
-}
-
-html[data-theme="dark"] .wa-reply {
-    background: #11192E !important;
-    color: #F1F5F9 !important;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-html[data-theme="dark"] .typing-indicator {
-    background: #11192E !important;
-}
-
-html[data-theme="dark"] .auth-right {
-    background: #070A13 !important;
-}
-
-html[data-theme="dark"] .auth-tab-group {
-    background: #03050B !important;
-    border: 1px solid rgba(255, 255, 255, 0.11) !important;
-}
-
-html[data-theme="dark"] .auth-tab.active {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.26), rgba(59, 130, 246, 0.14)) !important;
-    color: #93C5FD !important;
-    border: 1px solid rgba(59, 130, 246, 0.42);
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22) !important;
-}
-
+/* ── Auth pages styled cleanly via partials/auth_styles.html ── */
 html[data-theme="dark"] .real-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }

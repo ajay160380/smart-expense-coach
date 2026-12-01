@@ -1,51 +1,66 @@
 {% extends 'tracker/base.html' %}
 {% load static %}
 {% block extra_css %}
-{% include 'tracker/partials/auth_styles.html' %}
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endblock %}
+
+{% block post_css %}
+{% include 'tracker/partials/auth_styles.html' %}
 {% endblock %}
 
 {% block content %}
 <div class="auth-page">
     <div class="auth-split-card">
 
-        <!-- LEFT PANEL: Showcase -->
+        <!-- LEFT PANEL: Obsidian Bento Showcase -->
         <div class="auth-left">
-            <div>
-                <div class="auth-kicker-pill">
-                    <span class="auth-kicker-dot" aria-hidden="true"></span>
-                    <span>FREE FOREVER • EN • HI • HINGLISH</span>
+            <div class="auth-left-top">
+                <div class="auth-brand-row">
+                    <span class="auth-brand-lockup">
+                        {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='width:30px;height:30px;border-radius:9px;' %}
+                        <span>Expense<span style="color:#60A5FA;">Tracker</span></span>
+                    </span>
+                    <span class="auth-kicker-pill">
+                        <span class="auth-kicker-dot" aria-hidden="true"></span>
+                        <span>FREE FOREVER</span>
+                    </span>
                 </div>
                 <div class="brand-showcase">
-                    <h2>Your smart AI <span class="auth-accent">money coach</span> in one chat.</h2>
-                    <p>Start in 30 seconds. Log spends via WhatsApp or the Android app and stay effortlessly inside your daily budget.</p>
-                    <div class="auth-feature-pills">
-                        <span class="auth-feature-chip">💬 Voice &amp; Text AI</span>
-                        <span class="auth-feature-chip">📊 Instant Analytics</span>
-                        <span class="auth-feature-chip">🤝 Group Splits</span>
+                    <h2>Smarter budgets, <span class="auth-accent">zero manual work.</span></h2>
+                    <p>Set up in 30 seconds. Log spends straight from WhatsApp or the Android app with live daily guidance.</p>
+                </div>
+            </div>
+
+            <div class="auth-bento-preview">
+                <div class="auth-bento-chat-in">
+                    <span>“200 dinner”</span>
+                    <span class="time">9:05 PM</span>
+                </div>
+                <div class="auth-bento-parsed">
+                    <div class="auth-bento-parsed-top">
+                        <div class="auth-bento-cat">
+                            <span class="auth-bento-cat-ico" aria-hidden="true">🍜</span>
+                            <div>
+                                <strong>Dinner</strong>
+                                <span>Food • Synced Web &amp; App</span>
+                            </div>
+                        </div>
+                        <span class="auth-bento-amt">- ₹200</span>
+                    </div>
+                    <div class="auth-bento-bar-track">
+                        <div class="auth-bento-bar-fill" style="width:42%;"></div>
+                    </div>
+                    <div class="auth-bento-bar-row">
+                        <span>Aaj Ka Bacha</span>
+                        <strong>₹467 left • On Track</strong>
                     </div>
                 </div>
             </div>
 
-            <div class="wa-mockup">
-                <div class="wa-mockup-head">
-                    <div style="display:flex; align-items:center; gap:9px;">
-                        <span style="width:9px; height:9px; background:#4ADE80; border-radius:50%; box-shadow:0 0 10px #4ADE80;"></span>
-                        <span style="font-weight:700; font-family:'Outfit'; font-size:0.98rem; color:#F8FAFC;">ExpenseTracker Bot</span>
-                    </div>
-                    <span class="wa-mockup-status">AI Active</span>
-                </div>
-                <div style="text-align: right;">
-                    <div class="wa-msg">200 dinner</div>
-                </div>
-                <div>
-                    <div class="typing-indicator">
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                    </div>
-                    <div class="wa-reply reply-delayed">💸 ₹200 for dinner saved under Food! Aaj ka bacha: ₹467 ✅</div>
-                </div>
+            <div class="auth-trust-strip">
+                <span><i class="auth-trust-dot"></i> Instant OTP</span>
+                <span><i class="auth-trust-dot"></i> Trip Splits</span>
+                <span><i class="auth-trust-dot"></i> Smart Alerts</span>
             </div>
         </div>
 

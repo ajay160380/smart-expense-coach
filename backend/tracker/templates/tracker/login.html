@@ -1,50 +1,67 @@
 {% extends 'tracker/base.html' %}
 {% load static %}
 {% block extra_css %}
-{% include 'tracker/partials/auth_styles.html' %}
 <!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endblock %}
+
+{% block post_css %}
+{% include 'tracker/partials/auth_styles.html' %}
 {% endblock %}
 
 {% block content %}
 <div class="auth-page">
     <div class="auth-split-card">
 
-        <!-- LEFT PANEL: Showcase -->
+        <!-- LEFT PANEL: Obsidian Bento Showcase -->
         <div class="auth-left">
-            <div>
-                <div class="auth-kicker-pill">
-                    <span class="auth-kicker-dot" aria-hidden="true"></span>
-                    <span>WHATSAPP AI • WEB • ANDROID</span>
+            <div class="auth-left-top">
+                <div class="auth-brand-row">
+                    <span class="auth-brand-lockup">
+                        {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='width:30px;height:30px;border-radius:9px;' %}
+                        <span>Expense<span style="color:#60A5FA;">Tracker</span></span>
+                    </span>
+                    <span class="auth-kicker-pill">
+                        <span class="auth-kicker-dot" aria-hidden="true"></span>
+                        <span>AI LIVE</span>
+                    </span>
                 </div>
                 <div class="brand-showcase">
-                    <h2>Track expenses <span class="auth-accent">effortlessly</span> from WhatsApp.</h2>
-                    <p>Send a quick Hindi, English, or Hinglish text or voice note. Budgets, charts &amp; splits sync everywhere automatically.</p>
-                    <div class="auth-feature-pills">
-                        <span class="auth-feature-chip">⚡ 840ms AI Parse</span>
-                        <span class="auth-feature-chip">🛡️ Daily Budget Guard</span>
-                        <span class="auth-feature-chip">📱 Live Web &amp; App</span>
+                    <h2>Track every spend <span class="auth-accent">in seconds.</span></h2>
+                    <p>Message or drop a voice note in English, Hindi, or Hinglish. Your daily limits, charts &amp; splits sync automatically.</p>
+                </div>
+            </div>
+
+            <div class="auth-bento-preview">
+                <div class="auth-bento-chat-in">
+                    <span>“500 petrol”</span>
+                    <span class="time">7:14 PM</span>
+                </div>
+                <div class="auth-bento-parsed">
+                    <div class="auth-bento-parsed-top">
+                        <div class="auth-bento-cat">
+                            <span class="auth-bento-cat-ico" aria-hidden="true">⛽</span>
+                            <div>
+                                <strong>Petrol</strong>
+                                <span>Transport • Auto-logged in 0.8s</span>
+                            </div>
+                        </div>
+                        <span class="auth-bento-amt">- ₹500</span>
+                    </div>
+                    <div class="auth-bento-bar-track">
+                        <div class="auth-bento-bar-fill"></div>
+                    </div>
+                    <div class="auth-bento-bar-row">
+                        <span>Aaj Ka Bacha</span>
+                        <strong>₹667 left • On Track</strong>
                     </div>
                 </div>
             </div>
 
-            <div class="wa-mockup">
-                <div class="wa-mockup-head">
-                    <div style="display:flex; align-items:center; gap:9px;">
-                        <span style="width:9px; height:9px; background:#4ADE80; border-radius:50%; box-shadow:0 0 10px #4ADE80;"></span>
-                        <span style="font-weight:700; font-family:'Outfit'; font-size:0.98rem; color:#F8FAFC;">ExpenseTracker Bot</span>
-                    </div>
-                    <span class="wa-mockup-status">AI Active</span>
-                </div>
-                <div style="text-align: right;">
-                    <div class="wa-msg">500 petrol</div>
-                </div>
-                <div>
-                    <div class="typing-indicator">
-                        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
-                    </div>
-                    <div class="wa-reply reply-delayed">💸 ₹500 for petrol saved! ₹14,500 remaining in your monthly budget.</div>
-                </div>
+            <div class="auth-trust-strip">
+                <span><i class="auth-trust-dot"></i> Hinglish AI</span>
+                <span><i class="auth-trust-dot"></i> Budget Guard</span>
+                <span><i class="auth-trust-dot"></i> Web &amp; Android</span>
             </div>
         </div>
 
