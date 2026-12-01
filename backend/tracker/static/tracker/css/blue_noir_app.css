@@ -649,16 +649,16 @@ html[data-theme="dark"] select:focus {
 
 /* ── BLUE NOIR AUTH SPLIT CARDS (Login & Register) ── */
 html[data-theme="dark"] .auth-split-card {
-    background: #060911 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.90), 0 0 0 1px rgba(59, 130, 246, 0.14) !important;
+    background: #070B14 !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(59, 130, 246, 0.14) !important;
 }
 
 html[data-theme="dark"] .auth-left {
     background:
-        radial-gradient(circle at 22% 18%, rgba(59, 130, 246, 0.24), transparent 58%),
-        radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.16), transparent 52%),
-        linear-gradient(160deg, #041029 0%, #020612 58%, #000000 100%) !important;
+        radial-gradient(circle at 18% 14%, rgba(59, 130, 246, 0.24), transparent 55%),
+        radial-gradient(circle at 84% 88%, rgba(99, 102, 241, 0.18), transparent 52%),
+        linear-gradient(160deg, #07132E 0%, #040917 58%, #02040A 100%) !important;
     animation: none !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -671,40 +671,41 @@ html[data-theme="dark"] .auth-left::before {
     right: 0 !important;
     border-radius: 0 !important;
     background:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
     background-size: 32px 32px !important;
 }
 
 html[data-theme="dark"] .wa-mockup {
-    background: rgba(8, 12, 24, 0.88) !important;
-    border: 1px solid rgba(59, 130, 246, 0.30) !important;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65) !important;
+    background: rgba(11, 17, 32, 0.86) !important;
+    border: 1px solid rgba(59, 130, 246, 0.28) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
 }
 
 html[data-theme="dark"] .wa-reply {
-    background: #111827 !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #11192E !important;
+    color: #F1F5F9 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 html[data-theme="dark"] .typing-indicator {
-    background: #111827 !important;
+    background: #11192E !important;
 }
 
 html[data-theme="dark"] .auth-right {
-    background: #06080f !important;
+    background: #070A13 !important;
 }
 
 html[data-theme="dark"] .auth-tab-group {
-    background: #020307 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: #03050B !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
 }
 
 html[data-theme="dark"] .auth-tab.active {
-    background: rgba(59, 130, 246, 0.18) !important;
-    color: #60a5fa !important;
-    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.26), rgba(59, 130, 246, 0.14)) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.42);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22) !important;
 }
 
 html[data-theme="dark"] .real-footer {
