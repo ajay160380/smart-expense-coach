@@ -85,46 +85,6 @@
         color: #4ade80;
     }
 
-    .timer-circle-box {
-        position: relative;
-        width: 78px;
-        height: 78px;
-        margin: 0 auto 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .timer-svg {
-        width: 78px;
-        height: 78px;
-        transform: rotate(-90deg);
-    }
-
-    .timer-bg-circle {
-        fill: none;
-        stroke: rgba(255, 255, 255, 0.08);
-        stroke-width: 5;
-    }
-
-    .timer-progress-circle {
-        fill: none;
-        stroke: url(#timerGradient);
-        stroke-width: 5;
-        stroke-linecap: round;
-        stroke-dasharray: 219.9;
-        stroke-dashoffset: 0;
-        transition: stroke-dashoffset 0.1s linear;
-    }
-
-    .timer-number {
-        position: absolute;
-        font-family: var(--font-display);
-        font-size: 24px;
-        font-weight: 800;
-        color: #ffffff;
-    }
-
     .timer-status {
         font-family: var(--font-mono);
         font-size: 12px;
@@ -186,30 +146,15 @@
             Smart AI Expense &amp; Budget Coach (PaisaMitra)
         </p>
 
-        <div class="apk-badges">
+        <div class="apk-badges" style="margin-bottom:24px;">
             <span class="apk-badge apk-badge--ok">Verified Build</span>
             <span class="apk-badge">v1.4.2</span>
             <span class="apk-badge">Android APK</span>
             <span class="apk-badge">43.4 MB</span>
         </div>
 
-        <div class="timer-circle-box">
-            <svg class="timer-svg" viewBox="0 0 78 78">
-                <defs>
-                    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#22c55e" />
-                        <stop offset="60%" stop-color="#3b82f6" />
-                        <stop offset="100%" stop-color="#60a5fa" />
-                    </linearGradient>
-                </defs>
-                <circle class="timer-bg-circle" cx="39" cy="39" r="35"></circle>
-                <circle id="timerProgress" class="timer-progress-circle" cx="39" cy="39" r="35"></circle>
-            </svg>
-            <div id="timerNum" class="timer-number">5</div>
-        </div>
-
         <div class="timer-status" id="statusMessage">
-            <span id="statusLabel">Auto-download starting in 5s...</span>
+            <span id="statusLabel">Ready to download — click below to start.</span>
         </div>
 
         <a id="mainDownloadBtn" href="{{ direct_apk_url }}" class="shiny-cta" style="width:100%;" download="ExpenseTracker.apk">
@@ -254,7 +199,6 @@
 {% block extra_js %}
 <script>
 (function () {
-    const directUrl = "{{ direct_apk_url }}";
     const ua = navigator.userAgent || navigator.vendor || window.opera;
     const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Telegram/i.test(ua);
 
@@ -268,36 +212,13 @@
         }
     }
 
-    const totalDurationMs = 5000;
-    const circumference = 219.9;
-    const progressBar = document.getElementById('timerProgress');
-    const timerNum = document.getElementById('timerNum');
     const statusLabel = document.getElementById('statusLabel');
-    const startTime = Date.now();
-    let downloadTriggered = false;
-
-    function updateTimer() {
-        const elapsed = Date.now() - startTime;
-        const remaining = Math.max(0, totalDurationMs - elapsed);
-        const secondsLeft = Math.ceil(remaining / 1000);
-        const offset = circumference * (1 - remaining / totalDurationMs);
-        if (progressBar) progressBar.style.strokeDashoffset = offset;
-        if (timerNum) timerNum.textContent = secondsLeft > 0 ? secondsLeft : '✓';
-        if (statusLabel) {
-            statusLabel.textContent = secondsLeft > 0
-                ? `Auto-download starting in ${secondsLeft}s...`
-                : 'Download started! If not, tap below:';
-        }
-        if (remaining > 0) {
-            requestAnimationFrame(updateTimer);
-        } else if (!downloadTriggered) {
-            downloadTriggered = true;
-            if (!isInApp && directUrl) {
-                window.location.href = directUrl;
-            }
-        }
+    const mainBtn = document.getElementById('mainDownloadBtn');
+    if (mainBtn && statusLabel) {
+        mainBtn.addEventListener('click', function () {
+            statusLabel.textContent = 'Download started! Check your browser downloads.';
+        });
     }
-    requestAnimationFrame(updateTimer);
 })();
 </script>
 {% endblock %}
