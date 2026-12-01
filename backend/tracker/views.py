@@ -1842,6 +1842,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         "show_wa_banner":       show_wa_banner,
         
         "expenses":             expenses_qs, 
+        "global_latest_expense_id": Expense.objects.filter(user=user).order_by('-id').values_list('id', flat=True).first() or 0,
         
         "current_filter":       filter_type,
         "whatsapp_linked":      profile.whatsapp_linked,

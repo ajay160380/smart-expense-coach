@@ -2242,10 +2242,11 @@
     fetchDailyTip();
 
     // ── REAL-TIME POLLING ─────────────────────────────────────────────────
-    let currentLatestId = expenses.length > 0 ? Math.max(...expenses.map(e => parseInt(e.id))) : 0;
+    let currentLatestId = Number('{{ global_latest_expense_id|default:0 }}') || 0;
+    let isReloadingForNewExpense = false;
 
-    setInterval(async function () {
-      if (document.hidden) return;
+    const latestUpdateInterval = setInterval(async function () {
+      if (document.hidden || isReloadingForNewExpense) return;
       try {
         const response = await fetch('/api/latest-update-time/', {
           method: 'GET',
@@ -2253,11 +2254,14 @@
         });
         if (response.ok) {
           const data = await response.json();
-          if (data.latest_id > currentLatestId) {
+          const serverLatestId = Number(data.latest_id || 0);
+          if (serverLatestId > currentLatestId) {
+            isReloadingForNewExpense = true;
+            currentLatestId = serverLatestId;
+            clearInterval(latestUpdateInterval);
             console.log(`New expense detected! Reloading...`);
             showToast('New expense added via WhatsApp! Refreshing... 🔄', 'success', 2000);
-            currentLatestId = data.latest_id;
-            setTimeout(() => location.reload(), 300);
+            setTimeout(() => location.reload(), 600);
           }
         }
       } catch (error) {
