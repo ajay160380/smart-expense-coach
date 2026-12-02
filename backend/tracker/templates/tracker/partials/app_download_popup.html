@@ -671,6 +671,34 @@
     }
   }
 
+  function downloadApkQrPng() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 720;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawQrMatrix(ctx, 74, 56, 12);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ExpenseTracker Android APK', 320, 622);
+    ctx.fillStyle = '#475569';
+    ctx.font = '18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+    ctx.fillText('Scan with phone camera for direct v1.4.2 download', 320, 658);
+
+    var link = document.createElement('a');
+    link.download = 'ExpenseTracker-APK-QR.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // Expose shared QR canvas renderer & PNG downloader for pages like download.html
+  window.drawExpenseTrackerApkQr = drawQrMatrix;
+  window.downloadExpenseTrackerApkQrPng = downloadApkQrPng;
+
   // Render crisp Force-Dark-proof QR directly on <canvas> with baked-in white quiet zone
   var qrCanvas = document.getElementById('etApkQrCanvas');
   if (qrCanvas && qrCanvas.getContext) {
@@ -683,28 +711,7 @@
   if (saveQrBtn) {
     saveQrBtn.addEventListener('click', function () {
       try {
-        var canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 720;
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        drawQrMatrix(ctx, 74, 56, 12);
-        ctx.fillStyle = '#0F172A';
-        ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('ExpenseTracker Android APK', 320, 622);
-        ctx.fillStyle = '#475569';
-        ctx.font = '18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.fillText('Scan with phone camera for direct v1.4.2 download', 320, 658);
-
-        var link = document.createElement('a');
-        link.download = 'ExpenseTracker-APK-QR.png';
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
+        downloadApkQrPng();
         if (saveQrText) {
           saveQrText.textContent = 'QR Saved ✓';
           setTimeout(function () { saveQrText.textContent = 'Save QR Code'; }, 2400);

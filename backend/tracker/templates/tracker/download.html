@@ -5,12 +5,12 @@
 
 {% block extra_head %}
 <style>
-    .apk-wrap {
-        max-width: 520px;
+    .apk-hub-wrap {
+        max-width: 960px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 18px;
     }
 
     .iab-banner {
@@ -35,38 +35,89 @@
         border-radius: 10px;
         font-weight: 700;
         font-size: 12px;
+        text-decoration: none;
+    }
+
+    .apk-bento-grid {
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .apk-obsidian-panel {
+        position: relative;
+        background: linear-gradient(165deg, #151927 0%, #0E111B 58%, #0A0C13 100%);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 24px;
+        box-shadow:
+            0 32px 84px -18px rgba(0, 0, 0, 0.85),
+            inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        overflow: hidden;
+    }
+
+    .apk-obsidian-panel--hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 16%;
+        right: 16%;
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.8), rgba(129, 140, 248, 0.72), transparent);
+        pointer-events: none;
     }
 
     .apk-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         text-align: center;
-        padding: 36px 26px 30px;
+        padding: 34px 28px 28px;
+        background:
+            radial-gradient(360px circle at 50% 0%, rgba(37, 99, 235, 0.18), transparent 65%),
+            linear-gradient(165deg, #151927 0%, #0E111B 58%, #0A0C13 100%);
+    }
+
+    .apk-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 auto 18px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.10);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+    }
+
+    .apk-kicker-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
     }
 
     .apk-icon-frame {
         position: relative;
-        width: 96px;
-        height: 96px;
-        margin: 0 auto 20px;
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 18px;
         border-radius: 22px;
-        padding: 4px;
-        background: linear-gradient(135deg, rgba(59, 130, 246, 0.65), rgba(37, 99, 235, 0.2));
-        box-shadow: 0 0 36px rgba(59, 130, 246, 0.25);
-    }
-
-    .apk-icon-frame img {
-        width: 100%;
-        height: 100%;
-        border-radius: 18px;
-        object-fit: cover;
-        display: block;
+        box-shadow: 0 14px 36px rgba(37, 99, 235, 0.40);
     }
 
     .apk-badges {
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 8px;
-        margin: 16px 0 26px;
+        gap: 7px;
+        margin: 16px 0 20px;
     }
 
     .apk-badge {
@@ -74,29 +125,161 @@
         font-size: 11px;
         padding: 5px 11px;
         border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid var(--border);
-        color: #e4e4e7;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: #cbd5e1;
     }
 
     .apk-badge--ok {
-        background: rgba(34, 197, 94, 0.14);
-        border-color: rgba(34, 197, 94, 0.35);
-        color: #4ade80;
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.34);
+        color: #34d399;
     }
 
     .timer-status {
         font-family: var(--font-mono);
         font-size: 12px;
         color: #93c5fd;
-        margin-bottom: 22px;
+        margin-bottom: 18px;
+        min-height: 18px;
+    }
+
+    .apk-primary-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 50px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #4f46e5 100%);
+        border: 1px solid rgba(125, 211, 252, 0.42);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.28),
+            0 14px 32px -8px rgba(37, 99, 235, 0.65);
+        transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .apk-primary-cta:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.06);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.32),
+            0 18px 36px -8px rgba(56, 189, 248, 0.55);
+    }
+
+    .apk-mirror-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 44px;
+        margin-top: 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .apk-mirror-cta:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .apk-trust-row {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 11.5px;
+        color: #94a3b8;
+    }
+
+    .apk-right-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .apk-qr-panel {
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .apk-qr-box {
+        width: 114px;
+        height: 114px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #ffffff;
+        color-scheme: only light;
+        forced-color-adjust: none;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .apk-qr-box canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+    }
+
+    .apk-save-qr-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 10px;
+        padding: 7px 13px;
+        border-radius: 10px;
+        background: rgba(56, 189, 248, 0.11);
+        border: 1px solid rgba(56, 189, 248, 0.34);
+        color: #7dd3fc;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.18s ease, transform 0.16s ease;
+    }
+
+    .apk-save-qr-btn:hover {
+        background: rgba(56, 189, 248, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .apk-steps-panel {
+        flex: 1;
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
     .apk-step {
         display: flex;
-        gap: 14px;
+        gap: 13px;
         align-items: flex-start;
-        margin-bottom: 16px;
+        padding: 11px 13px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.065);
+        margin-bottom: 10px;
     }
 
     .apk-step:last-child {
@@ -106,23 +289,40 @@
     .apk-step-num {
         width: 28px;
         height: 28px;
-        border-radius: 8px;
-        background: rgba(59, 130, 246, 0.18);
-        border: 1px solid rgba(59, 130, 246, 0.4);
+        border-radius: 9px;
+        background: rgba(59, 130, 246, 0.16);
+        border: 1px solid rgba(96, 165, 250, 0.35);
         color: #93c5fd;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: var(--font-mono);
         font-weight: 700;
-        font-size: 12px;
+        font-size: 11.5px;
         flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+        .apk-bento-grid {
+            grid-template-columns: 1fr;
+        }
+        .apk-card {
+            padding: 28px 20px 24px;
+        }
+        .apk-qr-panel {
+            padding: 16px;
+            gap: 14px;
+        }
+        .apk-qr-box {
+            width: 98px;
+            height: 98px;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="apk-wrap">
+<div class="apk-hub-wrap">
     <a href="{% url 'landing' %}" class="subpage-back" style="align-self:flex-start;">← Back to Home</a>
 
     <!-- In-App Browser Warning Banner -->
@@ -133,62 +333,104 @@
         <a id="openChromeBtn" href="#" class="chrome-pill">Open in Chrome</a>
     </div>
 
-    <div class="subpage-panel apk-card">
-        <div class="apk-icon-frame" style="background:transparent;border:none;padding:0;box-shadow:none;">
-            {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='width:100%;height:100%;' %}
-        </div>
+    <div class="apk-bento-grid">
+        <!-- Left Bento Card: Primary App Download -->
+        <div class="apk-obsidian-panel apk-obsidian-panel--hero apk-card">
+            <span class="apk-kicker">
+                <span class="apk-kicker-dot" aria-hidden="true"></span>
+                <span>OFFICIAL ANDROID RELEASE</span>
+            </span>
 
-        <h1 style="font-family:var(--font-display); font-size:28px; font-weight:800; margin:0 0 6px;">
-            Expense<span style="color:var(--accent-blue);">Tracker</span> APK
-        </h1>
-        <p style="color:var(--text-muted); font-size:14px; margin:0;">
-            Smart AI Expense &amp; Budget Coach (PaisaMitra)
-        </p>
+            <div class="apk-icon-frame">
+                {% include 'tracker/partials/brand_logo_svg.html' with cls='' style='width:100%;height:100%;' %}
+            </div>
 
-        <div class="apk-badges" style="margin-bottom:24px;">
-            <span class="apk-badge apk-badge--ok">Verified Build</span>
-            <span class="apk-badge">v1.4.2</span>
-            <span class="apk-badge">Android APK</span>
-            <span class="apk-badge">43.4 MB</span>
-        </div>
+            <h1 style="font-family:var(--font-display); font-size:28px; font-weight:800; letter-spacing:-0.03em; margin:0 0 6px; color:#ffffff;">
+                Expense<span style="color:#60a5fa;">Tracker</span> APK
+            </h1>
+            <p style="color:#94a3b8; font-size:13.5px; margin:0;">
+                Smart AI Expense &amp; Budget Coach (PaisaMitra)
+            </p>
 
-        <div class="timer-status" id="statusMessage">
-            <span id="statusLabel">Ready to download — click below to start.</span>
-        </div>
+            <div class="apk-badges">
+                <span class="apk-badge apk-badge--ok">✓ Verified Build</span>
+                <span class="apk-badge">v1.4.2</span>
+                <span class="apk-badge">Android 8.0+</span>
+                <span class="apk-badge">43.4 MB</span>
+            </div>
 
-        <a id="mainDownloadBtn" href="{{ direct_apk_url }}" class="shiny-cta" style="width:100%;" download="ExpenseTracker.apk">
-            <span class="shiny-cta__inner">Download APK Now (43 MB)</span>
-        </a>
+            <div class="timer-status" id="statusMessage">
+                <span id="statusLabel">Ready to download — click below to start.</span>
+            </div>
 
-        <a href="{{ mirror_apk_url }}" class="surface-btn" style="margin-top:12px;" download="ExpenseTracker.apk">
-            Alternate Fast Cloud Mirror (Expo CDN)
-        </a>
-    </div>
+            <a id="mainDownloadBtn" href="{{ direct_apk_url }}" class="apk-primary-cta" download="ExpenseTracker.apk">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download APK Now (43.4 MB)</span>
+            </a>
 
-    <div class="subpage-panel" style="padding:26px;">
-        <h2 style="font-family:var(--font-display); font-size:16px; margin:0 0 18px;">
-            Easy Installation Guide (3 Steps)
-        </h2>
+            <a href="{{ mirror_apk_url }}" class="apk-mirror-cta" download="ExpenseTracker.apk">
+                <span>Alternate Fast Cloud Mirror (Expo CDN)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"/>
+                    <polyline points="7 7 17 7 17 17"/>
+                </svg>
+            </a>
 
-        <div class="apk-step">
-            <div class="apk-step-num">1</div>
-            <div style="font-size:13.5px; color:var(--text-muted);">
-                If browser asks <strong style="color:#fff;">"File might be harmful?"</strong>, tap <strong
-                    style="color:#fff;">"Download anyway"</strong>.
+            <div class="apk-trust-row">
+                <span>✓ Signed GitHub Release</span>
+                <span>✓ Live WhatsApp Sync</span>
+                <span>✓ Ad-Free</span>
             </div>
         </div>
-        <div class="apk-step">
-            <div class="apk-step-num">2</div>
-            <div style="font-size:13.5px; color:var(--text-muted);">
-                Once downloaded, tap <strong style="color:#fff;">"Open"</strong> from your notification shade or Downloads
-                folder.
+
+        <!-- Right Bento Column: Direct QR + 3-Step Install Guide -->
+        <div class="apk-right-stack">
+            <div class="apk-obsidian-panel apk-qr-panel">
+                <div class="apk-qr-box" title="Scan to download ExpenseTracker.apk">
+                    <canvas id="dlPageQrCanvas" width="246" height="246" role="img" aria-label="QR code to download ExpenseTracker Android APK"></canvas>
+                </div>
+                <div>
+                    <div style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; letter-spacing:0.1em; color:#7dd3fc; margin-bottom:4px;">SCAN ON PHONE</div>
+                    <h2 style="font-family:var(--font-display); font-size:16px; font-weight:700; margin:0 0 5px; color:#f8fafc;">Direct APK QR Code</h2>
+                    <p style="font-size:12.5px; color:#94a3b8; margin:0; line-height:1.42;">On a laptop? Point your phone camera here to download directly on mobile.</p>
+                    <button type="button" class="apk-save-qr-btn" id="dlPageSaveQrBtn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span id="dlPageSaveQrTxt">Save QR Code</span>
+                    </button>
+                </div>
             </div>
-        </div>
-        <div class="apk-step">
-            <div class="apk-step-num">3</div>
-            <div style="font-size:13.5px; color:var(--text-muted);">
-                Enable <strong style="color:#fff;">Settings &gt; Allow from this source</strong>, then tap <strong
-                    style="color:#fff;">Install</strong>.
+
+            <div class="apk-obsidian-panel apk-steps-panel">
+                <h2 style="font-family:var(--font-display); font-size:15.5px; font-weight:700; margin:0 0 14px; color:#f8fafc;">
+                    Easy Installation Guide (3 Steps)
+                </h2>
+
+                <div class="apk-step">
+                    <div class="apk-step-num">01</div>
+                    <div style="font-size:13px; color:#94a3b8; line-height:1.45;">
+                        If browser asks <strong style="color:#f8fafc;">"File might be harmful?"</strong>, tap <strong style="color:#7dd3fc;">"Download anyway"</strong>.
+                    </div>
+                </div>
+                <div class="apk-step">
+                    <div class="apk-step-num">02</div>
+                    <div style="font-size:13px; color:#94a3b8; line-height:1.45;">
+                        Once downloaded, tap <strong style="color:#f8fafc;">"Open"</strong> from your notification shade or Downloads folder.
+                    </div>
+                </div>
+                <div class="apk-step">
+                    <div class="apk-step-num">03</div>
+                    <div style="font-size:13px; color:#94a3b8; line-height:1.45;">
+                        Enable <strong style="color:#f8fafc;">Settings &gt; Allow from this source</strong>, then tap <strong style="color:#7dd3fc;">Install</strong>.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -216,6 +458,29 @@
     if (mainBtn && statusLabel) {
         mainBtn.addEventListener('click', function () {
             statusLabel.textContent = 'Download started! Check your browser downloads.';
+        });
+    }
+
+    // Draw Force-Dark-proof direct APK QR on canvas
+    const qrCanvas = document.getElementById('dlPageQrCanvas');
+    if (qrCanvas && typeof window.drawExpenseTrackerApkQr === 'function') {
+        const ctx = qrCanvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+        window.drawExpenseTrackerApkQr(ctx, 20, 20, 5);
+    }
+
+    const saveQrBtn = document.getElementById('dlPageSaveQrBtn');
+    const saveQrTxt = document.getElementById('dlPageSaveQrTxt');
+    if (saveQrBtn) {
+        saveQrBtn.addEventListener('click', function () {
+            if (typeof window.downloadExpenseTrackerApkQrPng === 'function') {
+                window.downloadExpenseTrackerApkQrPng();
+                if (saveQrTxt) {
+                    saveQrTxt.textContent = 'QR Saved ✓';
+                    setTimeout(function () { saveQrTxt.textContent = 'Save QR Code'; }, 2400);
+                }
+            }
         });
     }
 })();
