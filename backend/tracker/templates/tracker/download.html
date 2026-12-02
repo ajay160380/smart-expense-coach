@@ -557,29 +557,158 @@
         line-height: 1.35;
     }
 
+    .apk-hero-title {
+        font-family: var(--font-display);
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 0 0 6px;
+        color: #ffffff;
+    }
+
+    .apk-hero-sub {
+        color: #94a3b8;
+        font-size: 13.5px;
+        margin: 0;
+        line-height: 1.45;
+    }
+
     @media (max-width: 860px) {
         .subpage-main {
-            padding: 96px 16px 56px;
+            padding: 90px 14px 52px;
         }
         .apk-bento-grid {
             grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        .apk-right-stack {
+            gap: 14px;
+        }
+        .apk-steps-panel {
+            order: -1;
         }
         .apk-highlights-row {
             grid-template-columns: 1fr;
+            gap: 10px;
         }
     }
 
     @media (max-width: 520px) {
+        .subpage-main {
+            padding: 82px 12px 44px;
+        }
+        .apk-hub-wrap {
+            gap: 12px;
+        }
+        .apk-topbar {
+            gap: 8px;
+        }
+        .apk-topbar .subpage-back {
+            font-size: 12px;
+            padding: 5px 11px;
+        }
+        .apk-live-chip {
+            font-size: 10.5px;
+            padding: 5px 10px;
+            gap: 6px;
+        }
+        .apk-live-chip-extra {
+            display: none;
+        }
+        .apk-obsidian-panel {
+            border-radius: 20px;
+        }
         .apk-card {
-            padding: 24px 18px 20px;
+            padding: 20px 16px 18px;
+        }
+        .apk-kicker {
+            font-size: 9.5px;
+            padding: 4px 10px;
+            margin-bottom: 12px;
+        }
+        .apk-icon-halo {
+            width: 68px;
+            height: 68px;
+            padding: 4px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+        .apk-icon-frame {
+            border-radius: 16px;
+        }
+        .apk-hero-title {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        .apk-hero-sub {
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        .apk-spec-strip {
+            gap: 7px;
+            margin: 14px 0 12px;
+        }
+        .apk-spec-cell {
+            padding: 9px 5px;
+            border-radius: 12px;
+        }
+        .apk-spec-label {
+            font-size: 8.8px;
+        }
+        .apk-spec-val {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .apk-status-console {
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            font-size: 10.8px;
+            gap: 6px;
+        }
+        .apk-primary-cta {
+            height: auto;
+            min-height: 48px;
+            padding: 12px 14px;
+            font-size: 13.8px;
+            gap: 8px;
+            border-radius: 13px;
+            white-space: nowrap;
+        }
+        .apk-cta-badge {
+            display: none;
+        }
+        .apk-mirror-cta {
+            height: 42px;
+            margin-top: 8px;
+            font-size: 12px;
+            padding: 0 10px;
+            border-radius: 12px;
+        }
+        .apk-trust-row {
+            margin-top: 14px;
+            padding-top: 12px;
+            gap: 8px 14px;
+            font-size: 11px;
+        }
+        .apk-steps-panel {
+            padding: 16px;
+        }
+        .apk-step {
+            padding: 10px 11px;
+            gap: 11px;
         }
         .apk-qr-panel {
             flex-direction: column;
             text-align: center;
-            padding: 18px;
+            padding: 18px 16px;
+            gap: 14px;
         }
         .apk-qr-actions {
             justify-content: center;
+        }
+        .apk-highlight-card {
+            padding: 12px 14px;
+            border-radius: 15px;
         }
     }
 </style>
@@ -591,7 +720,7 @@
         <a href="{% url 'landing' %}" class="subpage-back">← Back to Home</a>
         <div class="apk-live-chip">
             <span class="apk-live-dot" aria-hidden="true"></span>
-            <span>Build v1.4.2 • Signed Release • 43.4 MB</span>
+            <span><span class="apk-live-chip-extra">Build </span>v1.4.2 • Signed<span class="apk-live-chip-extra"> Release</span> • 43.4 MB</span>
         </div>
     </div>
 
@@ -617,10 +746,10 @@
                     </div>
                 </div>
 
-                <h1 style="font-family:var(--font-display); font-size:29px; font-weight:800; letter-spacing:-0.03em; margin:0 0 6px; color:#ffffff;">
+                <h1 class="apk-hero-title">
                     Expense<span style="color:#60a5fa;">Tracker</span> APK
                 </h1>
-                <p style="color:#94a3b8; font-size:13.5px; margin:0; line-height:1.45;">
+                <p class="apk-hero-sub">
                     AI WhatsApp Expense Coach, Receipt OCR &amp; Live Trip Splits
                 </p>
 
