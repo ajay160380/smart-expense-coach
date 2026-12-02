@@ -505,6 +505,15 @@ class RecentFixesRegressionTests(TestCase):
         self.assertEqual(api_res.status_code, 200)
         self.assertEqual(api_res.json()['latest_id'], old_exp.id)
 
+    def test_splits_page_has_no_unclosed_nested_script_tag(self):
+        self.client.force_login(self.user)
+        res = self.client.get('/splits/')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'id="splitModal"')
+        self.assertContains(res, 'function openModal')
+        html = res.content.decode()
+        self.assertNotRegex(html, r'<script[^>]*>\s*<script')
+
 
 # Import baseline characterization test suite
 from tracker.tests_characterization import BaselineCharacterizationTests
