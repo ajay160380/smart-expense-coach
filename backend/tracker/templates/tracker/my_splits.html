@@ -24,8 +24,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261201a">
-  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261201a">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_blue.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'tracker/css/dash_refined.css' %}?v=20261202c">
 </head>
 
 <body>
@@ -193,11 +193,12 @@
         </div>
       </header>
 
-      <div class="dash-layout splits-page-grid">
+      <div class="dash-layout splits-page-grid{% if active_splits %} splits-page-grid--has-groups{% endif %}">
         <div class="dash-main">
           {% include 'tracker/partials/split_expenses.html' %}
         </div>
 
+        {% if not active_splits %}
         <div class="dash-side">
           <div class="hero splits-guide-hero">
             <div class="hero-top">
@@ -237,6 +238,7 @@
               onclick="openModal('splitModal')">+ Start New Trip Split</button>
           </div>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -352,7 +354,7 @@
         });
         if (res.ok) {
           const card = document.getElementById('split-card-' + id);
-          if (card) { card.style.transition = 'opacity 0.2s'; card.style.opacity = '0'; setTimeout(() => card.remove(), 200); }
+          if (card) { card.style.transition = 'opacity 0.2s'; card.style.opacity = '0'; setTimeout(() => { card.remove(); if (document.querySelectorAll('#split-list .split-card').length === 0) location.reload(); }, 200); }
           showToast('Split group deleted! 🗑️', 'success');
         } else {
           showToast('Failed to delete split group', 'error');
