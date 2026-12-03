@@ -534,13 +534,6 @@ export default function MoreFeaturesScreen({ navigation }) {
         {/* ── Secondary Productivity Utilities ── */}
         <View style={[styles.listCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ListItem
-            icon="qr-code-outline"
-            iconColor="#10B981"
-            title="Scan & Pay UPI"
-            desc="Scan UPI QR code, pay & auto-log expense"
-            onPress={() => navigation.navigate('UPIPayment')}
-          />
-          <ListItem
             icon="cloud-upload-outline"
             iconColor="#0EA5E9"
             title="Import Bank / UPI Statement"

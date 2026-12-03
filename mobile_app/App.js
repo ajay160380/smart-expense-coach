@@ -81,7 +81,6 @@ import HistoryScreen from './src/screens/HistoryScreen';
 import PrivacyPolicyScreen from './src/screens/PrivacyPolicyScreen';
 import TermsScreen from './src/screens/TermsScreen';
 import NotFoundScreen from './src/screens/NotFoundScreen';
-import UPIPaymentScreen from './src/screens/UPIPaymentScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import analytics from './src/utils/analytics';
 
@@ -115,7 +114,6 @@ function HomeStackScreen() {
       <HomeStack.Screen name="Analytics" component={AnalyticsScreen} />
       <HomeStack.Screen name="MoneyBreakdown" component={MoneyBreakdownScreen} />
       <HomeStack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
-      <HomeStack.Screen name="UPIPayment" component={UPIPaymentScreen} />
       <HomeStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <HomeStack.Screen name="Terms" component={TermsScreen} />
       <HomeStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -154,7 +152,6 @@ function MoreStackScreen() {
       <MoreStack.Screen name="VoiceExpense" component={VoiceExpenseScreen} />
       <MoreStack.Screen name="AdminPanel" component={AdminPanelScreen} />
       <MoreStack.Screen name="Notepad" component={NotepadScreen} />
-      <MoreStack.Screen name="UPIPayment" component={UPIPaymentScreen} />
       <MoreStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <MoreStack.Screen name="Terms" component={TermsScreen} />
       <MoreStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -197,7 +194,6 @@ const HIDE_TAB_BAR_SCREENS = [
   'NotFound',
   'AdminPanel',
   'SavingsGoals',
-  'UPIPayment',
   'Welcome',
 ];
 

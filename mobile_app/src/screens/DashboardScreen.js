@@ -76,7 +76,6 @@ const ALL_ACTION_SHORTCUTS = [
   { id: 'subs', label: 'Subs', icon: 'repeat', colors: ['#7C3AED', '#6D28D9'], screen: 'Subscriptions', iconSize: 20, desc: 'Monthly subscriptions' },
   { id: 'notes', label: 'Notepad', icon: 'document-text', colors: ['#6366F1', '#4F46E5'], screen: 'Notepad', iconSize: 20, desc: 'Personal finance notes' },
   { id: 'analytics', label: 'Analytics', icon: 'bar-chart', colors: ['#0EA5E9', '#0284C7'], screen: 'Analytics', iconSize: 20, desc: 'Spending trend charts' },
-  { id: 'scan', label: 'Scan QR', icon: 'qr-code', colors: ['#10B981', '#059669'], screen: 'UPIPayment', iconSize: 20, desc: 'UPI pay & scan QR' },
   { id: 'whatsapp', label: 'WhatsApp', icon: 'logo-whatsapp', colors: ['#25D366', '#128C7E'], isWhatsApp: true, iconSize: 20, desc: 'Track via WhatsApp bot' },
   { id: 'budget', label: 'Budget', icon: 'wallet', colors: ['#2563EB', '#1E40AF'], isBudget: true, iconSize: 20, desc: 'Update monthly limit' },
 ];
