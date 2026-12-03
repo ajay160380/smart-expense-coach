@@ -35,6 +35,7 @@ import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync } from 'expo-audio';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as ImagePicker from 'expo-image-picker';
 import api, { BASE_URL } from '../api/config';
 import { getToken, getUsername } from '../utils/auth';
 import { useTheme } from '../theme/ThemeContext';
@@ -385,6 +386,9 @@ export default function AIChatScreen({ navigation }) {
               uploadType: 1, // MULTIPART
               fieldName: 'audio',
               mimeType: 'audio/m4a',
+              parameters: {
+                transcribe_only: '1',
+              },
               headers: {
                 Authorization: `Token ${token}`,
                 Accept: 'application/json',
@@ -819,11 +823,45 @@ export default function AIChatScreen({ navigation }) {
           {/* Bottom Floating Controls Bar (Matched to reference image) */}
           <View style={styles.voiceControlsBar}>
             <TouchableOpacity
-              onPress={() => {
+              onPress={async () => {
                 try {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 } catch (e) {}
-                Alert.alert('Scan & Chat', 'You can scan your bill or receipt to ask Personal Bot instant questions.');
+                try {
+                  const res = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images'],
+                    quality: 0.7,
+                  });
+                  if (!res.canceled && res.assets?.length) {
+                    setIsTranscribing(true);
+                    setVoiceStatusText('Scanning receipt with AI...');
+                    let token = await getToken();
+                    if (!token) token = await AsyncStorage.getItem('userToken');
+                    const up = await FileSystem.uploadAsync(
+                      `${BASE_URL}/api/voice-expense/`,
+                      res.assets[0].uri,
+                      {
+                        httpMethod: 'POST',
+                        uploadType: 1,
+                        fieldName: 'image',
+                        mimeType: 'image/jpeg',
+                        headers: {
+                          Authorization: `Token ${token}`,
+                          Accept: 'application/json',
+                        },
+                      }
+                    );
+                    let parsed = {};
+                    try { parsed = JSON.parse(up.body); } catch (e) {}
+                    setIsTranscribing(false);
+                    setIsVoiceOverlayVisible(false);
+                    const summary = parsed.message || parsed.transcription || 'Receipt scanned.';
+                    Alert.alert('Receipt Scanned', summary);
+                  }
+                } catch (e) {
+                  setIsTranscribing(false);
+                  Alert.alert('Scan Error', 'Could not scan bill image. Try again.');
+                }
               }}
               style={styles.voiceActionIconBtn}
               activeOpacity={0.7}

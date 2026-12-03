@@ -18,7 +18,7 @@ const USERNAME_KEY = 'username';
 const LOGIN_TIME_KEY = 'loginTime';
 
 // ── Session Config ──
-const SESSION_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const SESSION_TIMEOUT_MS = 30 * 24 * 60 * 60 * 1000; // Matches backend 30-day inactivity limit
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -110,7 +110,16 @@ export async function clearAuthData() {
     if (Platform.OS !== 'web') {
       await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
     }
-    await AsyncStorage.multiRemove([TOKEN_KEY, USER_ID_KEY, USERNAME_KEY, LOGIN_TIME_KEY]);
+    await AsyncStorage.multiRemove([
+      TOKEN_KEY,
+      USER_ID_KEY,
+      USERNAME_KEY,
+      LOGIN_TIME_KEY,
+      'user_profile',
+      'dashboard_cache',
+      '@offline_mutation_queue_v1',
+      'biometric_enabled',
+    ]);
     if (Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
       AutoCaptureModule.saveAuthToken('');
     }

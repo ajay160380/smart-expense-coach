@@ -1,7 +1,8 @@
 {% extends 'tracker/noir_subpage.html' %}
 {% load static %}
 {% block title %}Download ExpenseTracker (PaisaMitra) Android APK • Official{% endblock %}
-{% block meta_description %}Download official Expense Tracker (PaisaMitra) v1.4.2 APK for Android. 100% free, safe, zero-battery tracking.{% endblock %}
+{% block meta_description %}Download official Expense Tracker (PaisaMitra) v1.4.2 APK for Android. 100% free, safe,
+zero-battery tracking.{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -53,8 +54,17 @@
     }
 
     @keyframes apkPulse {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.28); opacity: 0.72; }
+
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.28);
+            opacity: 0.72;
+        }
     }
 
     .iab-banner {
@@ -575,18 +585,23 @@
 
     @media (max-width: 860px) {
         .subpage-main {
+            padding: 96px 16px 56px;
             padding: 90px 14px 52px;
         }
+
         .apk-bento-grid {
             grid-template-columns: 1fr;
             gap: 14px;
         }
+
         .apk-right-stack {
             gap: 14px;
         }
+
         .apk-steps-panel {
             order: -1;
         }
+
         .apk-highlights-row {
             grid-template-columns: 1fr;
             gap: 10px;
@@ -597,35 +612,45 @@
         .subpage-main {
             padding: 82px 12px 44px;
         }
+
         .apk-hub-wrap {
             gap: 12px;
         }
+
         .apk-topbar {
             gap: 8px;
         }
+
         .apk-topbar .subpage-back {
             font-size: 12px;
             padding: 5px 11px;
         }
+
         .apk-live-chip {
             font-size: 10.5px;
             padding: 5px 10px;
             gap: 6px;
         }
+
         .apk-live-chip-extra {
             display: none;
         }
+
         .apk-obsidian-panel {
             border-radius: 20px;
         }
+
         .apk-card {
+            padding: 24px 18px 20px;
             padding: 20px 16px 18px;
         }
+
         .apk-kicker {
             font-size: 9.5px;
             padding: 4px 10px;
             margin-bottom: 12px;
         }
+
         .apk-icon-halo {
             width: 68px;
             height: 68px;
@@ -633,38 +658,47 @@
             border-radius: 20px;
             margin-bottom: 12px;
         }
+
         .apk-icon-frame {
             border-radius: 16px;
         }
+
         .apk-hero-title {
             font-size: 24px;
             margin-bottom: 4px;
         }
+
         .apk-hero-sub {
             font-size: 12.5px;
             line-height: 1.4;
         }
+
         .apk-spec-strip {
             gap: 7px;
             margin: 14px 0 12px;
         }
+
         .apk-spec-cell {
             padding: 9px 5px;
             border-radius: 12px;
         }
+
         .apk-spec-label {
             font-size: 8.8px;
         }
+
         .apk-spec-val {
             font-size: 12px;
             white-space: nowrap;
         }
+
         .apk-status-console {
             padding: 8px 10px;
             margin-bottom: 12px;
             font-size: 10.8px;
             gap: 6px;
         }
+
         .apk-primary-cta {
             height: auto;
             min-height: 48px;
@@ -674,9 +708,11 @@
             border-radius: 13px;
             white-space: nowrap;
         }
+
         .apk-cta-badge {
             display: none;
         }
+
         .apk-mirror-cta {
             height: 42px;
             margin-top: 8px;
@@ -684,28 +720,35 @@
             padding: 0 10px;
             border-radius: 12px;
         }
+
         .apk-trust-row {
             margin-top: 14px;
             padding-top: 12px;
             gap: 8px 14px;
             font-size: 11px;
         }
+
         .apk-steps-panel {
             padding: 16px;
         }
+
         .apk-step {
             padding: 10px 11px;
             gap: 11px;
         }
+
         .apk-qr-panel {
             flex-direction: column;
             text-align: center;
+            padding: 18px;
             padding: 18px 16px;
             gap: 14px;
         }
+
         .apk-qr-actions {
             justify-content: center;
         }
+
         .apk-highlight-card {
             padding: 12px 14px;
             border-radius: 15px;
@@ -727,7 +770,8 @@
     <!-- In-App Browser Warning Banner -->
     <div id="iabBanner" class="iab-banner">
         <strong>WhatsApp / In-App Browser Detected</strong>
-        <p style="margin:6px 0 0;">If download doesn't start, tap the <strong>⋮ menu</strong> and select <strong>Open in Chrome</strong>:</p>
+        <p style="margin:6px 0 0;">If download doesn't start, tap the <strong>⋮ menu</strong> and select <strong>Open in
+                Chrome</strong>:</p>
         <a id="openChromeBtn" href="#" class="chrome-pill">Open in Chrome</a>
     </div>
 
@@ -753,20 +797,20 @@
                     AI WhatsApp Expense Coach, Receipt OCR &amp; Live Trip Splits
                 </p>
 
-                <div class="apk-spec-strip">
-                    <div class="apk-spec-cell">
-                        <div class="apk-spec-label">Version</div>
-                        <div class="apk-spec-val apk-spec-val--green">v1.4.2</div>
+                    <div class="apk-spec-strip">
+                        <div class="apk-spec-cell">
+                            <div class="apk-spec-label">Version</div>
+                            <div class="apk-spec-val apk-spec-val--green">v1.4.2</div>
+                        </div>
+                        <div class="apk-spec-cell">
+                            <div class="apk-spec-label">APK Size</div>
+                            <div class="apk-spec-val">43.4 MB</div>
+                        </div>
+                        <div class="apk-spec-cell">
+                            <div class="apk-spec-label">Requires</div>
+                            <div class="apk-spec-val">Android 8+</div>
+                        </div>
                     </div>
-                    <div class="apk-spec-cell">
-                        <div class="apk-spec-label">APK Size</div>
-                        <div class="apk-spec-val">43.4 MB</div>
-                    </div>
-                    <div class="apk-spec-cell">
-                        <div class="apk-spec-label">Requires</div>
-                        <div class="apk-spec-val">Android 8+</div>
-                    </div>
-                </div>
             </div>
 
             <div>
@@ -775,11 +819,13 @@
                     <span id="statusLabel">Ready to download — click below to start.</span>
                 </div>
 
-                <a id="mainDownloadBtn" href="{{ direct_apk_url }}" class="apk-primary-cta" download="ExpenseTracker.apk">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
+                <a id="mainDownloadBtn" href="{{ direct_apk_url }}" class="apk-primary-cta"
+                    download="ExpenseTracker.apk">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
                     <span>Download APK Now (43.4 MB)</span>
                     <span class="apk-cta-badge">DIRECT</span>
@@ -787,23 +833,33 @@
 
                 <a href="{{ mirror_apk_url }}" class="apk-mirror-cta" download="ExpenseTracker.apk">
                     <span>Alternate Fast Cloud Mirror (Expo CDN)</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="7" y1="17" x2="17" y2="7"/>
-                        <polyline points="7 7 17 7 17 17"/>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
                     </svg>
                 </a>
 
                 <div class="apk-trust-row">
                     <span class="apk-trust-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
                         <span>Signed GitHub Release</span>
                     </span>
                     <span class="apk-trust-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
                         <span>Live WhatsApp Sync</span>
                     </span>
                     <span class="apk-trust-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
                         <span>100% Ad-Free</span>
                     </span>
                 </div>
@@ -815,26 +871,35 @@
             <div class="apk-obsidian-panel apk-qr-panel">
                 <div class="apk-qr-bezel">
                     <div class="apk-qr-box" title="Scan to download ExpenseTracker.apk">
-                        <canvas id="dlPageQrCanvas" width="246" height="246" role="img" aria-label="QR code to download ExpenseTracker Android APK"></canvas>
+                        <canvas id="dlPageQrCanvas" width="246" height="246" role="img"
+                            aria-label="QR code to download ExpenseTracker Android APK"></canvas>
                     </div>
                 </div>
                 <div>
-                    <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.11em; color:#7dd3fc; margin-bottom:4px;">INSTANT MOBILE TRANSFER</div>
-                    <h2 style="font-family:var(--font-display); font-size:16.5px; font-weight:700; margin:0 0 5px; color:#f8fafc;">Scan to Download on Phone</h2>
-                    <p style="font-size:12.5px; color:#94a3b8; margin:0; line-height:1.42;">Viewing on desktop? Point your Android camera at the QR to grab the APK immediately.</p>
+                    <div
+                        style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.11em; color:#7dd3fc; margin-bottom:4px;">
+                        INSTANT MOBILE TRANSFER</div>
+                    <h2
+                        style="font-family:var(--font-display); font-size:16.5px; font-weight:700; margin:0 0 5px; color:#f8fafc;">
+                        Scan to Download on Phone</h2>
+                    <p style="font-size:12.5px; color:#94a3b8; margin:0; line-height:1.42;">Viewing on desktop? Point
+                        your Android camera at the QR to grab the APK immediately.</p>
                     <div class="apk-qr-actions">
                         <button type="button" class="apk-save-qr-btn" id="dlPageSaveQrBtn">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                <polyline points="7 10 12 15 17 10"/>
-                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
                             </svg>
                             <span id="dlPageSaveQrTxt">Save QR Code</span>
                         </button>
-                        <button type="button" class="apk-copy-link-btn" id="dlPageCopyBtn" data-url="{{ direct_apk_url }}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        <button type="button" class="apk-copy-link-btn" id="dlPageCopyBtn"
+                            data-url="{{ direct_apk_url }}">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                             </svg>
                             <span id="dlPageCopyTxt">Copy APK Link</span>
                         </button>
@@ -844,7 +909,8 @@
 
             <div class="apk-obsidian-panel apk-steps-panel">
                 <div class="apk-steps-header">
-                    <h2 style="font-family:var(--font-display); font-size:15.5px; font-weight:700; margin:0; color:#f8fafc;">
+                    <h2
+                        style="font-family:var(--font-display); font-size:15.5px; font-weight:700; margin:0; color:#f8fafc;">
                         Quick 3-Step Install Guide
                     </h2>
                     <span class="apk-time-chip">~30 sec setup</span>
@@ -854,21 +920,24 @@
                     <div class="apk-step-num">01</div>
                     <div>
                         <div class="apk-step-title">Confirm Browser Prompt</div>
-                        <div class="apk-step-desc">If Chrome asks <em>"File might be harmful?"</em>, tap <strong style="color:#7dd3fc;">Download anyway</strong>.</div>
+                        <div class="apk-step-desc">If Chrome asks <em>"File might be harmful?"</em>, tap <strong
+                                style="color:#7dd3fc;">Download anyway</strong>.</div>
                     </div>
                 </div>
                 <div class="apk-step">
                     <div class="apk-step-num">02</div>
                     <div>
                         <div class="apk-step-title">Open Downloaded File</div>
-                        <div class="apk-step-desc">Tap <strong style="color:#f8fafc;">Open</strong> from your notification shade or Downloads folder.</div>
+                        <div class="apk-step-desc">Tap <strong style="color:#f8fafc;">Open</strong> from your
+                            notification shade or Downloads folder.</div>
                     </div>
                 </div>
                 <div class="apk-step">
                     <div class="apk-step-num">03</div>
                     <div>
                         <div class="apk-step-title">Allow Source &amp; Install</div>
-                        <div class="apk-step-desc">Enable <strong style="color:#f8fafc;">Settings → Allow from this source</strong>, then tap <strong style="color:#7dd3fc;">Install</strong>.</div>
+                        <div class="apk-step-desc">Enable <strong style="color:#f8fafc;">Settings → Allow from this
+                                source</strong>, then tap <strong style="color:#7dd3fc;">Install</strong>.</div>
                     </div>
                 </div>
             </div>
@@ -879,7 +948,10 @@
     <div class="apk-highlights-row">
         <div class="apk-highlight-card">
             <div class="apk-highlight-ico" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
             </div>
             <div>
                 <div class="apk-highlight-title">Instant Expense Entry</div>
@@ -888,7 +960,11 @@
         </div>
         <div class="apk-highlight-card">
             <div class="apk-highlight-ico" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
             </div>
             <div>
                 <div class="apk-highlight-title">Live Budget Guard</div>
@@ -897,7 +973,13 @@
         </div>
         <div class="apk-highlight-card">
             <div class="apk-highlight-ico" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
             </div>
             <div>
                 <div class="apk-highlight-title">1-Tap Trip Splits</div>
@@ -910,78 +992,78 @@
 
 {% block extra_js %}
 <script>
-(function () {
-    const ua = navigator.userAgent || navigator.vendor || window.opera;
-    const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Telegram/i.test(ua);
+    (function () {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Telegram/i.test(ua);
 
-    if (isInApp) {
-        const banner = document.getElementById('iabBanner');
-        if (banner) banner.style.display = 'block';
-        const openChromeBtn = document.getElementById('openChromeBtn');
-        if (openChromeBtn) {
-            const cleanUrl = window.location.href.replace(/#.*$/, '');
-            openChromeBtn.href = "intent://" + cleanUrl.replace(/^https?:\/\//, '') + (cleanUrl.includes('?') ? '&' : '?') + "direct=1#Intent;scheme=https;package=com.android.chrome;end";
+        if (isInApp) {
+            const banner = document.getElementById('iabBanner');
+            if (banner) banner.style.display = 'block';
+            const openChromeBtn = document.getElementById('openChromeBtn');
+            if (openChromeBtn) {
+                const cleanUrl = window.location.href.replace(/#.*$/, '');
+                openChromeBtn.href = "intent://" + cleanUrl.replace(/^https?:\/\//, '') + (cleanUrl.includes('?') ? '&' : '?') + "direct=1#Intent;scheme=https;package=com.android.chrome;end";
+            }
         }
-    }
 
-    const statusConsole = document.getElementById('statusMessage');
-    const statusLabel = document.getElementById('statusLabel');
-    const mainBtn = document.getElementById('mainDownloadBtn');
-    if (mainBtn && statusLabel) {
-        mainBtn.addEventListener('click', function () {
-            statusLabel.textContent = 'Download started! Check your browser downloads.';
-            if (statusConsole) statusConsole.classList.add('is-started');
-        });
-    }
+        const statusConsole = document.getElementById('statusMessage');
+        const statusLabel = document.getElementById('statusLabel');
+        const mainBtn = document.getElementById('mainDownloadBtn');
+        if (mainBtn && statusLabel) {
+            mainBtn.addEventListener('click', function () {
+                statusLabel.textContent = 'Download started! Check your browser downloads.';
+                if (statusConsole) statusConsole.classList.add('is-started');
+            });
+        }
 
-    // Draw Force-Dark-proof direct APK QR on canvas
-    const qrCanvas = document.getElementById('dlPageQrCanvas');
-    if (qrCanvas && typeof window.drawExpenseTrackerApkQr === 'function') {
-        const ctx = qrCanvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
-        window.drawExpenseTrackerApkQr(ctx, 20, 20, 5);
-    }
+        // Draw Force-Dark-proof direct APK QR on canvas
+        const qrCanvas = document.getElementById('dlPageQrCanvas');
+        if (qrCanvas && typeof window.drawExpenseTrackerApkQr === 'function') {
+            const ctx = qrCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+            window.drawExpenseTrackerApkQr(ctx, 20, 20, 5);
+        }
 
-    const saveQrBtn = document.getElementById('dlPageSaveQrBtn');
-    const saveQrTxt = document.getElementById('dlPageSaveQrTxt');
-    if (saveQrBtn) {
-        saveQrBtn.addEventListener('click', function () {
-            if (typeof window.downloadExpenseTrackerApkQrPng === 'function') {
-                window.downloadExpenseTrackerApkQrPng();
-                if (saveQrTxt) {
-                    saveQrTxt.textContent = 'QR Saved ✓';
-                    setTimeout(function () { saveQrTxt.textContent = 'Save QR Code'; }, 2400);
+        const saveQrBtn = document.getElementById('dlPageSaveQrBtn');
+        const saveQrTxt = document.getElementById('dlPageSaveQrTxt');
+        if (saveQrBtn) {
+            saveQrBtn.addEventListener('click', function () {
+                if (typeof window.downloadExpenseTrackerApkQrPng === 'function') {
+                    window.downloadExpenseTrackerApkQrPng();
+                    if (saveQrTxt) {
+                        saveQrTxt.textContent = 'QR Saved ✓';
+                        setTimeout(function () { saveQrTxt.textContent = 'Save QR Code'; }, 2400);
+                    }
                 }
-            }
-        });
-    }
+            });
+        }
 
-    const copyBtn = document.getElementById('dlPageCopyBtn');
-    const copyTxt = document.getElementById('dlPageCopyTxt');
-    if (copyBtn) {
-        copyBtn.addEventListener('click', function () {
-            const url = copyBtn.getAttribute('data-url') || '';
-            if (!url) return;
-            const markCopied = function () {
-                if (!copyTxt) return;
-                copyTxt.textContent = 'Link Copied ✓';
-                setTimeout(function () { copyTxt.textContent = 'Copy APK Link'; }, 2200);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(markCopied).catch(function () {});
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = url;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); markCopied(); } catch (e) {}
-                document.body.removeChild(ta);
-            }
-        });
-    }
-})();
+        const copyBtn = document.getElementById('dlPageCopyBtn');
+        const copyTxt = document.getElementById('dlPageCopyTxt');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                const url = copyBtn.getAttribute('data-url') || '';
+                if (!url) return;
+                const markCopied = function () {
+                    if (!copyTxt) return;
+                    copyTxt.textContent = 'Link Copied ✓';
+                    setTimeout(function () { copyTxt.textContent = 'Copy APK Link'; }, 2200);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(markCopied).catch(function () { });
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); markCopied(); } catch (e) { }
+                    document.body.removeChild(ta);
+                }
+            });
+        }
+    })();
 </script>
 {% endblock %}

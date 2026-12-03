@@ -29,6 +29,8 @@ import * as Sharing from 'expo-sharing';
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../api/config';
+import { getToken } from '../utils/auth';
+import { deleteExpenseOfflineFirst } from '../utils/offlineSync';
 import { COLORS, CAT_COLORS, CAT_ICONS, RADIUS, SHADOW } from '../utils/theme';
 import { EmptyState } from '../components/SharedComponents';
 import { formatApiError } from '../utils/errors';
@@ -150,7 +152,7 @@ export default function HistoryScreen({ navigation }) {
       const month = currentDate.getMonth() + 1;
       const year = currentDate.getFullYear();
       const url = `${api.defaults.baseURL}/api/export/${format}/?month=${month}&year=${year}`;
-      const tokenStr = await AsyncStorage.getItem('userToken');
+      const tokenStr = await getToken();
       const token = tokenStr ? `Token ${tokenStr}` : '';
 
       const fileUri = FileSystem.cacheDirectory + `ExpenseTracker_${data?.month?.replace(/\s+/g, '_') || 'History'}.${format}`;
@@ -389,8 +391,7 @@ export default function HistoryScreen({ navigation }) {
                                       style: 'destructive',
                                       onPress: async () => {
                                         try {
-                                          await api.post(`/delete-expense/${exp.id}/`);
-                                          DeviceEventEmitter.emit('EXPENSE_UPDATED');
+                                          await deleteExpenseOfflineFirst(exp.id);
                                           fetchHistory();
                                           try {
                                             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

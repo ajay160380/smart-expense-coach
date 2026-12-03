@@ -63,6 +63,12 @@ jobs:
           cd whatsapp_bot
           npm install
 
+      - name: Check Bot Syntax & Run Mobile Parser Unit Tests
+        run: |
+          node --check whatsapp_bot/bot.js
+          node --check whatsapp_bot/postgresAuthState.js
+          node mobile_app/src/utils/notificationParser.test.js
+
       - name: Audit NPM Dependencies
         run: |
           cd whatsapp_bot

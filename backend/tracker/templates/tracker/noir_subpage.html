@@ -200,7 +200,8 @@
             <span>SUBMIT PRODUCT FEEDBACK</span>
             <button type="button" class="surface-btn" style="width:auto; padding:8px 14px;" id="closeFeedbackBtn">CLOSE</button>
         </div>
-        <form id="feedbackForm" method="get" style="padding: 20px; display:flex; flex-direction:column; gap:14px;">
+        <form id="feedbackForm" method="post" style="padding: 20px; display:flex; flex-direction:column; gap:14px;">
+            {% csrf_token %}
             <label for="feedbackText"
                 style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">MESSAGE</label>
             <textarea id="feedbackText" rows="4" required placeholder="Tell us how we can improve..."

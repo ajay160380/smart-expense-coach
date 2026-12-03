@@ -250,11 +250,11 @@ export function useGoogleAuth({ mode = 'login', onSuccess, onError, onStart, onA
       WebBrowser.dismissAuthSession();
     } catch (_) {}
 
-    // Safety watchdog timer: maximum 6 seconds of loading state
+    // Safety watchdog timer: 90s for external browser OAuth flow
     const watchdogTimer = setTimeout(() => {
       setLoading(false);
       loginInProgressRef.current = false;
-    }, 6000);
+    }, 90000);
 
     try {
       setLoading(true);

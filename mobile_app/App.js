@@ -81,6 +81,7 @@ import HistoryScreen from './src/screens/HistoryScreen';
 import PrivacyPolicyScreen from './src/screens/PrivacyPolicyScreen';
 import TermsScreen from './src/screens/TermsScreen';
 import NotFoundScreen from './src/screens/NotFoundScreen';
+import UPIPaymentScreen from './src/screens/UPIPaymentScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import analytics from './src/utils/analytics';
 
@@ -114,6 +115,7 @@ function HomeStackScreen() {
       <HomeStack.Screen name="Analytics" component={AnalyticsScreen} />
       <HomeStack.Screen name="MoneyBreakdown" component={MoneyBreakdownScreen} />
       <HomeStack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+      <HomeStack.Screen name="UPIPayment" component={UPIPaymentScreen} />
       <HomeStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <HomeStack.Screen name="Terms" component={TermsScreen} />
       <HomeStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -152,6 +154,7 @@ function MoreStackScreen() {
       <MoreStack.Screen name="VoiceExpense" component={VoiceExpenseScreen} />
       <MoreStack.Screen name="AdminPanel" component={AdminPanelScreen} />
       <MoreStack.Screen name="Notepad" component={NotepadScreen} />
+      <MoreStack.Screen name="UPIPayment" component={UPIPaymentScreen} />
       <MoreStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <MoreStack.Screen name="Terms" component={TermsScreen} />
       <MoreStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -194,6 +197,7 @@ const HIDE_TAB_BAR_SCREENS = [
   'NotFound',
   'AdminPanel',
   'SavingsGoals',
+  'UPIPayment',
   'Welcome',
 ];
 
@@ -316,17 +320,32 @@ const linking = {
       MainTabs: {
         screens: {
           Home: {
+            initialRouteName: 'DashboardMain',
             screens: {
+              DashboardMain: 'home',
               AddExpense: 'add',
               VoiceExpense: 'voice',
               History: 'history',
             },
           },
+          Analytics: 'analytics',
         },
       },
+      NotFound: '*',
     },
   },
 };
+
+function navigateToNotificationScreen(screen) {
+  if (!navigationRef.isReady() || !screen) return;
+  if (screen === 'Dashboard' || screen === 'DashboardMain') {
+    navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'DashboardMain' } });
+  } else if (screen === 'Profile') {
+    navigationRef.navigate('MainTabs', { screen: 'More', params: { screen: 'Profile' } });
+  } else {
+    navigationRef.navigate(screen);
+  }
+}
 
 function AppNavigatorContent({ isAuthenticated }) {
   const { isDark, colors } = useTheme();
@@ -486,7 +505,8 @@ export default function App() {
       if (lastAppState.match(/inactive|background/) && nextState === 'active') {
         try {
           const bioEnabled = await AsyncStorage.getItem('biometric_enabled');
-          if (bioEnabled === 'true') {
+          const tok = await getToken();
+          if (bioEnabled === 'true' && tok) {
             setAppLocked(true);
             setIsBiometricUnlocked(false);
             triggerBiometricUnlock();
@@ -497,13 +517,8 @@ export default function App() {
     });
 
     const bioListener = DeviceEventEmitter.addListener('biometric_setting_changed', (enabled) => {
-      if (enabled) {
-        setAppLocked(false);
-        setIsBiometricUnlocked(true);
-      } else {
-        setAppLocked(false);
-        setIsBiometricUnlocked(true);
-      }
+      setAppLocked(false);
+      setIsBiometricUnlocked(true);
     });
 
     return () => {
@@ -725,13 +740,13 @@ export default function App() {
             content: {
               title: remoteMessage.notification?.title || 'Expense Tracker 💡',
               body: remoteMessage.notification?.body || '',
-              data: remoteMessage.data || {},
+              data: { ...(remoteMessage.data || {}), _localHeadsUp: true },
               sound: true,
               vibrate: [0, 250, 250, 250],
               channelId: 'expense_tracker_alerts_v3',
               priority: Notifications.AndroidNotificationPriority.MAX,
             },
-            trigger: null, // immediate heads-up popup banner and sound!
+            trigger: null,
           });
         } catch (notifErr) {
           console.log('Error showing heads-up notification in foreground:', notifErr);
@@ -742,42 +757,29 @@ export default function App() {
         }
       });
 
-      // Handle background notification tap
       messaging().onNotificationOpenedApp(remoteMessage => {
-        console.log('Notification caused app to open from background state:', remoteMessage.notification);
         if (remoteMessage.data?.screen) {
-          setTimeout(() => {
-            if (navigationRef.isReady()) {
-              navigationRef.navigate(remoteMessage.data.screen);
-            }
-          }, 500);
+          setTimeout(() => navigateToNotificationScreen(remoteMessage.data.screen), 500);
         }
       });
 
-      // Handle initial notification (app was closed)
       messaging().getInitialNotification().then(remoteMessage => {
-        if (remoteMessage) {
-          console.log('Notification caused app to open from quit state:', remoteMessage.notification);
-          if (remoteMessage.data?.screen) {
-            setTimeout(() => {
-              if (navigationRef.isReady()) {
-                navigationRef.navigate(remoteMessage.data.screen);
-              }
-            }, 1000); // Wait longer on cold start
-          }
+        if (remoteMessage?.data?.screen) {
+          setTimeout(() => navigateToNotificationScreen(remoteMessage.data.screen), 1000);
         }
       }).catch(err => console.log('getInitialNotification error:', err));
 
       notifResponseSub = Notifications.addNotificationResponseReceivedListener(response => {
         const data = response.notification.request.content.data;
-        if (data?.screen && navigationRef.isReady()) {
-          navigationRef.navigate(data.screen);
+        if (data?.screen) {
+          navigateToNotificationScreen(data.screen);
         }
       });
 
       notifReceivedSub = Notifications.addNotificationReceivedListener(async notification => {
         try {
           const content = notification?.request?.content;
+          if (content?.data?._localHeadsUp) return;
           if (content?.title) {
             await saveNotification({
               messageId: notification?.request?.identifier || String(Date.now()),
@@ -885,15 +887,15 @@ export default function App() {
           <TouchableOpacity 
             style={{ marginTop: 18, padding: 8 }}
             onPress={async () => {
-              try {
-                await AsyncStorage.setItem('biometric_enabled', 'false');
-              } catch (e) {}
+              const { clearAuthData } = require('./src/utils/auth');
+              await clearAuthData();
               setAppLocked(false);
               setIsBiometricUnlocked(true);
+              DeviceEventEmitter.emit('AUTH_STATE_CHANGED', false);
             }}
           >
             <Text style={{ color: '#93C5FD', fontSize: 14, fontWeight: '600' }}>
-              Bypass / Unlock with PIN or Password
+              Log Out &amp; Reset App Lock
             </Text>
           </TouchableOpacity>
         </View>

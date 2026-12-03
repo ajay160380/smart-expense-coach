@@ -6,7 +6,7 @@ from .models import Expense, Subscription, UserProfile
 class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
-        fields = ['amount', 'category', 'date']
+        fields = ['amount', 'category', 'date', 'description']
 
 class SubscriptionForm(forms.ModelForm):
     class Meta:

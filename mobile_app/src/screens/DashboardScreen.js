@@ -54,13 +54,13 @@ const AVAILABLE_SHORTCUT_ICONS = [
 ];
 
 const AVAILABLE_SHORTCUT_CATEGORIES = [
-  { id: 'food', label: 'Food', color: '#EC4899' },
-  { id: 'transport', label: 'Transport', color: '#06B6D4' },
-  { id: 'shopping', label: 'Shopping', color: '#10B981' },
-  { id: 'entertainment', label: 'Fun', color: '#8B5CF6' },
-  { id: 'bills', label: 'Bills', color: '#EAB308' },
-  { id: 'health', label: 'Health', color: '#EF4444' },
-  { id: 'other', label: 'Other', color: '#64748B' },
+  { id: 'food', label: 'Food', color: '#EC4899', icon: '🍜' },
+  { id: 'transport', label: 'Transport', color: '#06B6D4', icon: '🚗' },
+  { id: 'shopping', label: 'Shopping', color: '#10B981', icon: '🛍️' },
+  { id: 'entertainment', label: 'Fun', color: '#8B5CF6', icon: '🎬' },
+  { id: 'bills', label: 'Bills', color: '#EAB308', icon: '⚡' },
+  { id: 'health', label: 'Health', color: '#EF4444', icon: '💊' },
+  { id: 'other', label: 'Other', color: '#64748B', icon: '📦' },
 ];
 
 const DEFAULT_ACTION_DOCK_KEYS = ['add', 'voice', 'split', 'history'];
@@ -310,9 +310,7 @@ export default function DashboardScreen({ navigation, route }) {
     } else if (action.isWhatsApp) {
       openWhatsApp();
     } else if (action.isBudget) {
-      setNewBudget(budget.toString());
-      setNewBudgetCycleDay(budgetCycleDay.toString());
-      setBudgetModalVisible(true);
+      openBudgetModal();
     } else if (action.screen) {
       navigation.navigate(action.screen);
     }
@@ -553,8 +551,23 @@ export default function DashboardScreen({ navigation, route }) {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } catch (e) {}
             // Instant 0ms deletion from local state and cache, background sync with server
-            setRecentExpenses(prev => prev.filter(e => e.id !== expenseId));
+            setStats(prev => {
+              if (!prev) return prev;
+              const target = (prev.recent_expenses || []).find(e => e.id === expenseId);
+              const amt = parseFloat(target?.amount || 0);
+              const newSpent = Math.max(0, (parseFloat(prev.total_spent) || 0) - amt);
+              const limit = parseFloat(prev.budget) || 0;
+              return {
+                ...prev,
+                total_spent: newSpent,
+                remaining: Math.max(0, limit - newSpent),
+                budget_percent: limit > 0 ? Math.min(100, Math.round((newSpent / limit) * 100)) : 0,
+                transaction_count: Math.max(0, (prev.transaction_count || 1) - 1),
+                recent_expenses: (prev.recent_expenses || []).filter(e => e.id !== expenseId),
+              };
+            });
             await deleteExpenseOfflineFirst(expenseId);
+            fetchDashboardData(false);
           }
         }
       ]
@@ -789,6 +802,7 @@ export default function DashboardScreen({ navigation, route }) {
           style: 'destructive',
           onPress: async () => {
             await clearAuthData();
+            DeviceEventEmitter.emit('AUTH_STATE_CHANGED', false);
             navigation.replace('Login');
           },
         },
@@ -796,7 +810,17 @@ export default function DashboardScreen({ navigation, route }) {
     );
   };
 
-  const openWhatsApp = () => {
+  const openBudgetModal = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setNewBudget(budget.toString());
+    setNewMonthlyIncome(stats?.monthly_income ? String(stats.monthly_income) : '');
+    setNewBudgetCycleDay(budgetCycleDay.toString());
+    setDailyBudgetBasis(stats?.daily_budget?.basis || 'budget');
+    setDailyBudgetRollover(Boolean(stats?.daily_budget?.rollover));
+    setBudgetModalVisible(true);
+  };
+
+  const openWhatsApp = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const isLinked = stats?.whatsapp_linked || userProfile?.whatsapp_linked;
     if (isLinked) {
@@ -804,7 +828,18 @@ export default function DashboardScreen({ navigation, route }) {
     } else {
       const rawPhone = userProfile?.phone_number || stats?.user_phone || '';
       const cleanDigits = rawPhone.replace(/[^0-9]/g, '');
-      const phoneParam = cleanDigits.length === 10 ? `Link 91${cleanDigits}` : (cleanDigits ? `Link ${cleanDigits}` : 'Link 91');
+      if (!cleanDigits) {
+        try {
+          const res = await api.post('/api/whatsapp/link-code/');
+          if (res.data?.code) {
+            Linking.openURL(`https://wa.me/917379053923?text=${encodeURIComponent('Link ' + res.data.code)}`);
+            return;
+          }
+        } catch (e) {}
+        setWaLinkModalVisible(true);
+        return;
+      }
+      const phoneParam = cleanDigits.length === 10 ? `Link 91${cleanDigits}` : `Link ${cleanDigits}`;
       Linking.openURL(`https://wa.me/917379053923?text=${encodeURIComponent(phoneParam)}`);
     }
   };
@@ -1068,12 +1103,7 @@ export default function DashboardScreen({ navigation, route }) {
 
             {/* Center: Month Dropdown Pill (e.g. "November 2026 ⌵") */}
             <TouchableOpacity
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setNewBudget(budget.toString());
-                setNewBudgetCycleDay(budgetCycleDay.toString());
-                setBudgetModalVisible(true);
-              }}
+              onPress={openBudgetModal}
               style={styles.heroMonthPill}
               activeOpacity={0.8}
             >
@@ -1111,12 +1141,7 @@ export default function DashboardScreen({ navigation, route }) {
               <TouchableOpacity
                 style={styles.heroSpentBadge}
                 activeOpacity={0.78}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setNewBudget(budget.toString());
-                  setNewBudgetCycleDay(budgetCycleDay.toString());
-                  setBudgetModalVisible(true);
-                }}
+                onPress={openBudgetModal}
               >
                 <Ionicons name="wallet-outline" size={13} color="#86EFAC" style={{ marginRight: 5 }} />
                 <Text style={styles.heroSpentBadgeText}>
@@ -1135,12 +1160,7 @@ export default function DashboardScreen({ navigation, route }) {
             {/* Sub-Pill below balance (Translucent Frosted Pill) */}
             <TouchableOpacity 
               style={styles.heroSubPill}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setNewBudget(budget.toString());
-                setNewBudgetCycleDay(budgetCycleDay.toString());
-                setBudgetModalVisible(true);
-              }}
+              onPress={openBudgetModal}
               activeOpacity={0.8}
             >
               <Text style={styles.heroSubPillText}>
@@ -1377,12 +1397,7 @@ export default function DashboardScreen({ navigation, route }) {
             {/* Card 4: Monthly Budget */}
             <TouchableOpacity 
               style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setNewBudget(budget.toString());
-                setNewBudgetCycleDay(budgetCycleDay.toString());
-                setBudgetModalVisible(true);
-              }}
+              onPress={openBudgetModal}
               activeOpacity={0.75}
             >
               <View style={styles.bentoCardTopRow}>
@@ -1750,10 +1765,7 @@ export default function DashboardScreen({ navigation, route }) {
             ) : (
               <TouchableOpacity
                 activeOpacity={0.85}
-                onPress={() => {
-                  setNewBudget(budget.toString());
-                  setBudgetModalVisible(true);
-                }}
+                onPress={openBudgetModal}
                 style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}
               >
                 <Text style={{ fontSize: 22, marginBottom: 4 }}>📅</Text>

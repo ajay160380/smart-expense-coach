@@ -1,29 +1,40 @@
 import firebase_admin
 from firebase_admin import credentials, messaging
 import os
+import json
+import threading
 from django.conf import settings
 
-import json
+_firebase_init_lock = threading.Lock()
 
-# Initialize Firebase app only once
+
+# Initialize Firebase app only once (thread-safe under gthread)
 def initialize_firebase():
-    if not firebase_admin._apps:
-        try:
-            # First try loading from Environment Variable (for Hugging Face)
-            env_cred = os.environ.get('FIREBASE_SERVICE_ACCOUNT_KEY')
-            if env_cred:
-                cred_dict = json.loads(env_cred)
-                cred = credentials.Certificate(cred_dict)
-                print("Firebase Admin initialized from Environment Variable.")
-            else:
-                # Fallback to local file for development
-                cred_path = os.path.join(settings.BASE_DIR, 'firebase-service-account.json')
-                cred = credentials.Certificate(cred_path)
-                print("Firebase Admin initialized from local file.")
-                
-            firebase_admin.initialize_app(cred)
-        except Exception as e:
-            print("Warning: Could not initialize Firebase Admin.", e)
+    if firebase_admin._apps:
+        return
+    with _firebase_init_lock:
+        if not firebase_admin._apps:
+            try:
+                env_cred = (os.environ.get('FIREBASE_SERVICE_ACCOUNT_KEY') or '').strip()
+                env_path = (os.environ.get('FIREBASE_CREDENTIALS_PATH') or '').strip()
+                if env_cred:
+                    if env_cred.startswith('{'):
+                        cred_dict = json.loads(env_cred)
+                        cred = credentials.Certificate(cred_dict)
+                    else:
+                        cred = credentials.Certificate(env_cred)
+                    print("Firebase Admin initialized from Environment Variable.")
+                elif env_path and os.path.exists(env_path):
+                    cred = credentials.Certificate(env_path)
+                    print("Firebase Admin initialized from FIREBASE_CREDENTIALS_PATH.")
+                else:
+                    cred_path = os.path.join(settings.BASE_DIR, 'firebase-service-account.json')
+                    cred = credentials.Certificate(cred_path)
+                    print("Firebase Admin initialized from local file.")
+
+                firebase_admin.initialize_app(cred)
+            except Exception as e:
+                print("Warning: Could not initialize Firebase Admin.", e)
 
 def get_android_config(title, body, channel_id='expense_tracker_alerts_v3'):
     return messaging.AndroidConfig(

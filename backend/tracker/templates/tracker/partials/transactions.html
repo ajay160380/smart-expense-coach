@@ -57,6 +57,14 @@
     <span class="scroll-hint" id="scroll-hint" style="display:none;">↕ Scroll ledger to view more</span>
   </div>
 
+  <div id="bulk-delete-bar" style="display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:10px;border-radius:12px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);">
+    <span id="bulk-selected-count" style="font-size:13px;font-weight:700;color:var(--red);">0 selected</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="ftag" onclick="clearTxnSelection()">Clear</button>
+      <button type="button" class="add-small-btn" style="background:#ef4444;border-color:#ef4444;color:#fff;" onclick="bulkDeleteSelected()">🗑️ Delete Selected</button>
+    </div>
+  </div>
+
   <div class="txn-ledger-wrap" id="txn-list-container">
     <div class="txn-table-head">
       <span>Transaction &amp; Category</span>

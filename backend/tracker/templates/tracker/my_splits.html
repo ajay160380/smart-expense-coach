@@ -246,6 +246,15 @@
   {% include 'tracker/partials/modals.html' %}
 
   <script>
+    function syncSplitsThemeIcon() {
+      const iconEl = document.getElementById('splits-theme-icon');
+      if (!iconEl) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      iconEl.innerHTML = isDark
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+
     function toggleSplitsTheme() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       if (isDark) {
@@ -255,7 +264,15 @@
         document.documentElement.setAttribute('data-theme', 'dark');
         localStorage.setItem('dash_ui_mode', 'dark');
       }
+      syncSplitsThemeIcon();
     }
+    syncSplitsThemeIcon();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
+      }
+    });
 
     function esc(s) {
       if (!s) return '';
@@ -369,6 +386,10 @@
         const res = await fetch(`/api/splits/${id}/summary/`);
         if (res.ok) {
           const data = await res.json();
+          const titleEl = document.getElementById('summary-group-name');
+          if (titleEl) {
+            titleEl.innerHTML = `🔄 ${esc(data.group_name)} <button class="modal-close" onclick="closeModal('splitSummaryModal')" type="button">✕</button>`;
+          }
           let html = `<div style="padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;">`;
           html += `<div style="color:var(--text2);margin-bottom:14px;font-size:15px;">Total Group Expense: <b style="color:var(--text);">₹${data.total}</b> (₹${data.per_person} per person)</div>`;
           html += `<div style="margin-bottom:14px;">`;
@@ -418,6 +439,45 @@
         }
       } catch (err) {
         showToast('Network error', 'error');
+      }
+    }
+
+    async function deleteSplitExpense(groupId, expenseId) {
+      if (!confirm('Delete this split bill item?')) return;
+      try {
+        const res = await fetch(`/api/splits/${groupId}/delete-expense/${expenseId}/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrf() }
+        });
+        if (res.ok) {
+          showToast('Split bill removed 🗑️', 'success');
+          location.reload();
+        } else {
+          showToast('Failed to delete bill item', 'error');
+        }
+      } catch (err) {
+        showToast('Network error', 'error');
+      }
+    }
+
+    async function estimateSplitBudget() {
+      const name = (document.getElementById('split-name')?.value || '').trim();
+      const members = (document.getElementById('split-members')?.value || '').split('\n').map(m => m.trim()).filter(Boolean);
+      const box = document.getElementById('split-estimate-box');
+      if (!name) return showToast('Enter group name first', 'error');
+      if (box) { box.style.display = 'block'; box.textContent = '✨ Calculating AI estimate...'; }
+      try {
+        const res = await fetch('/api/splits/estimate/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+          body: JSON.stringify({ name, members_count: Math.max(members.length, 2) })
+        });
+        const data = await res.json();
+        if (res.ok && box) {
+          box.textContent = data.advice || data.estimate_text || `Estimated group budget: ₹${data.estimated_total || '—'}`;
+        }
+      } catch (err) {
+        if (box) box.textContent = 'Could not fetch estimate.';
       }
     }
   </script>

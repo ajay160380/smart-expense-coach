@@ -87,6 +87,29 @@ export default function SubscriptionsScreen({ navigation }) {
     }
   };
 
+  const handleDeleteSub = (sub) => {
+    const label = sub.name || (sub.category.charAt(0).toUpperCase() + sub.category.slice(1));
+    Alert.alert(
+      'Delete Subscription',
+      `Remove "${label}" (₹${Math.round(sub.amount)}/month)?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.post(`/api/subscriptions/${sub.id}/delete/`);
+              fetchSubs();
+            } catch (error) {
+              Alert.alert('Error', error.response?.data?.error || 'Could not delete subscription');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const resetForm = () => {
     setSubName('');
     setSubAmount('');
@@ -153,21 +176,38 @@ export default function SubscriptionsScreen({ navigation }) {
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.subNameRow}>
-                    <Text style={[styles.subName, isDark && { color: colors.textPrimary }]}>{sub.category.charAt(0).toUpperCase() + sub.category.slice(1)}</Text>
-                    {sub.due_soon && (
-                      <View style={styles.dueBadge}>
-                        <Text style={styles.dueBadgeText}>Due in {sub.days_until}d</Text>
+                    <Text style={[styles.subName, isDark && { color: colors.textPrimary }]}>
+                      {sub.name || (sub.category.charAt(0).toUpperCase() + sub.category.slice(1))}
+                    </Text>
+                    {sub.is_overdue || sub.days_until < 0 ? (
+                      <View style={[styles.dueBadge, { backgroundColor: 'rgba(239, 68, 68, 0.16)' }]}>
+                        <Text style={[styles.dueBadgeText, { color: '#EF4444' }]}>Overdue</Text>
                       </View>
-                    )}
+                    ) : sub.due_soon ? (
+                      <View style={styles.dueBadge}>
+                        <Text style={styles.dueBadgeText}>
+                          {sub.days_until === 0 ? 'Due Today' : `Due in ${sub.days_until}d`}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
                   <Text style={[styles.subNext, isDark && { color: colors.textSecondary }]}>
                     Next: {new Date(sub.next_billing).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                    {sub.days_until > 0 ? ` (${sub.days_until} days)` : ' (Today!)'}
+                    {sub.days_until > 0 ? ` (${sub.days_until} days)` : sub.days_until === 0 ? ' (Today!)' : ` (${Math.abs(sub.days_until)}d overdue)`}
                   </Text>
                 </View>
-                <View style={styles.subAmountCol}>
-                  <Text style={[styles.subAmount, isDark && { color: colors.textPrimary }]}>₹{Math.round(sub.amount).toLocaleString('en-IN')}</Text>
-                  <Text style={[styles.subFreq, isDark && { color: colors.textMuted }]}>/month</Text>
+                <View style={[styles.subAmountCol, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={[styles.subAmount, isDark && { color: colors.textPrimary }]}>₹{Math.round(sub.amount).toLocaleString('en-IN')}</Text>
+                    <Text style={[styles.subFreq, isDark && { color: colors.textMuted }]}>/month</Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => handleDeleteSub(sub)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityLabel="Delete Subscription"
+                  >
+                    <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                  </TouchableOpacity>
                 </View>
               </View>
             ))}

@@ -11,8 +11,8 @@ export function useAutoCapture(onCaptureSuccess) {
   const handleCapturedPayment = useCallback(async (data) => {
     if (!data || !data.amount) return;
 
-    // Deduplicate in JS memory: don't process same amount + merchant within 20s
-    const key = `${data.amount}_${data.merchant || ''}_${Math.floor(Date.now() / 20000)}`;
+    // Deduplicate in JS memory: prefer native unique transaction id, else fallback window
+    const key = data.id || `${data.amount}_${data.merchant || ''}_${Math.floor(Date.now() / 20000)}`;
     if (processedTxnsRef.current.has(key)) {
       return;
     }

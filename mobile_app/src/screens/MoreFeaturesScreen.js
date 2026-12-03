@@ -58,6 +58,32 @@ export default function MoreFeaturesScreen({ navigation }) {
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
   const [cachedStats, setCachedStats] = useState(null);
   const [updateInfo, setUpdateInfo] = useState(null);
+  const [importModalVisible, setImportModalVisible] = useState(false);
+  const [statementText, setStatementText] = useState('');
+  const [importingStatement, setImportingStatement] = useState(false);
+
+  const handleImportStatement = async () => {
+    const raw = statementText.trim();
+    if (!raw) {
+      Alert.alert('Paste Statement', 'Paste bank SMS lines, UPI statement text, or CSV rows to import.');
+      return;
+    }
+    setImportingStatement(true);
+    try {
+      const res = await api.post('/api/import-statement/', { text: raw });
+      setImportModalVisible(false);
+      setStatementText('');
+      DeviceEventEmitter.emit('EXPENSE_UPDATED');
+      Alert.alert(
+        'Statement Imported',
+        res.data?.message || `Imported ${res.data?.imported_count ?? 0} expenses successfully.`
+      );
+    } catch (e) {
+      Alert.alert('Import Error', formatApiError(e, 'Could not parse statement text.'));
+    } finally {
+      setImportingStatement(false);
+    }
+  };
 
   useEffect(() => {
     const unsub = subscribeToUpdateStatus((status) => {
@@ -71,7 +97,7 @@ export default function MoreFeaturesScreen({ navigation }) {
 
   const adminCheckPhone = profile?.phone_number || profile?.whatsapp_number || '';
   const cleanAdminPhone = String(adminCheckPhone).replace(/\D/g, '');
-  const isAdmin = cleanAdminPhone.endsWith('7905398965') || profile?.is_admin === true;
+  const isAdmin = profile?.is_admin === true || cleanAdminPhone === '917905398965' || cleanAdminPhone === '7905398965';
 
   const handleLogout = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -508,6 +534,20 @@ export default function MoreFeaturesScreen({ navigation }) {
         {/* ── Secondary Productivity Utilities ── */}
         <View style={[styles.listCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ListItem
+            icon="qr-code-outline"
+            iconColor="#10B981"
+            title="Scan & Pay UPI"
+            desc="Scan UPI QR code, pay & auto-log expense"
+            onPress={() => navigation.navigate('UPIPayment')}
+          />
+          <ListItem
+            icon="cloud-upload-outline"
+            iconColor="#0EA5E9"
+            title="Import Bank / UPI Statement"
+            desc="Paste SMS alerts or CSV to bulk import"
+            onPress={() => setImportModalVisible(true)}
+          />
+          <ListItem
             icon="document-text-outline"
             iconColor="#F472B6"
             title="Personal Financial Notepad"
@@ -759,6 +799,48 @@ export default function MoreFeaturesScreen({ navigation }) {
         <View style={{ height: 100 }} />
       </ScrollView>
       </Animated.View>
+
+      {/* ── Statement Import Modal ── */}
+      <Modal
+        visible={importModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setImportModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>Import Bank / UPI Statement</Text>
+              <TouchableOpacity onPress={() => setImportModalVisible(false)}>
+                <Ionicons name="close" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={[styles.feedbackInput, { minHeight: 130 }, isDark && { backgroundColor: colors.elevated, borderColor: colors.border, color: colors.textPrimary }]}
+              placeholder="Paste bank debit SMS messages or CSV rows (Date, Description, Amount)..."
+              placeholderTextColor={isDark ? colors.textMuted : COLORS.textMuted}
+              multiline
+              numberOfLines={6}
+              value={statementText}
+              onChangeText={setStatementText}
+            />
+            <TouchableOpacity
+              style={[styles.submitFeedbackBtn, importingStatement && { opacity: 0.7 }]}
+              onPress={handleImportStatement}
+              disabled={importingStatement}
+            >
+              {importingStatement ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text style={styles.submitFeedbackText}>Import Transactions</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {/* ── Feedback Modal ── */}
       <Modal

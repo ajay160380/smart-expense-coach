@@ -10,13 +10,14 @@ node_modules/
 .DS_Store
 RemoteAuth-paisa-mitra/
 RemoteAuth-*/
-package-lock.json
+!package-lock.json
 *.log
 .vscode/
 .idea/
 
 wwebjs_temp_session_*
-tracker/static/tracker/apk/app-release.apk
+backend/tracker/static/tracker/apk/app-release.apk
+whatsapp_bot/scan_me.html
 Ajay_Vishwakarma_59303.pdf
 RemoteAuth-paisa-mitra-v3.zip
 wwebjs_temp_session*/

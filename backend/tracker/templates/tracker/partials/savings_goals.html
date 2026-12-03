@@ -17,6 +17,12 @@
       <button class="add-small-btn add-small-btn--lg" onclick="openModal('goalModal')">+ Add Goal</button>
     </div>
   </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);">
+    <span style="font-size:12px;font-weight:700;color:var(--text2);">🎯 ETA Estimator:</span>
+    <input type="number" id="goal-proj-input" class="form-input" min="1" placeholder="Target ₹ (e.g. 50000)" style="max-width:175px;padding:6px 10px;font-size:12.5px;">
+    <button type="button" class="ftag" onclick="checkGoalProjection()">Calculate Months</button>
+    <span id="goal-proj-result" style="font-size:12.5px;color:var(--primary);font-weight:600;"></span>
+  </div>
   <div class="goals-grid" id="goals-grid">
     {% for goal in savings_goals %}
     <div class="goal-card" id="goal-card-{{ goal.pk }}">

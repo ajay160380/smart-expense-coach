@@ -430,8 +430,12 @@ class PaymentNotificationListener : NotificationListenerService() {
     private fun emitEventToReactNative(context: Context, eventName: String, params: Any?) {
         try {
             val reactApp = context.applicationContext as? ReactApplication ?: return
-            val reactInstanceManager = reactApp.reactNativeHost.reactInstanceManager
-            val reactContext = reactInstanceManager.currentReactContext ?: return
+            val reactContext = try {
+                reactApp.reactHost?.currentReactContext
+                    ?: reactApp.reactNativeHost.reactInstanceManager.currentReactContext
+            } catch (_: Exception) {
+                try { reactApp.reactNativeHost.reactInstanceManager.currentReactContext } catch (_: Exception) { null }
+            } ?: return
             reactContext
                 .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
                 .emit(eventName, params)

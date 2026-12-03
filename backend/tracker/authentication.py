@@ -36,10 +36,19 @@ def get_token_last_used(token: Token) -> datetime:
 
 
 def touch_token_activity(token: Token):
-    """Update last used timestamp in cache."""
+    """Update last used timestamp in cache and persist periodically to UserProfile."""
     now = timezone.now()
     cache_key = f"token_last_used_{token.key}"
     cache.set(cache_key, now, timeout=86400 * TOKEN_INACTIVITY_LIMIT_DAYS)
+
+    sync_key = f"token_db_sync_{token.key}"
+    if not cache.get(sync_key):
+        try:
+            from .models import UserProfile
+            UserProfile.objects.filter(user=token.user).update(last_token_activity=now)
+            cache.set(sync_key, 1, timeout=3600)
+        except Exception:
+            pass
 
 
 def validate_and_touch_token(token_key: str):

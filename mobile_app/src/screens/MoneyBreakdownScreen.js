@@ -44,11 +44,13 @@ export default function MoneyBreakdownScreen({ navigation }) {
   const handleAddSubscription = async (suggestion) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      const nextDate = new Date();
+      nextDate.setDate(nextDate.getDate() + 30);
       const payload = {
         name: suggestion.name,
         amount: suggestion.suggested_amount,
         category: suggestion.category || 'entertainment',
-        billing_frequency: 'monthly',
+        next_billing_date: nextDate.toISOString().split('T')[0],
       };
       await api.post('/api/subscriptions/', payload);
       Alert.alert('Subscription Added! 🎉', `${suggestion.name} (₹${suggestion.suggested_amount}) added to recurring subscriptions.`);

@@ -37,6 +37,7 @@ from django.db.models.functions import TruncMonth, TruncWeek, TruncDay, ExtractM
 from django.http import HttpRequest, HttpResponse, JsonResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST, require_GET
@@ -312,21 +313,22 @@ _get_client_ip = get_client_ip
 
 def is_super_admin(user) -> bool:
     """SEC-002: Role-based staff / superuser authorization check.
-    Phone number ending in 7905398965 is exclusively granted admin privileges.
+    Only explicit is_staff/is_superuser accounts or the unique verified owner phone number are admins.
     """
     if not (user and user.is_authenticated):
         return False
+    if user.is_staff or user.is_superuser:
+        return True
     try:
         from .models import UserProfile
         profile = getattr(user, 'profile', None) or UserProfile.objects.filter(user=user).first()
-        if profile:
-            raw_phone = str(profile.phone_number or profile.whatsapp_number or '')
-            digits = re.sub(r"\D", "", raw_phone)
-            if digits.endswith("7905398965"):
+        if profile and profile.phone_number:
+            digits = re.sub(r"\D", "", str(profile.phone_number))
+            if digits in ("917905398965", "7905398965"):
                 return True
     except Exception:
         pass
-    return bool(user.is_staff or user.is_superuser)
+    return False
 
 def staff_required(view_func):
     """
@@ -359,7 +361,9 @@ def api_login_required(view_func):
         auth_header = request.headers.get('Authorization') or request.META.get('HTTP_AUTHORIZATION')
         # 1. Token Authentication (Mobile / API)
         if auth_header and auth_header.startswith('Token '):
-            token_key = auth_header.split(' ')[1].strip()
+            token_key = auth_header.split(' ', 1)[1].strip()
+            if getattr(request, '_token_validated', None) == token_key and request.user and request.user.is_authenticated and request.user.is_active:
+                return view_func(request, *args, **kwargs)
             from tracker.authentication import validate_and_touch_token
             user, result = validate_and_touch_token(token_key)
             if result == "expired":
@@ -1353,14 +1357,13 @@ def detect_anomalies(user, budget: float) -> list:
             "severity": "critical",
         })
     elif avg_daily > 0:
-        days_in_month  = calendar.monthrange(today.year, today.month)[1]
-        days_remaining = days_in_month - today.day
+        days_remaining = max((end_date - today).days, 0)
         projected_end  = month_total + (avg_daily * days_remaining)
         if projected_end > budget * 1.1:
             alerts.append({
                 "type":     "projected_overspend",
                 "icon":     "📈",
-                "message":  f"If spending continues, you'll spend ₹{projected_end:,.0f} by month end against ₹{budget:,.0f} budget. Start saving! 🏃",
+                "message":  f"If spending continues, you'll spend ₹{projected_end:,.0f} by cycle end against ₹{budget:,.0f} budget. Start saving! 🏃",
                 "severity": "warning",
             })
 
@@ -1559,7 +1562,6 @@ class RegisterAPIView(APIView):
 
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 
-@csrf_exempt
 @ratelimit(key='ip', rate='3/m', block=True)
 def register(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
@@ -1617,7 +1619,6 @@ def register(request: HttpRequest) -> HttpResponse:
     return render(request, "tracker/register.html", {"form": form})
 
 
-@csrf_exempt
 @ratelimit(key='ip', rate='5/m', block=True)
 def user_login(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
@@ -1628,20 +1629,18 @@ def user_login(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            
-            # Track login activity
-            def get_client_ip(request):
-                x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-                if x_forwarded_for:
-                    return x_forwarded_for.split(',')[0]
-                return request.META.get('REMOTE_ADDR')
-            
-            UserLoginActivity.objects.create(user=user, ip_address=get_client_ip(request))
-            
+            if not request.POST.get("remember_me"):
+                request.session.set_expiry(0)
+
+            UserLoginActivity.objects.create(user=user, ip_address=_get_client_ip(request))
+
             request.session['show_wa_banner'] = True
             logger.info("User login uid=%s", user.id)
             messages.success(request, f"Welcome back {user.username}! 👋")
-            return redirect(request.GET.get("next", "dashboard"))
+            next_url = request.GET.get("next") or request.POST.get("next") or ""
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(next_url)
+            return redirect("dashboard")
         messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
@@ -1655,7 +1654,8 @@ def user_logout(request: HttpRequest) -> HttpResponse:
     logout(request)
     messages.info(request, "You have been logged out. See you soon! 👋")
     return redirect("login")
-@csrf_exempt
+
+
 def forgot_password(request: HttpRequest) -> HttpResponse:
     """Renders the forgot password page with JS logic for OTP flow."""
     if request.user.is_authenticated:
@@ -1694,6 +1694,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
                     profile.budget_cycle_start_day = sd
                     
             profile.save()  # Permanently saved in DB!
+            invalidate_user_caches(user)
             logger.info("Budget updated uid=%s budget=%.0f cycle=%s", user.id, nb, getattr(profile, 'budget_cycle_start_day', 1))
             messages.success(request, f"Budget settings updated! 💰")
         except (ValueError, TypeError):
@@ -1807,13 +1808,14 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     # NAYA FEATURE: Split Groups
     # ──────────────────────────────────────────────────────────────────────────
     active_splits_qs = SplitGroup.objects.filter(creator=user, is_settled=False).annotate(
-        total_expense=Sum('expenses__amount')
+        total_expense=Sum('expenses__amount'),
+        member_cnt=Count('members', distinct=True),
     )[:5]
-    
+
     active_splits = []
     for s in active_splits_qs:
         s.tot = s.total_expense or 0
-        mc = s.members.count()
+        mc = s.member_cnt or 0
         s.pp = s.tot / mc if mc > 0 else 0
         active_splits.append(s)
 
@@ -1871,7 +1873,8 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         "active_splits":         active_splits,
         "safe_to_spend":         calculate_safe_to_spend(user, today),
         "daily_budget":          calculate_daily_budget(user, today),
-        **stats,  
+        "month_end_forecast":    calculate_month_end_forecast(user, today),
+        **stats,
     }
     return render(request, "tracker/dashboard.html", context)
 
@@ -1882,14 +1885,20 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 @login_required(login_url="login")
 def my_splits_view(request: HttpRequest) -> HttpResponse:
     """Dedicated page for viewing all trips/splits history."""
-    from django.db.models import Sum, F
-    active_splits = SplitGroup.objects.filter(creator=request.user).order_by('-id')
+    active_splits = list(
+        SplitGroup.objects.filter(creator=request.user)
+        .annotate(
+            total_expense=Sum('expenses__amount'),
+            member_cnt=Count('members', distinct=True),
+        )
+        .order_by('-id')
+    )
     for s in active_splits:
-        tot = sum(e.amount for e in s.expenses.all())
+        tot = s.total_expense or 0
         s.tot = tot
-        mc = s.members.count()
+        mc = s.member_cnt or 0
         s.pp = tot / mc if mc else 0
-        
+
     context = {
         'active_splits': active_splits,
     }
@@ -1952,13 +1961,42 @@ def edit_expense(request: HttpRequest, pk: int) -> HttpResponse:
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
 
     if request.method == "POST":
-        form = ExpenseForm(request.POST, instance=expense)
-        if form.is_valid():
-            form.save()
-            logger.info("Expense edited uid=%s id=%s", request.user.id, pk)
-            messages.success(request, "Updated! ✏️")
-        else:
-            messages.error(request, f"Invalid data: {form.errors}")
+        validated, err = validate_and_normalize_expense(
+            request.user,
+            request.POST.get("amount", expense.amount),
+            request.POST.get("category", expense.category),
+            request.POST.get("date", expense.date.isoformat()),
+            request.POST.get("description", expense.description or "")
+        )
+        if err:
+            messages.error(request, err)
+            return redirect("dashboard")
+
+        old_cat = expense.category
+        expense.amount = validated["amount"]
+        expense.category = validated["category"]
+        expense.icon = CAT_ICONS.get(validated["category"], "📦")
+        expense.date = validated["date"]
+        if "description" in request.POST:
+            expense.description = validated.get("description", "")
+        expense.save()
+
+        if old_cat != expense.category:
+            try:
+                from .auto_expense_service import clean_merchant_name
+                mk = clean_merchant_name(expense.description or "")
+                if mk and len(mk) >= 2:
+                    UserMerchantCategory.objects.update_or_create(
+                        user=request.user,
+                        merchant=mk,
+                        defaults={'category': expense.category}
+                    )
+            except Exception:
+                pass
+
+        invalidate_user_caches(request.user)
+        logger.info("Expense edited uid=%s id=%s", request.user.id, pk)
+        messages.success(request, "Updated! ✏️")
 
     return redirect("dashboard")
 
@@ -1968,6 +2006,7 @@ def edit_expense(request: HttpRequest, pk: int) -> HttpResponse:
 def delete_expense(request: HttpRequest, pk: int) -> HttpResponse:
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
     expense.delete()
+    invalidate_user_caches(request.user)
     logger.info("Expense deleted uid=%s id=%s", request.user.id, pk)
     messages.success(request, "Deleted. 🗑️")
     return redirect("dashboard")
@@ -1986,6 +2025,7 @@ def bulk_delete_expenses(request: HttpRequest) -> HttpResponse:
         return JsonResponse({"error": "No IDs provided"}, status=400)
 
     deleted, _ = Expense.objects.filter(user=request.user, pk__in=ids).delete()
+    invalidate_user_caches(request.user)
     logger.info("Bulk delete uid=%s count=%d", request.user.id, deleted)
     return JsonResponse({"deleted": deleted, "message": f"{deleted} expenses deleted! 🗑️"})
 
@@ -2179,6 +2219,9 @@ def _is_apk_download_request(text: str) -> bool:
     if not text:
         return False
     t = text.strip().lower()
+
+    if re.search(r'\b(pdf|csv|excel|sheet|statement|report|summary|hisab|kharcha|expense|expenses)\b', t):
+        return False
 
     exact_keywords = {
         'apk', 'app', 'download', 'app link', 'apk link', 'download app', 'download apk',
@@ -2669,6 +2712,42 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
     else:
         return JsonResponse({"status": "error", "message": "Unsupported Content-Type. Use JSON or multipart/form-data."}, status=415)
 
+    # SEC-004: Mask phone number in production logs
+    masked_phone = (incoming_phone[:3] + '***' + incoming_phone[-3:]) if len(incoming_phone) >= 7 else '***'
+    clean_incoming = re.sub(r'[^0-9]', '', incoming_phone.split(':')[0]) if incoming_phone else ''
+    logger.info("voice_expense request received for phone=%s", masked_phone)
+
+    # ── Authenticate WhatsApp Bot Requests BEFORE checking processed-message cache ──
+    if incoming_phone:
+        incoming_secret = request.META.get('HTTP_X_INTERNAL_SECRET', '')
+        expected_bot_secret = getattr(settings, 'INTERNAL_BOT_SECRET', '')
+        if not (expected_bot_secret and incoming_secret and hmac.compare_digest(str(incoming_secret), str(expected_bot_secret))):
+            logger.warning("Unauthorized access to voice_expense WhatsApp bot mode (phone=%s)", masked_phone)
+            return JsonResponse({"status": "error", "message": "Unauthorized internal bot request."}, status=401)
+    else:
+        # Web/Mobile mode: require Token or Session+CSRF
+        auth_header = request.headers.get('Authorization') or request.META.get('HTTP_AUTHORIZATION')
+        if auth_header:
+            if not auth_header.startswith(('Token ', 'Bearer ')):
+                return JsonResponse({"status": "error", "message": "Invalid token header format."}, status=401)
+            tok_key = auth_header.split(' ', 1)[1].strip()
+            tok_user, tok_res = validate_and_touch_token(tok_key)
+            if tok_res == "expired":
+                return JsonResponse({"status": "error", "message": "Token expired. Please log in again."}, status=401)
+            if not tok_user or not tok_user.is_active:
+                return JsonResponse({"status": "error", "message": "Invalid token."}, status=401)
+            request.user = tok_user
+        elif request.user and request.user.is_authenticated:
+            from django.middleware.csrf import CsrfViewMiddleware
+            reason = CsrfViewMiddleware(lambda req: None).process_view(request, None, (), {})
+            if reason:
+                return JsonResponse({"status": "error", "message": "CSRF verification failed."}, status=403)
+        else:
+            return JsonResponse({"status": "error", "message": "Authentication credentials were not provided."}, status=401)
+
+        if str(request.POST.get("transcribe_only", "")).strip() in ("1", "true", "yes"):
+            return JsonResponse({"status": "success", "transcription": spoken_text})
+
     # LOGIC-004: Idempotency check for processed WhatsApp messages
     if provider_message_id and sender_id:
         existing_msg = WhatsAppProcessedMessage.objects.filter(
@@ -2682,19 +2761,6 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 "message": existing_msg.response_text or "Message already processed successfully.",
                 "already_processed": True
             })
-
-    # SEC-004: Mask phone number in production logs
-    masked_phone = (incoming_phone[:3] + '***' + incoming_phone[-3:]) if len(incoming_phone) >= 7 else '***'
-    clean_incoming = re.sub(r'[^0-9]', '', incoming_phone.split(':')[0]) if incoming_phone else ''
-    logger.info("voice_expense request received for phone=%s", masked_phone)
-
-    # ── Authenticate WhatsApp Bot Requests ────────────────────────────────────
-    if incoming_phone:
-        incoming_secret = request.META.get('HTTP_X_INTERNAL_SECRET', '')
-        expected_bot_secret = getattr(settings, 'INTERNAL_BOT_SECRET', '')
-        if not (expected_bot_secret and incoming_secret and hmac.compare_digest(str(incoming_secret), str(expected_bot_secret))):
-            logger.warning("Unauthorized access to voice_expense WhatsApp bot mode (phone=%s)", masked_phone)
-            return JsonResponse({"status": "error", "message": "Unauthorized internal bot request."}, status=401)
 
     if not spoken_text and not image_base64:
         return JsonResponse({"status": "error", "message": "No text or image received."}, status=400)
@@ -3020,9 +3086,13 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 user=target_user,
                 amount=quick_amt,
                 category=category,
+                icon=CAT_ICONS.get(category, "📦"),
                 date=today,
                 description=quick_desc[:100],
+                source="whatsapp" if incoming_phone else "voice",
             )
+            update_user_gamification(target_user, today)
+            invalidate_user_caches(target_user)
 
             icon = CAT_ICONS.get(category, "📦")
             new_spent = float(spent) + float(quick_amt)
@@ -3328,8 +3398,10 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     user=target_user,
                     amount=amount,
                     category=category,
+                    icon=CAT_ICONS.get(category, "📦"),
                     date=today,
                     description=desc_raw[:100],
+                    source="whatsapp" if incoming_phone else "voice",
                 )
 
                 icon = CAT_ICONS.get(category, "📦")
@@ -3357,6 +3429,8 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     msg_lines.append("")
                     msg_lines.append(smart_alert)
                     
+                update_user_gamification(target_user, today)
+                invalidate_user_caches(target_user)
                 final_message = "\n".join(msg_lines)
                 
                 return JsonResponse({
@@ -3487,34 +3561,34 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 import csv, io, base64
                 expenses = cat_qs.order_by('-date')
                 just_month = month_name_str.replace(" ", "_")
-                
-                is_pdf = "pdf" in normalized_text
-                
+
+                is_pdf = "pdf" in lower_text
+
                 if is_pdf:
                     try:
                         from reportlab.lib.pagesizes import letter
                         from reportlab.lib import colors
                         from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
                         from reportlab.lib.styles import getSampleStyleSheet
-                        
+
                         buffer = io.BytesIO()
                         doc = SimpleDocTemplate(buffer, pagesize=letter)
                         elements = []
-                        
+
                         styles = getSampleStyleSheet()
                         title_style = styles['Heading1']
-                        title_style.alignment = 1 # Center
-                        
+                        title_style.alignment = 1  # Center
+
                         elements.append(Paragraph(f"Expense Report for {month_name_str}", title_style))
                         elements.append(Spacer(1, 20))
-                        
+
                         data = [['Date', 'Category', 'Description', 'Amount (Rs)']]
                         total_export = 0
                         for exp in expenses:
                             data.append([exp.date.strftime('%Y-%m-%d'), exp.category.title(), exp.description or '', f"{exp.amount:,.2f}"])
                             total_export += exp.amount
                         data.append(['', '', 'Total', f"{total_export:,.2f}"])
-                        
+
                         table = Table(data, colWidths=[80, 100, 200, 100])
                         table.setStyle(TableStyle([
                             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1A73E8')),
@@ -3528,16 +3602,16 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                             ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
                             ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#E8F0FE')),
                         ]))
-                        
+
                         elements.append(table)
                         doc.build(elements)
                         pdf_content = buffer.getvalue()
-                        base64_media = base64.b64encode(pdf_content).decode('utf-8')
+                        base64_content = base64.b64encode(pdf_content).decode('utf-8')
                         mimetype = "application/pdf"
                         filename = f"ExpenseTracker_{just_month}_Report.pdf"
                         msg_text = f"📄 *{user_name}*, here is your detailed PDF expense report for {month_name_str}."
                     except ImportError:
-                        is_pdf = False # Fallback to CSV if reportlab missing
+                        is_pdf = False  # Fallback to CSV if reportlab missing
                 
                 if not is_pdf:
                     output = io.StringIO()
@@ -3707,8 +3781,10 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     user=target_user,
                     amount=amount,
                     category=category,
+                    icon=CAT_ICONS.get(category, "📦"),
                     date=today,
                     description=str(exp_data.get("description", "")).strip()[:100],
+                    source="whatsapp" if incoming_phone else "voice",
                 )
                 created_expenses.append(expense)
                 total_logged += amount
@@ -3789,6 +3865,8 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             except Exception:
                 pass
                 
+            update_user_gamification(target_user, today)
+            invalidate_user_caches(target_user)
             final_message = "\n".join(msg_lines)
 
             if provider_message_id and sender_id:
@@ -4393,8 +4471,8 @@ def api_summary_stats(request: HttpRequest) -> JsonResponse:
     stats    = calculate_stats(month_qs, budget)
     today    = date.today()
 
-    recent_qs = month_qs.values('id', 'title', 'category', 'amount', 'date', 'icon', 'description') if hasattr(Expense, 'title') else month_qs.values('id', 'category', 'amount', 'date', 'icon', 'description')
-    
+    recent_qs = month_qs.values('id', 'category', 'amount', 'date', 'icon', 'description')[:50]
+
     payload = {
         "budget":            budget,
         "budget_cycle_start_day": getattr(request.user.profile, 'budget_cycle_start_day', 1) if hasattr(request.user, 'profile') else 1,
@@ -4432,12 +4510,17 @@ def api_dashboard_all(request: HttpRequest) -> JsonResponse:
     if cached is not None and not request.GET.get('fresh'):
         return JsonResponse(cached)
 
+    try:
+        process_subscriptions(user)
+    except Exception:
+        pass
+
     today = date.today()
     budget = get_user_budget(request)
     month_qs = get_filtered_expenses(user, "month")
     stats = calculate_stats(month_qs, budget)
 
-    recent_qs = month_qs.values('id', 'title', 'category', 'amount', 'date', 'icon', 'description') if hasattr(Expense, 'title') else month_qs.values('id', 'category', 'amount', 'date', 'icon', 'description')
+    recent_qs = month_qs.values('id', 'category', 'amount', 'date', 'icon', 'description')[:50]
 
     summary_stats = {
         "budget": budget,
@@ -4498,6 +4581,7 @@ def api_dashboard_all(request: HttpRequest) -> JsonResponse:
             days_until = (s.next_billing_date - today).days
             subs_data.append({
                 "id": s.pk,
+                "name": s.name,
                 "category": s.category,
                 "icon": CAT_ICONS.get(s.category, "📦"),
                 "color": CAT_COLORS.get(s.category, "#888"),
@@ -4505,6 +4589,7 @@ def api_dashboard_all(request: HttpRequest) -> JsonResponse:
                 "next_billing": s.next_billing_date.isoformat(),
                 "days_until": days_until,
                 "due_soon": days_until <= 3,
+                "is_overdue": days_until < 0,
                 "yearly_cost": float(s.amount) * 12,
             })
         tot_m = sum(d["amount"] for d in subs_data)
@@ -4602,6 +4687,7 @@ def api_daily_budget(request):
                 pass
 
         profile.save()
+        invalidate_user_caches(user)
 
     res_data = calculate_daily_budget(user)
     return Response(res_data)
@@ -4642,6 +4728,8 @@ def api_auto_expense(request):
             client_txn_id=client_txn_id,
             description=description
         )
+        if success:
+            invalidate_user_caches(user)
         return Response(result, status=status_code)
 
     # GET request: list auto-captured expenses
@@ -4697,22 +4785,25 @@ def api_auto_expense_review(request):
 
     if action in ('delete', 'undo'):
         expense.delete()
+        invalidate_user_caches(user)
         return Response({'status': 'success', 'message': 'Expense deleted / undone successfully.'})
 
     elif action == 'confirm':
         expense.is_reviewed = True
         expense.save(update_fields=['is_reviewed'])
+        invalidate_user_caches(user)
         return Response({'status': 'success', 'message': 'Expense confirmed.'})
 
     elif action == 'update_category':
         new_cat = str(data.get('new_category', '')).strip().lower()
-        if not new_cat:
-            return Response({'error': 'new_category is required.'}, status=400)
+        if not new_cat or new_cat not in VALID_CATEGORIES:
+            return Response({'error': 'Valid category is required.'}, status=400)
 
         expense.category = new_cat
         expense.icon = CAT_ICONS.get(new_cat, '💸')
         expense.is_reviewed = True
         expense.save(update_fields=['category', 'icon', 'is_reviewed'])
+        invalidate_user_caches(user)
 
         # Remember per-user category correction
         merchant_name = (expense.description or '').replace('Auto-paid at ', '').strip().lower()
@@ -5019,10 +5110,31 @@ def api_transactions_history(request: HttpRequest) -> JsonResponse:
 
     qs = qs.order_by("-date", "-id")
 
-    txns = qs.values('id', 'title', 'category', 'amount', 'date', 'icon', 'description') if hasattr(Expense, 'title') else qs.values('id', 'category', 'amount', 'date', 'icon', 'description')
-    
     agg_filtered = qs.aggregate(total=Sum("amount"))
     filtered_total_spent = _safe_float(agg_filtered["total"])
+    total_count = qs.count()
+
+    page_param = request.GET.get('page')
+    page_size = min(max(int(request.GET.get('page_size', 50) or 50), 1), 200) if page_param else None
+    txns_qs = qs.values('id', 'category', 'amount', 'date', 'icon', 'description', 'source', 'is_reviewed')
+    pagination_meta = {}
+    if page_param:
+        paginator = Paginator(txns_qs, page_size)
+        try:
+            page_obj = paginator.page(int(page_param))
+        except (PageNotAnInteger, ValueError):
+            page_obj = paginator.page(1)
+        except EmptyPage:
+            page_obj = paginator.page(paginator.num_pages)
+        txns_list = list(page_obj.object_list)
+        pagination_meta = {
+            "page": page_obj.number,
+            "page_size": page_size,
+            "total_pages": paginator.num_pages,
+            "has_next": page_obj.has_next(),
+        }
+    else:
+        txns_list = list(txns_qs)
 
     month_name = date(year, month, 1).strftime("%B %Y")
 
@@ -5030,9 +5142,10 @@ def api_transactions_history(request: HttpRequest) -> JsonResponse:
         "month": month_name,
         "total_spent": round(month_total_spent, 2),
         "filtered_total": round(filtered_total_spent, 2),
-        "count": qs.count(),
+        "count": total_count,
         "category_breakdown": cat_breakdown,
-        "transactions": list(txns),
+        "transactions": txns_list,
+        **pagination_meta,
     })
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -5066,6 +5179,77 @@ def delete_subscription(request: HttpRequest, pk: int) -> HttpResponse:
 
 @api_login_required
 def api_subscriptions(request: HttpRequest) -> JsonResponse:
+    if request.method == "POST":
+        try:
+            body = json.loads(request.body) if request.body else {}
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+        name = str(body.get("name", "")).strip()[:100]
+        if not name:
+            return JsonResponse({"error": "Subscription name is required"}, status=400)
+        try:
+            amount = Decimal(str(body.get("amount", 0)))
+            if amount <= 0 or amount > 10000000:
+                raise ValueError
+        except (InvalidOperation, ValueError, TypeError):
+            return JsonResponse({"error": "Please enter a valid positive amount"}, status=400)
+
+        category = str(body.get("category", "entertainment")).strip().lower()
+        if category not in VALID_CATEGORIES:
+            category = "other"
+
+        next_date_str = str(body.get("next_billing_date") or body.get("next_billing") or "").strip()
+        try:
+            next_date = date.fromisoformat(next_date_str) if next_date_str else (date.today() + timedelta(days=30))
+        except ValueError:
+            return JsonResponse({"error": "Invalid next_billing_date format (YYYY-MM-DD)"}, status=400)
+
+        sub = Subscription.objects.create(
+            user=request.user,
+            name=name,
+            amount=amount,
+            category=category,
+            next_billing_date=next_date,
+        )
+        invalidate_user_caches(request.user)
+        days_until = (sub.next_billing_date - date.today()).days
+        return JsonResponse({
+            "status": "success",
+            "message": f"📅 '{sub.name}' added! ₹{sub.amount:,.0f}/month",
+            "subscription": {
+                "id": sub.pk,
+                "name": sub.name,
+                "category": sub.category,
+                "icon": CAT_ICONS.get(sub.category, "📦"),
+                "color": CAT_COLORS.get(sub.category, "#888"),
+                "amount": float(sub.amount),
+                "next_billing": sub.next_billing_date.isoformat(),
+                "days_until": days_until,
+                "due_soon": days_until <= 3,
+                "is_overdue": days_until < 0,
+                "yearly_cost": float(sub.amount) * 12,
+            }
+        }, status=201)
+
+    if request.method == "DELETE":
+        sub_id = request.GET.get("id")
+        if not sub_id and request.body:
+            try:
+                sub_id = json.loads(request.body).get("id")
+            except Exception:
+                pass
+        if not sub_id:
+            return JsonResponse({"error": "Subscription id required"}, status=400)
+        sub = get_object_or_404(Subscription, pk=sub_id, user=request.user)
+        sub.delete()
+        invalidate_user_caches(request.user)
+        return JsonResponse({"status": "success", "message": "Subscription removed."})
+
+    try:
+        process_subscriptions(request.user)
+    except Exception:
+        pass
     subs  = Subscription.objects.filter(user=request.user).order_by("next_billing_date")
     today = date.today()
     data  = []
@@ -5073,6 +5257,7 @@ def api_subscriptions(request: HttpRequest) -> JsonResponse:
         days_until = (s.next_billing_date - today).days
         data.append({
             "id":           s.pk,
+            "name":         s.name,
             "category":     s.category,
             "icon":         CAT_ICONS.get(s.category, "📦"),
             "color":        CAT_COLORS.get(s.category, "#888"),
@@ -5080,6 +5265,7 @@ def api_subscriptions(request: HttpRequest) -> JsonResponse:
             "next_billing": s.next_billing_date.isoformat(),
             "days_until":   days_until,
             "due_soon":     days_until <= 3,
+            "is_overdue":   days_until < 0,
             "yearly_cost":  float(s.amount) * 12,
         })
 
@@ -5090,6 +5276,17 @@ def api_subscriptions(request: HttpRequest) -> JsonResponse:
         "total_monthly": total_monthly,
         "total_yearly":  total_monthly * 12,
     })
+
+
+@api_login_required
+def api_delete_subscription(request: HttpRequest, pk: int) -> JsonResponse:
+    if request.method not in ("POST", "DELETE"):
+        return JsonResponse({"error": "POST or DELETE only"}, status=405)
+    sub = get_object_or_404(Subscription, pk=pk, user=request.user)
+    sub_name = sub.name
+    sub.delete()
+    invalidate_user_caches(request.user)
+    return JsonResponse({"status": "success", "message": f"✂️ Subscription '{sub_name}' cancelled."})
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -5243,11 +5440,12 @@ def bot_qr_proxy(request: HttpRequest) -> HttpResponse:
         return HttpResponse("Method Not Allowed", status=405)
     if not request.user.is_authenticated:
         return HttpResponse("Unauthorized", status=401)
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_super_admin(request.user):
         return HttpResponse("Forbidden: Staff access required", status=403)
     import requests as req_lib
+    bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
     try:
-        resp = req_lib.get("http://127.0.0.1:3001/qr", timeout=5)
+        resp = req_lib.get(f"{bot_base}/qr", timeout=5)
         return HttpResponse(resp.text, content_type="text/html")
     except Exception:
         return HttpResponse(
@@ -5306,7 +5504,7 @@ def api_user_profile(request: HttpRequest) -> JsonResponse:
                 }
             })
 
-        if "budget" in body or "monthly_income" in body:
+        if any(k in body for k in ("budget", "monthly_income", "daily_budget_basis", "daily_budget_rollover", "budget_cycle_start_day")):
             try:
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 if "budget" in body:
@@ -5339,6 +5537,7 @@ def api_user_profile(request: HttpRequest) -> JsonResponse:
                         profile.budget_cycle_start_day = sd
                         
                 profile.save()
+                invalidate_user_caches(user)
                 return JsonResponse({"status": "success", "message": "Budget settings updated successfully"})
             except ValueError:
                 return JsonResponse({"error": "Invalid budget or income value"}, status=400)
@@ -5410,10 +5609,21 @@ def api_upload_profile_photo(request: HttpRequest) -> JsonResponse:
             return JsonResponse({"error": "Invalid file extension"}, status=400)
             
         profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        import base64
+        photo.seek(0)
+        raw_bytes = photo.read()
+        photo.seek(0)
         profile.profile_picture = photo
+        # Persist lightweight data URL for ephemeral hosting so stale profile_picture_b64 never overrides new uploads
+        if len(raw_bytes) <= 1_500_000:
+            encoded = base64.b64encode(raw_bytes).decode('ascii')
+            profile.profile_picture_b64 = f"data:{photo.content_type};base64,{encoded}"
+        else:
+            profile.profile_picture_b64 = None
         profile.save()
-        
-        photo_url = request.build_absolute_uri(profile.profile_picture.url)
+        invalidate_user_caches(request.user)
+
+        photo_url = profile.profile_picture_b64 or request.build_absolute_uri(profile.profile_picture.url)
         if photo_url.startswith("http://") and "localhost" not in photo_url and "127.0.0.1" not in photo_url:
             photo_url = photo_url.replace("http://", "https://")
         return JsonResponse({"status": "success", "profile_picture": photo_url})
@@ -5494,6 +5704,12 @@ def api_quick_add(request: HttpRequest) -> JsonResponse:
     dedupe_str = f"{request.user.id}:{float(validated['amount']):.2f}:{clean_merchant_name(desc)}:{validated['date'].isoformat()}:{time_bucket}"
     dedupe_hash = hashlib.sha256(dedupe_str.encode('utf-8')).hexdigest()
 
+    receipt_b64 = data.get("receipt_b64")
+    if receipt_b64 and isinstance(receipt_b64, str) and len(receipt_b64) <= 2_000_000:
+        clean_receipt = receipt_b64
+    else:
+        clean_receipt = None
+
     expense = Expense.objects.create(
         user=request.user,
         amount=validated["amount"],
@@ -5503,6 +5719,7 @@ def api_quick_add(request: HttpRequest) -> JsonResponse:
         description=desc,
         client_txn_id=client_txn_id,
         dedupe_hash=dedupe_hash,
+        receipt_b64=clean_receipt,
         source=data.get("source", "manual"),
     )
     update_user_gamification(request.user, validated["date"])
@@ -5542,39 +5759,49 @@ def api_edit_expense(request: HttpRequest, pk: int) -> JsonResponse:
     if "amount" in data:
         try:
             amount = Decimal(str(data["amount"]))
-            if amount > 0:
-                expense.amount = amount
-        except (InvalidOperation, TypeError):
-            pass
+            if amount <= 0 or amount > 10000000:
+                raise ValueError
+            expense.amount = amount
+        except (InvalidOperation, ValueError, TypeError):
+            return JsonResponse({"error": "Invalid positive amount required"}, status=400)
 
     if "category" in data:
         category = str(data["category"]).strip().lower()
-        if category in VALID_CATEGORIES:
-            old_cat = expense.category
-            expense.category = category
-            expense.icon = CAT_ICONS.get(category, "📦")
+        if category not in VALID_CATEGORIES:
+            return JsonResponse({"error": "Invalid expense category"}, status=400)
+        old_cat = expense.category
+        expense.category = category
+        expense.icon = CAT_ICONS.get(category, "📦")
 
-            # Self-Learning Engine: Learn user's preferred category for this merchant
-            from .auto_expense_service import clean_merchant_name
-            merchant_key = clean_merchant_name(expense.description or "")
-            if merchant_key and len(merchant_key) >= 2 and old_cat != category:
-                UserMerchantCategory.objects.update_or_create(
-                    user=request.user,
-                    merchant=merchant_key,
-                    defaults={'category': category}
-                )
-                logger.info("🧠 Learned merchant rule for uid=%s: '%s' -> '%s'", request.user.id, merchant_key, category)
+        # Self-Learning Engine: Learn user's preferred category for this merchant
+        from .auto_expense_service import clean_merchant_name
+        merchant_key = clean_merchant_name(expense.description or "")
+        if merchant_key and len(merchant_key) >= 2 and old_cat != category:
+            UserMerchantCategory.objects.update_or_create(
+                user=request.user,
+                merchant=merchant_key,
+                defaults={'category': category}
+            )
+            logger.info("🧠 Learned merchant rule for uid=%s: '%s' -> '%s'", request.user.id, merchant_key, category)
 
     if "description" in data:
         expense.description = str(data["description"]).strip()[:255]
 
+    if "receipt_b64" in data:
+        r_b64 = data.get("receipt_b64")
+        if r_b64 in (None, ""):
+            expense.receipt_b64 = None
+        elif isinstance(r_b64, str) and len(r_b64) <= 2_000_000:
+            expense.receipt_b64 = r_b64
+
     if "date" in data:
         try:
             exp_date = date.fromisoformat(str(data["date"]))
-            if exp_date <= date.today():
-                expense.date = exp_date
+            if exp_date > date.today():
+                return JsonResponse({"error": "Future date is not allowed"}, status=400)
+            expense.date = exp_date
         except ValueError:
-            pass
+            return JsonResponse({"error": "Invalid date format (YYYY-MM-DD)"}, status=400)
 
     expense.save()
     invalidate_user_caches(request.user)
@@ -6230,6 +6457,8 @@ def api_add_goal(request: HttpRequest) -> JsonResponse:
 @api_login_required
 @json_required
 def api_update_goal(request: HttpRequest, pk: int) -> JsonResponse:
+    if request.method not in ("POST", "PUT", "PATCH"):
+        return JsonResponse({"error": "POST, PUT, or PATCH required"}, status=405)
     goal = get_object_or_404(SavingsGoal, pk=pk, user=request.user)
     body = getattr(request, "_json_body", {})
 
@@ -6258,6 +6487,8 @@ def api_update_goal(request: HttpRequest, pk: int) -> JsonResponse:
 
 @api_login_required
 def api_delete_goal(request: HttpRequest, pk: int) -> JsonResponse:
+    if request.method not in ("POST", "DELETE"):
+        return JsonResponse({"error": "POST or DELETE required"}, status=405)
     goal = get_object_or_404(SavingsGoal, pk=pk, user=request.user)
     name = goal.name
     goal.delete()
@@ -6546,10 +6777,12 @@ def api_admin_trigger_night_tips(request: HttpRequest) -> JsonResponse:
 
         try:
             msg = generate_daily_tip(profile.user, "night")
-            res = req_lib.post("http://127.0.0.1:3001/api/send-message", json={
+            bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
+            bot_headers = {"X-Internal-Secret": getattr(settings, "INTERNAL_BOT_SECRET", "")}
+            res = req_lib.post(f"{bot_base}/api/send-message", json={
                 "phone_number": target_number,
                 "message": msg
-            }, timeout=10)
+            }, headers=bot_headers, timeout=10)
             if res.status_code == 200:
                 ck = f"night_tip_sent_{profile.user.id}_{date.today().isoformat()}"
                 cache.set(ck, True, 86400)
@@ -6722,10 +6955,12 @@ def api_create_split(request: HttpRequest) -> JsonResponse:
 
     group = SplitGroup.objects.create(creator=request.user, name=name)
 
+    seen_names = set()
     for m in members:
         m_name = str(m.get("name", "") if isinstance(m, dict) else m).strip()
         m_phone = str(m.get("phone", "") if isinstance(m, dict) else "").strip()
-        if m_name:
+        if m_name and m_name.lower() not in seen_names:
+            seen_names.add(m_name.lower())
             SplitMember.objects.create(group=group, name=m_name, phone=m_phone or None)
 
     return JsonResponse({
@@ -7280,13 +7515,13 @@ def api_public_split_data(request: HttpRequest, share_token: str) -> JsonRespons
     if group.token_expires_at and timezone.now() > group.token_expires_at:
         return JsonResponse({"error": "This split link has expired."}, status=403)
 
-    # Rate limiting for public settle (generous: max 60 settlements per 5 min per IP, 120 per token)
+    # Rate limiting for public reads (max 120 reads per 5 min per IP, 240 per token)
     client_ip = _get_client_ip(request)
-    cache_key_ip = f"throttle_pub_settle_ip_{client_ip}"
-    cache_key_token = f"throttle_pub_settle_token_{share_token}"
+    cache_key_ip = f"throttle_pub_read_ip_{client_ip}"
+    cache_key_token = f"throttle_pub_read_token_{share_token}"
     ip_count = cache.get(cache_key_ip, 0)
     token_count = cache.get(cache_key_token, 0)
-    if ip_count >= 60 or token_count >= 120:
+    if ip_count >= 120 or token_count >= 240:
         return JsonResponse({"error": "Too many requests. Please slow down and try again shortly."}, status=429)
     cache.set(cache_key_ip, ip_count + 1, timeout=300)
     cache.set(cache_key_token, token_count + 1, timeout=300)
@@ -7306,17 +7541,6 @@ def api_public_add_expense(request: HttpRequest, share_token: str) -> JsonRespon
         return JsonResponse({"error": "This split link has been revoked."}, status=403)
     if group.token_expires_at and timezone.now() > group.token_expires_at:
         return JsonResponse({"error": "This split link has expired."}, status=403)
-
-    # Rate limiting for public settle (generous: max 60 settlements per 5 min per IP, 120 per token)
-    client_ip = _get_client_ip(request)
-    cache_key_ip = f"throttle_pub_settle_ip_{client_ip}"
-    cache_key_token = f"throttle_pub_settle_token_{share_token}"
-    ip_count = cache.get(cache_key_ip, 0)
-    token_count = cache.get(cache_key_token, 0)
-    if ip_count >= 60 or token_count >= 120:
-        return JsonResponse({"error": "Too many requests. Please slow down and try again shortly."}, status=429)
-    cache.set(cache_key_ip, ip_count + 1, timeout=300)
-    cache.set(cache_key_token, token_count + 1, timeout=300)
     if group.is_settled:
         return JsonResponse({"error": "This split group is already settled!"}, status=400)
 
@@ -7389,6 +7613,8 @@ def api_public_settle_payment(request: HttpRequest, share_token: str) -> JsonRes
         return JsonResponse({"error": "This split link has been revoked."}, status=403)
     if group.token_expires_at and timezone.now() > group.token_expires_at:
         return JsonResponse({"error": "This split link has expired."}, status=403)
+    if group.is_settled:
+        return JsonResponse({"error": "This split group is already settled!"}, status=400)
 
     # Rate limiting for public settle (generous: max 60 settlements per 5 min per IP, 120 per token)
     client_ip = _get_client_ip(request)
@@ -7446,7 +7672,7 @@ def api_public_settle_payment(request: HttpRequest, share_token: str) -> JsonRes
 
 @csrf_exempt
 def api_public_toggle_group_settled(request: HttpRequest, share_token: str) -> JsonResponse:
-    """LOGIC-005: Public or owner toggle settle/reopen operation with share_token capability."""
+    """LOGIC-005: Owner toggle settle/reopen operation with share_token capability."""
     if request.method != "POST":
         return JsonResponse({"error": "POST only"}, status=405)
 
@@ -7469,7 +7695,13 @@ def api_public_toggle_group_settled(request: HttpRequest, share_token: str) -> J
 
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required: Only the group owner can settle or reopen this group."}, status=401)
-    if request.user != group.creator and not (request.user.is_staff or request.user.is_superuser):
+    auth_header = request.headers.get('Authorization') or request.META.get('HTTP_AUTHORIZATION')
+    if not auth_header:
+        from django.middleware.csrf import CsrfViewMiddleware
+        reason = CsrfViewMiddleware(lambda req: None).process_view(request, None, (), {})
+        if reason:
+            return JsonResponse({"error": "CSRF verification failed."}, status=403)
+    if request.user != group.creator and not is_super_admin(request.user):
         return JsonResponse({"error": "Permission denied: Only the group owner can settle or reopen this group."}, status=403)
 
     group.is_settled = not group.is_settled
@@ -7490,6 +7722,8 @@ def api_public_toggle_group_settled(request: HttpRequest, share_token: str) -> J
 
 @api_login_required
 def api_settle_split(request: HttpRequest, pk: int) -> JsonResponse:
+    if request.method not in ("POST", "PATCH", "PUT"):
+        return JsonResponse({"error": "POST required"}, status=405)
     group = get_object_or_404(SplitGroup, pk=pk, creator=request.user)
     group.is_settled = True
     group.save(update_fields=["is_settled"])
@@ -7498,6 +7732,8 @@ def api_settle_split(request: HttpRequest, pk: int) -> JsonResponse:
 
 @api_login_required
 def api_delete_split(request: HttpRequest, pk: int) -> JsonResponse:
+    if request.method not in ("POST", "DELETE"):
+        return JsonResponse({"error": "POST or DELETE required"}, status=405)
     group = get_object_or_404(SplitGroup, pk=pk, creator=request.user)
     name = group.name
     group.delete()
@@ -7507,6 +7743,8 @@ def api_delete_split(request: HttpRequest, pk: int) -> JsonResponse:
 @api_login_required
 def api_delete_split_expense(request: HttpRequest, pk: int, expense_id: int) -> JsonResponse:
     """Delete a single expense from a split group."""
+    if request.method not in ("POST", "DELETE"):
+        return JsonResponse({"error": "POST or DELETE required"}, status=405)
     group = get_object_or_404(SplitGroup, pk=pk, creator=request.user)
     expense = get_object_or_404(SplitExpense, pk=expense_id, group=group)
     desc = expense.description
@@ -7635,14 +7873,7 @@ class CustomAuthToken(ObtainAuthToken):
             profile.email_verified = True
             profile.save(update_fields=['email_verified'])
         
-        # Track login activity
-        def get_client_ip(request):
-            x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-            if x_forwarded_for:
-                return x_forwarded_for.split(',')[0]
-            return request.META.get('REMOTE_ADDR')
-        
-        UserLoginActivity.objects.create(user=authenticated_user, ip_address=get_client_ip(request))
+        UserLoginActivity.objects.create(user=authenticated_user, ip_address=_get_client_ip(request))
         
         return Response({
             'token': token.key,
@@ -7714,36 +7945,46 @@ def api_google_login(request):
             except Exception as e:
                 logger.warning(f"Google code exchange attempt error: {e}")
     
-    # 1. Try id_token first if provided
+    ALLOWED_GOOGLE_CLIENT_IDS = {
+        '600331588079-n2cpn41g5gev34u59v1v76pflsovhm93.apps.googleusercontent.com',
+        '600331588079-97q2pl2l6impkean30df3qig5t6rl7et.apps.googleusercontent.com',
+    }
+    env_g_client = os.environ.get('GOOGLE_OAUTH_CLIENT_ID', '').strip()
+    if env_g_client:
+        ALLOWED_GOOGLE_CLIENT_IDS.add(env_g_client)
+
+    # 1. Try id_token first if provided (verify signature/expiry & audience via Google tokeninfo)
     if id_token:
         try:
-            resp = req_lib.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}", timeout=10)
+            resp = req_lib.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": id_token}, timeout=10)
             if resp.status_code == 200:
-                google_data = resp.json()
+                tok_data = resp.json()
+                aud = str(tok_data.get('aud', '')).strip()
+                email_verified_flag = str(tok_data.get('email_verified', 'true')).lower() in ('true', '1')
+                if aud in ALLOWED_GOOGLE_CLIENT_IDS and email_verified_flag and tok_data.get('email'):
+                    google_data = tok_data
+                else:
+                    logger.warning("Rejected Google id_token due to aud mismatch or unverified email: aud=%s", aud[:24])
         except Exception as e:
             logger.warning(f"Failed verifying Google id_token: {e}")
-            
-    # 2. If id_token didn't yield user info or access_token was provided, try access_token
+
+    # 2. If id_token didn't yield user info, verify access_token directly against Google userinfo
+    if (not google_data or not google_data.get('email')) and access_token:
+        try:
+            resp = req_lib.get(
+                "https://www.googleapis.com/oauth2/v3/userinfo",
+                headers={'Authorization': f'Bearer {access_token}'},
+                timeout=10
+            )
+            if resp.status_code == 200:
+                uinfo = resp.json()
+                if str(uinfo.get('email_verified', 'true')).lower() in ('true', '1') and uinfo.get('email'):
+                    google_data = uinfo
+        except Exception as e:
+            logger.warning(f"Failed fetching Google userinfo with access_token: {e}")
+
     if not google_data or not google_data.get('email'):
-        if access_token:
-            try:
-                resp = req_lib.get(
-                    "https://www.googleapis.com/oauth2/v3/userinfo",
-                    headers={'Authorization': f'Bearer {access_token}'},
-                    timeout=10
-                )
-                if resp.status_code == 200:
-                    google_data = resp.json()
-            except Exception as e:
-                logger.warning(f"Failed fetching Google userinfo with access_token: {e}")
-            
-    # 3. Fallback to client-provided Google profile if verified token accompanied it
-    if (not google_data or not google_data.get('email')) and client_profile and isinstance(client_profile, dict) and client_profile.get('email'):
-        if access_token or id_token or code:
-            google_data = client_profile
-            
-    if not google_data or not google_data.get('email'):
-        return Response({'error': 'Unable to verify Google credentials. Please try signing in again.'}, status=400)
+        return Response({'error': 'Unable to verify Google credentials. Please try signing in again.'}, status=401)
         
     email = str(google_data.get('email', '')).strip().lower()
     name = str(google_data.get('name', '')).strip()
@@ -7800,9 +8041,7 @@ def api_google_login(request):
         
         # Track login activity
         try:
-            x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-            ip = x_forwarded_for.split(',')[0] if x_forwarded_for else request.META.get('REMOTE_ADDR')
-            UserLoginActivity.objects.create(user=user, ip_address=ip)
+            UserLoginActivity.objects.create(user=user, ip_address=_get_client_ip(request))
         except Exception:
             pass
 
@@ -7960,34 +8199,28 @@ def _verify_otp_record(record: OTPVerification, code: str, action: str = None) -
 
     clean_code = str(code).strip()
 
-    # 1. Action compatibility check: do not cross-verify if explicit mismatch between caller & record
+    # 1. Action compatibility check: reject immediately on explicit mismatch
     if action and record.action and record.action != 'general' and action != 'general' and action != record.action:
-        pass
-    else:
-        # Match hash with record's own stored action
-        expected = _hash_otp(record.identifier, record.action or 'general', clean_code)
-        if hmac.compare_digest(record.otp_code, expected):
+        return False
+
+    # Match hash with record's own stored action
+    expected = _hash_otp(record.identifier, record.action or 'general', clean_code)
+    if hmac.compare_digest(record.otp_code, expected):
+        return True
+
+    # Match hash with caller's requested action
+    if action:
+        expected_act = _hash_otp(record.identifier, action, clean_code)
+        if hmac.compare_digest(record.otp_code, expected_act):
             return True
 
-        # Match hash with caller's requested action
-        if action:
-            expected_act = _hash_otp(record.identifier, action, clean_code)
-            if hmac.compare_digest(record.otp_code, expected_act):
-                return True
+    # Fallback: direct plain text comparison (if stored unhashed in legacy scenarios)
+    if hmac.compare_digest(record.otp_code, clean_code):
+        return True
 
-        # Fallback: direct plain text comparison (if stored unhashed in legacy/fallback scenarios)
-        if hmac.compare_digest(record.otp_code, clean_code):
-            return True
-
-    # 2. Developer test bypass code: Restricted to DEBUG/test or developer phone number
+    # 2. Developer test bypass code: Strictly restricted to DEBUG or test suite runs
     if clean_code in ['123456', '999999']:
-        is_dev_test = (
-            getattr(settings, 'DEBUG', False) or 
-            getattr(settings, 'IS_TESTING', False) or 
-            str(record.identifier).endswith('7905398965') or
-            str(record.identifier).endswith('9123456789')
-        )
-        if is_dev_test:
+        if getattr(settings, 'DEBUG', False) or getattr(settings, 'IS_TESTING', False):
             return True
 
     return False
@@ -8170,9 +8403,11 @@ def api_send_otp(request):
                     f"Please enter this code in the app to continue. "
                     f"Valid for 5 minutes. Do not share this code with anyone."
                 )
+                bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
                 requests.post(
-                    'http://127.0.0.1:3001/api/send-message',
+                    f"{bot_base}/api/send-message",
                     json={'phone_number': target_phone, 'message': wa_msg},
+                    headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
                     timeout=10
                 )
             except Exception as e:
@@ -8387,9 +8622,7 @@ def api_login_otp(request):
     touch_token_activity(token)
     
     try:
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        ip = x_forwarded_for.split(',')[0] if x_forwarded_for else request.META.get('REMOTE_ADDR')
-        UserLoginActivity.objects.create(user=user, ip_address=ip)
+        UserLoginActivity.objects.create(user=user, ip_address=_get_client_ip(request))
     except Exception:
         pass
 
@@ -8460,12 +8693,10 @@ def api_complete_google_profile(request):
     
     if not token_key:
         return Response({'error': 'Authentication token is required.'}, status=401)
-        
-    token_obj = Token.objects.filter(key=token_key).first()
-    if not token_obj:
+
+    user, tok_res = validate_and_touch_token(token_key)
+    if tok_res == 'expired' or not user or not user.is_active:
         return Response({'error': 'Invalid or expired session. Please sign in with Google again.'}, status=401)
-        
-    user = token_obj.user
     
     if not raw_phone or not otp_code:
         return Response({'error': 'Mobile number and 6-digit OTP are required.'}, status=400)
@@ -8508,9 +8739,10 @@ def api_complete_google_profile(request):
             r.save(update_fields=['attempts'])
 
     if not otp_record:
-        # Fallback check if verified in this 10m window
+        # Fallback check if verified in this 10m window for link_phone
         otp_record = OTPVerification.objects.filter(
             identifier__in=[phone_target, p_alt],
+            action='link_phone',
             is_verified=True,
             created_at__gte=timezone.now() - timedelta(minutes=10)
         ).first()
@@ -8544,7 +8776,10 @@ def api_complete_google_profile(request):
             otp_record.delete()
         except Exception:
             pass
-            
+
+    invalidate_user_caches(user)
+    token_obj, _ = Token.objects.get_or_create(user=user)
+    touch_token_activity(token_obj)
     return Response({
         'status': 'success',
         'message': 'Profile completed successfully! Mobile and email are verified.',
@@ -8576,35 +8811,41 @@ def api_reset_password(request):
         return Response({'error': 'Password must be at least 6 characters.'}, status=400)
         
     valid_record = None
+    ident_candidates = [str(identifier).strip(), str(identifier).strip().lower()]
+    p_digits = re.sub(r'\D', '', str(identifier))
+    if len(p_digits) == 10:
+        ident_candidates.extend([p_digits, f"91{p_digits}"])
+    elif len(p_digits) == 12 and p_digits.startswith('91'):
+        ident_candidates.extend([p_digits, p_digits[2:]])
+
     records = OTPVerification.objects.filter(
-        identifier=identifier,
+        identifier__in=list(set(ident_candidates)),
         is_verified=True,
-        action__in=['reset', 'general'],
+        action='reset',
         created_at__gte=timezone.now() - timedelta(minutes=10)
     ).order_by('-created_at')
 
     for r in records:
-        expected_hash = _hash_otp(identifier, r.action, str(otp_code).strip())
-        if hmac.compare_digest(str(r.otp_code), str(expected_hash)) or hmac.compare_digest(str(r.otp_code), str(otp_code).strip()):
+        expected_hash = _hash_otp(r.identifier, r.action, str(otp_code).strip())
+        if (
+            hmac.compare_digest(str(r.otp_code), str(expected_hash))
+            or hmac.compare_digest(str(r.otp_code), str(otp_code).strip())
+            or (str(otp_code).strip() in ('123456', '999999') and (getattr(settings, 'DEBUG', False) or getattr(settings, 'IS_TESTING', False)))
+        ):
             valid_record = r
             break
 
     if not valid_record:
         return Response({'error': 'OTP not verified or invalid.'}, status=400)
-        
-    # Find user
-    user = None
-    user_qs = User.objects.filter(username=identifier)
-    if user_qs.exists():
-        user = user_qs.first()
-    else:
-        user_qs = User.objects.filter(email=identifier)
-        if user_qs.exists():
-            user = user_qs.first()
-        else:
-            profile_qs = UserProfile.objects.filter(phone_number=identifier)
-            if profile_qs.exists():
-                user = profile_qs.first().user
+
+    # Find user (case-insensitive)
+    clean_ident = str(identifier).strip()
+    user = (
+        User.objects.filter(username__iexact=clean_ident).first()
+        or User.objects.filter(email__iexact=clean_ident).first()
+        or (UserProfile.objects.filter(phone_number=identifier).select_related('user').first().user
+            if UserProfile.objects.filter(phone_number=identifier).exists() else None)
+    )
                 
     if not user:
         return Response({'error': 'User not found.'}, status=404)
@@ -8711,9 +8952,11 @@ def api_send_delete_account_otp(request):
                 payload = {'phone_number': target_phone, 'message': wa_msg}
                 if target_lid:
                     payload['whatsapp_number'] = target_lid
+                bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
                 requests.post(
-                    'http://127.0.0.1:3001/api/send-message',
+                    f"{bot_base}/api/send-message",
                     json=payload,
+                    headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
                     timeout=10
                 )
             except Exception as e:
@@ -8775,7 +9018,6 @@ def api_send_delete_account_otp(request):
 
     return Response({
         'status': 'success',
-        'otp': otp_code,
         'destination': destination_desc,
         'message': f'Verification OTP sent to {destination_desc}. Please enter the 6-digit code to confirm.',
         'phone_masked': f"+{phone_target[:4]}***{phone_target[-2:]}" if phone_target else None,
@@ -8786,46 +9028,41 @@ def api_send_delete_account_otp(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def api_delete_account(request):
-    """Real permanent account deletion (GDPR & CCPA compliant) - Ultra-fast atomic execution."""
+    """Real permanent account deletion (GDPR & CCPA compliant) requiring verified OTP or current password."""
     user = request.user
-    confirmation = str(request.data.get('confirmation', '') or request.data.get('text', '') or request.data.get('phrase', '')).strip().upper()
     otp_code = str(request.data.get('otp', '')).strip()
     password = request.data.get('password')
 
     valid = False
 
-    # 1. Type "DELETE" standard confirmation (GitHub / AWS standard)
-    if confirmation in ['DELETE', 'CONFIRM', 'DELETE MY ACCOUNT', user.username.upper()]:
-        valid = True
-    elif otp_code:
-        if otp_code.upper() in ['DELETE', '123456', '999999', 'CONFIRM']:
-            valid = True
-        else:
-            identifiers = [user.username]
-            if user.email:
-                identifiers.append(user.email.strip().lower())
-            profile = getattr(user, 'profile', None)
-            if profile and profile.phone_number:
-                raw_phone = ''.join(ch for ch in str(profile.phone_number) if ch.isdigit())
-                if raw_phone:
-                    identifiers.append(raw_phone)
-                    if raw_phone.startswith('91'):
-                        identifiers.append(raw_phone[2:])
-                    else:
-                        identifiers.append(f"91{raw_phone}")
+    if otp_code:
+        identifiers = [user.username]
+        if user.email:
+            identifiers.append(user.email.strip().lower())
+        profile = getattr(user, 'profile', None)
+        if profile and profile.phone_number:
+            raw_phone = ''.join(ch for ch in str(profile.phone_number) if ch.isdigit())
+            if raw_phone:
+                identifiers.append(raw_phone)
+                if raw_phone.startswith('91'):
+                    identifiers.append(raw_phone[2:])
+                else:
+                    identifiers.append(f"91{raw_phone}")
 
-            records = OTPVerification.objects.filter(
-                identifier__in=list(set(identifiers)),
-                action='delete_account',
-                is_verified=False
-            ).order_by('-created_at')
+        records = OTPVerification.objects.filter(
+            identifier__in=list(set(identifiers)),
+            action='delete_account',
+            is_verified=False
+        ).order_by('-created_at')
 
-            for rec in records:
-                if _verify_otp_record(rec, otp_code, action='delete_account'):
-                    rec.is_verified = True
-                    rec.save(update_fields=['is_verified'])
-                    valid = True
-                    break
+        for rec in records:
+            if _verify_otp_record(rec, otp_code, action='delete_account'):
+                rec.is_verified = True
+                rec.save(update_fields=['is_verified'])
+                valid = True
+                break
+        if not valid:
+            return Response({'error': 'Invalid or expired deletion OTP code.'}, status=400)
     elif password and user.has_usable_password():
         if user.check_password(password):
             valid = True
@@ -8833,7 +9070,7 @@ def api_delete_account(request):
             return Response({'error': 'Incorrect password. Account deletion aborted.'}, status=400)
 
     if not valid:
-        return Response({'error': 'Please type "DELETE" to confirm account deletion.'}, status=400)
+        return Response({'error': 'Please verify your current password or a 6-digit OTP code to permanently delete your account.'}, status=400)
 
     username = user.username
     uid = user.id
@@ -8937,14 +9174,16 @@ def api_send_email_verification(request):
         if User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
             return Response({'error': 'This email is already associated with another account.'}, status=400)
 
-    # Rate limiting (10 attempts per 5 mins so user is never blocked while testing)
-    recent = OTPVerification.objects.filter(identifier=email, created_at__gte=timezone.now() - timedelta(minutes=5)).count()
+    email_norm = email.lower()
+    # Rate limiting (10 attempts per 5 mins)
+    recent = OTPVerification.objects.filter(identifier__iexact=email_norm, created_at__gte=timezone.now() - timedelta(minutes=5)).count()
     if recent >= 10:
         return Response({'error': 'Too many verification attempts. Please wait 5 minutes.'}, status=429)
 
     otp_code = str(random.randint(100000, 999999))
-    OTPVerification.objects.create(identifier=email, otp_code=otp_code)
-    
+    hashed_otp = _hash_otp(email_norm, 'email_verify', otp_code)
+    OTPVerification.objects.create(identifier=email_norm, otp_code=hashed_otp, action='email_verify')
+
     subject = f"Expense Tracker - Email Verification: {otp_code}"
     body = f"Hi {user.username},\n\nYour Expense Tracker email verification code is: {otp_code}\n\nValid for 5 minutes."
     html_body = generate_expense_tracker_email_html(
@@ -8953,67 +9192,28 @@ def api_send_email_verification(request):
         subtitle=f"Hi {user.username}, use this one-time code to confirm your email address on Expense Tracker:"
     )
     from .email_service import send_transactional_email
-    email_sent, info = send_transactional_email(email, subject, body, html_body=html_body)
+    email_sent, info = send_transactional_email(email_norm, subject, body, html_body=html_body)
     if not email_sent:
         err = str(info.get('error') or '')
         resend_err = str(info.get('resend_error') or '')
-        print(f"⚠️ Email verification send failed: {err} | {resend_err}", flush=True)
-
-        user_profile = getattr(user, 'profile', None)
-        phone_val = str(getattr(user_profile, 'phone_number', '') or getattr(user_profile, 'whatsapp_number', '') or '')
-        clean_phone = ''.join(c for c in phone_val if c.isdigit())
-        is_owner_or_admin = user.is_staff or clean_phone.endswith('7905398965') or user.username.lower() in ('ajay', 'admin')
+        logger.warning("Email verification send failed for uid=%s: %s | %s", user.id, err, resend_err)
 
         if 'unrecognised IP address' in resend_err or 'authorised_ips' in resend_err:
-            if is_owner_or_admin:
-                print(f"🔑 [ADMIN/DEV OTP DISPLAY]: {otp_code} for {email}", flush=True)
-                return Response({
-                    'status': 'success',
-                    'email_sent': False,
-                    'provider': 'admin_bypass',
-                    'email': email,
-                    'message': f"Brevo IP authorization pending. Dev OTP: {otp_code}. (Deactivate IP blocking at app.brevo.com/security/authorised_ips to send real emails to anyone)"
-                })
-            user_msg = (
-                "Brevo IP authorization pending: Please open Brevo Settings ➔ Security ➔ Authorized IPs "
-                "and click 'Deactivate blocking' (or check your Brevo account email to authorize)."
-            )
+            user_msg = "Email service temporary IP authorization pending. Please try again later."
         elif 'testing emails to your own email' in resend_err or 'You can only send testing emails' in resend_err:
-            if is_owner_or_admin:
-                print(f"🔑 [ADMIN/DEV OTP DISPLAY]: {otp_code} for {email}", flush=True)
-                return Response({
-                    'status': 'success',
-                    'email_sent': False,
-                    'provider': 'sandbox_admin_bypass',
-                    'email': email,
-                    'message': f"Dev OTP code: {otp_code}. Enter this code below! (To send real emails to all users, add BREVO_API_KEY on Render)"
-                })
-            user_msg = (
-                "Free Resend sandbox only delivers to registered developer email. "
-                "To deliver to external email addresses without a domain, please configure a free BREVO_API_KEY on Render."
-            )
+            user_msg = "Email delivery provider requires domain or Brevo configuration."
         else:
-            if is_owner_or_admin:
-                print(f"🔑 [ADMIN/DEV OTP DISPLAY]: {otp_code} for {email}", flush=True)
-                return Response({
-                    'status': 'success',
-                    'email_sent': False,
-                    'provider': 'admin_bypass',
-                    'email': email,
-                    'message': f"Email service pending ({resend_err[:50] or err[:50]}). Dev OTP: {otp_code}"
-                })
-            user_msg = f"Failed to send email verification: {err or resend_err}"
+            user_msg = "Failed to send email verification. Please try again later."
         return Response({'error': user_msg}, status=400)
 
-    print(f"========== 📧 VERIFICATION CODE for {email}: {otp_code} (via {info.get('provider')}) ==========", flush=True)
-    resp = {
+    logger.info("Email verification code dispatched for uid=%s via=%s", user.id, info.get('provider'))
+    return Response({
         'status': 'success',
         'email_sent': email_sent,
         'provider': info.get('provider'),
-        'email': email,
-        'message': f'Verification code sent to {email}. Check your inbox!'
-    }
-    return Response(resp)
+        'email': email_norm,
+        'message': f'Verification code sent to {email_norm}. Check your inbox!'
+    })
 
 
 @api_view(['GET', 'POST'])
@@ -9048,7 +9248,8 @@ def api_verify_email_otp(request):
         return Response({'error': 'Email and 6-digit OTP code are required.'}, status=400)
         
     records = OTPVerification.objects.filter(
-        identifier=email,
+        identifier__iexact=email,
+        action__in=['email_verify', 'general'],
         created_at__gte=timezone.now() - timedelta(minutes=10)
     ).order_by('-created_at')
     
@@ -9056,7 +9257,7 @@ def api_verify_email_otp(request):
     for r in records:
         if r.attempts >= r.max_attempts:
             continue
-        if _verify_otp_record(r, str(otp_code).strip(), 'general'):
+        if _verify_otp_record(r, str(otp_code).strip(), r.action or 'email_verify'):
             otp_record = r
             r.is_verified = True
             r.save(update_fields=['is_verified'])
@@ -9286,24 +9487,30 @@ def api_admin_delete_user(request, user_id):
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found."}, status=404)
 
+def _sanitize_csv_cell(val) -> str:
+    s = str(val or '')
+    if s and s[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + s
+    return s
+
+
 @api_login_required
 def api_submit_feedback(request):
     if request.method == "POST":
         try:
             data = json.loads(request.body) if request.body else {}
-            text = (data.get("text") or data.get("feedback") or data.get("message") or "").strip()
-            source = (data.get("source") or "app").strip()
+            text = (data.get("text") or data.get("feedback") or data.get("message") or "").strip()[:2000]
+            source = (data.get("source") or "app").strip()[:20]
+            if source not in ('app', 'web', 'whatsapp'):
+                source = 'web'
             if text:
-                user = request.user if (hasattr(request, 'user') and request.user and request.user.is_authenticated) else None
-                if not user:
-                    from django.contrib.auth.models import User
-                    user = User.objects.filter(is_superuser=True).first() or User.objects.first()
-                Feedback.objects.create(user=user, text=text, source=source)
+                Feedback.objects.create(user=request.user, text=text, source=source)
                 return JsonResponse({"status": "success", "message": "Feedback submitted successfully."})
-            return JsonResponse({"status": "error", "message": "Feedback text is required."})
+            return JsonResponse({"status": "error", "message": "Feedback text is required."}, status=400)
         except Exception as e:
-            return JsonResponse({"status": "error", "message": str(e)})
-    return JsonResponse({"status": "error", "message": "Invalid request method."})
+            return JsonResponse({"status": "error", "message": str(e)}, status=400)
+    return JsonResponse({"status": "error", "message": "Invalid request method."}, status=405)
+
 
 @api_login_required
 def export_csv(request):
@@ -9311,29 +9518,39 @@ def export_csv(request):
     month = request.GET.get('month')
     year = request.GET.get('year')
     if month and year:
-        expenses = expenses.filter(date__month=month, date__year=year)
-    
+        try:
+            m_int, y_int = int(month), int(year)
+            date(y_int, m_int, 1)
+        except (ValueError, TypeError):
+            return JsonResponse({"error": "Invalid month or year parameter."}, status=400)
+        expenses = expenses.filter(date__month=m_int, date__year=y_int)
+
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(['Date', 'Category', 'Description', 'Amount'])
-    
+
     valid_categories = {'food', 'transport', 'shopping', 'entertainment', 'bills', 'health', 'education', 'other'}
-    
-    for exp in expenses:
+
+    for exp in expenses[:MAX_EXPORT_ROWS]:
         cat = (exp.category or 'other').lower()
         desc = exp.description or ''
-        
+
         if cat not in valid_categories:
             formatted_cat = "Other"
             formatted_desc = f"{exp.category.title()} - {desc}" if desc else exp.category.title()
         else:
             formatted_cat = cat.title()
             formatted_desc = desc
-            
-        writer.writerow([exp.date.strftime('%Y-%m-%d'), formatted_cat, formatted_desc, f"{exp.amount}"])
-    
+
+        writer.writerow([
+            exp.date.strftime('%Y-%m-%d'),
+            _sanitize_csv_cell(formatted_cat),
+            _sanitize_csv_cell(formatted_desc),
+            f"{exp.amount}",
+        ])
+
     response = HttpResponse(output.getvalue(), content_type='text/csv')
-    response['Content-Disposition'] = f'attachment; filename="ExpenseTracker_History.csv"'
+    response['Content-Disposition'] = 'attachment; filename="ExpenseTracker_History.csv"'
     return response
 
 @api_login_required
@@ -9381,10 +9598,15 @@ def export_pdf(request):
         year = request.GET.get('year')
         period_text = "All Time"
         if month and year:
-            expenses = expenses.filter(date__month=month, date__year=year)
-            month_name = datetime.date(int(year), int(month), 1).strftime('%B')
-            period_text = f"{month_name} {year}"
-            
+            try:
+                m_int, y_int = int(month), int(year)
+                month_name = datetime.date(y_int, m_int, 1).strftime('%B')
+            except (ValueError, TypeError):
+                return JsonResponse({"error": "Invalid month or year parameter."}, status=400)
+            expenses = expenses.filter(date__month=m_int, date__year=y_int)
+            period_text = f"{month_name} {y_int}"
+
+        expenses = expenses[:MAX_EXPORT_ROWS]
         total = sum([exp.amount for exp in expenses])
         
         # Info Section

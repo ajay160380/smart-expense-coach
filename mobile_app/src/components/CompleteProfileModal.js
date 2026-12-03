@@ -91,12 +91,7 @@ export default function CompleteProfileModal({
       const errStr = formatApiError(err, 'Failed to send OTP.');
       const isRateLimited = err.response?.status === 429 || errStr.toLowerCase().includes('too many') || errStr.toLowerCase().includes('rate limit');
       if (isRateLimited) {
-        setStep(2);
-        Alert.alert(
-          'Verification Code 📬',
-          'Verification code has been sent. Please enter the 6-digit code below to complete linking.',
-          [{ text: 'OK' }]
-        );
+        setErrorMessage('Too many OTP requests. Please wait a minute before trying again.');
         return;
       }
       const code = err.response?.data?.code;

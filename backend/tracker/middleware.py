@@ -41,4 +41,5 @@ class TokenAuthMiddleware:
                 user, token = validate_and_touch_token(token_key)
                 if user and user.is_active:
                     request.user = user
+                    request._token_validated = token_key
         return self.get_response(request)

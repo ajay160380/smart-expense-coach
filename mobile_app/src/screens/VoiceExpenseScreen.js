@@ -319,7 +319,9 @@ export default function VoiceExpenseScreen({ navigation }) {
 
         const parsed = parseExpenseFromSpeech(spoken);
 
-        if (data.action === 'log_expenses' || data.expense || data.expense_id || (parsed && parsed.amount > 0)) {
+        if (data.action === 'save_note') {
+          setChatReply(data.message || 'Note saved successfully!');
+        } else if (data.action === 'log_expenses' || data.expense || data.expense_id || (parsed && parsed.amount > 0)) {
           const srvExp = data.expense || {};
           const finalAmt = (typeof srvExp.amount === 'number' && srvExp.amount > 0)
             ? srvExp.amount
@@ -392,7 +394,9 @@ export default function VoiceExpenseScreen({ navigation }) {
 
         const parsed = parseExpenseFromSpeech(spoken);
 
-        if (data.action === 'log_expenses' || data.expense || data.expense_id || (parsed && parsed.amount > 0)) {
+        if (data.action === 'save_note') {
+          setChatReply(data.message || 'Note saved successfully!');
+        } else if (data.action === 'log_expenses' || data.expense || data.expense_id || (parsed && parsed.amount > 0)) {
           const srvExp = data.expense || {};
           const finalAmt = (typeof srvExp.amount === 'number' && srvExp.amount > 0)
             ? srvExp.amount

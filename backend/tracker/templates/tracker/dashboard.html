@@ -292,6 +292,7 @@
               {% else %}
               <div class="pd-wa-cta-wrap">
                 <a href="https://wa.me/917379053923?text=Link%20{{ user_phone }}" target="_blank" rel="noopener"
+                  onclick="return openOneTapWaLink(event, '{{ user_phone|escapejs }}')"
                   class="pd-wa-cta">
                   Link WhatsApp Bot
                 </a>
@@ -407,6 +408,7 @@
           </div>
         </div>
         <a href="https://wa.me/917379053923?text=Link%20{{ user_phone }}" target="_blank" class="tip-refresh"
+          onclick="return openOneTapWaLink(event, '{{ user_phone|escapejs }}')"
           style="text-decoration: none; border-color: #25D366; color: #16A34A;">Link WhatsApp</a>
       </div>
 
@@ -766,6 +768,8 @@
         {% csrf_token %}
         <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" type="number"
             name="amount" id="edit-exp-amt" min="1" step="0.01" required></div>
+        <div class="form-group"><label class="form-label">Note / Merchant</label><input class="form-input" type="text"
+            name="description" id="edit-exp-desc" maxlength="255" placeholder="e.g. Zomato lunch, Metro card"></div>
         <div class="form-row">
           <div class="form-group"><label class="form-label">Category</label>
             <select class="form-select" name="category" id="edit-exp-cat" required>
@@ -843,7 +847,11 @@
           type="button">✕</button></div>
       <div class="form-group">
         <label class="form-label">Group Name</label>
-        <input class="form-input" id="split-name" placeholder="e.g. Goa Trip, Office Lunch" maxlength="100">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" id="split-name" placeholder="e.g. Goa Trip, Office Lunch" maxlength="100">
+          <button type="button" class="ftag" style="white-space:nowrap;" onclick="estimateSplitBudget()">✨ AI Estimate</button>
+        </div>
+        <div id="split-estimate-box" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:12px;color:var(--text2);line-height:1.45;"></div>
       </div>
       <div class="form-group">
         <label class="form-label">Members (one per line)</label>
@@ -1033,13 +1041,13 @@
 
     let expenses = [
       /*{% for exp in expenses %}*/
-      { id: '{{ exp.id }}', amount: Number('{{ exp.amount|default:0 }}'), cat: '{{ exp.category|lower }}', date: '{{ exp.date|date:"Y-m-d" }}', note: '{{ exp.get_title|default:""|escapejs }}' },
+      { id: '{{ exp.id }}', amount: Number('{{ exp.amount|default:0 }}'), cat: '{{ exp.category|lower|escapejs }}', date: '{{ exp.date|date:"Y-m-d" }}', note: '{{ exp.description|default:""|escapejs }}' },
       /*{% endfor %}*/
     ];
 
     let bills = [
       /*{% for sub in upcoming_subs %}*/
-      { id: '{{ sub.id }}', name: '{{ sub.name|default:sub.category|escapejs }}', amount: Number('{{ sub.amount|default:0 }}'), due: '{{ sub.next_billing_date|date:"Y-m-d" }}', cat: '{{ sub.category|lower }}' },
+      { id: '{{ sub.id }}', name: '{{ sub.name|default:sub.category|escapejs }}', amount: Number('{{ sub.amount|default:0 }}'), due: '{{ sub.next_billing_date|date:"Y-m-d" }}', cat: '{{ sub.category|lower|escapejs }}' },
       /*{% endfor %}*/
     ];
 
@@ -1050,13 +1058,18 @@
     ];
 
     let budget = Number('{{ budget|default:20000 }}');
-    // Try getting total directly from backend if available for accuracy, else fallback to JS sum.
     const backendTotalSpent = Number('{{ total_spent|default:0 }}');
+    const ACTUAL_ALL_TOTAL = Number('{{ actual_all_total|default:0 }}');
+    const BUDGET_CYCLE_START_DAY = Number('{{ budget_cycle_start_day|default:1 }}') || 1;
 
     let activeFilter = 'month';
     let activeCatFilter = 'all';
+    let selectedTxnIds = new Set();
+    let historyOverrideExpenses = null;
     let darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
-    let xp = 1240, level = 7, streak = 5;
+    let xp = Number('{{ request.user.profile.xp|default:0 }}') || 0;
+    let level = Number('{{ request.user.profile.level|default:1 }}') || 1;
+    let streak = Number('{{ request.user.profile.streak|default:0 }}') || 0;
     let aiOpen = false, aiTyping = false, aiHistory = [], lastMsg = '';
     let profileOpen = false;
 
@@ -1134,15 +1147,58 @@
 
     function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
     function fmtD(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }); }
-    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
     function getCsrf() { return CSRF_TOKEN; }
+
+    async function openOneTapWaLink(evt, phone) {
+      if (phone && String(phone).trim()) return true;
+      if (evt) evt.preventDefault();
+      try {
+        const res = await fetch('/api/generate-wa-link-code/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() }
+        });
+        const data = await res.json();
+        if (res.ok && data.code) {
+          window.open('https://wa.me/917379053923?text=' + encodeURIComponent('link ' + data.code), '_blank');
+          return false;
+        }
+      } catch (e) {}
+      const modal = document.getElementById('wa-link-modal');
+      if (modal) modal.style.display = 'flex';
+      return false;
+    }
+
+    function getCycleRange(refDate) {
+      const startDay = Math.min(Math.max(BUDGET_CYCLE_START_DAY, 1), 28);
+      const y = refDate.getFullYear(), m = refDate.getMonth(), d = refDate.getDate();
+      let start, end;
+      if (d >= startDay) {
+        start = new Date(y, m, startDay);
+        end = new Date(y, m + 1, startDay);
+        end.setDate(end.getDate() - 1);
+      } else {
+        start = new Date(y, m - 1, startDay);
+        end = new Date(y, m, startDay);
+        end.setDate(end.getDate() - 1);
+      }
+      start.setHours(0, 0, 0, 0);
+      end.setHours(23, 59, 59, 999);
+      return { start, end };
+    }
 
     function getFiltered() {
       const now = new Date();
-      return expenses.filter(e => {
+      const sourceList = (activeFilter === 'month' || !historyOverrideExpenses) ? expenses : historyOverrideExpenses;
+      return sourceList.filter(e => {
         const d = new Date(e.date + 'T00:00:00');
-        if (activeFilter === 'week') { const w = new Date(now); w.setDate(now.getDate() - 7); return d >= w; }
-        if (activeFilter === 'month') { return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }
+        if (activeFilter === 'week') { const w = new Date(now); w.setDate(now.getDate() - 7); w.setHours(0, 0, 0, 0); return d >= w; }
+        if (activeFilter === 'month') {
+          const { start, end } = getCycleRange(now);
+          return d >= start && d <= end;
+        }
         return true;
       });
     }
@@ -1153,6 +1209,7 @@
     function setFilter(f, el) {
       activeFilter = f;
       activeChartIdx = null;
+      if (f !== 'all') historyOverrideExpenses = null;
       document.querySelectorAll('.tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-period') === f || t === el);
       });
@@ -1160,10 +1217,12 @@
     }
 
     function openEditExpense(id) {
-      const exp = expenses.find(e => String(e.id) === String(id));
+      const exp = (historyOverrideExpenses || expenses).find(e => String(e.id) === String(id)) || expenses.find(e => String(e.id) === String(id));
       if (!exp) return;
       document.getElementById('edit-exp-form').action = URL_EDIT_EXP + id + '/';
       document.getElementById('edit-exp-amt').value = exp.amount;
+      const descEl = document.getElementById('edit-exp-desc');
+      if (descEl) descEl.value = exp.note || '';
       document.getElementById('edit-exp-cat').value = exp.cat;
       document.getElementById('edit-exp-date').value = exp.date;
       openModal('editExpModal');
@@ -1217,8 +1276,9 @@
       const f = getFiltered();
       let total = 0;
 
-      // Use backend database sum if looking at all time for max accuracy
-      if (activeFilter === 'all' && backendTotalSpent > 0 && f.length === expenses.length) {
+      if (activeFilter === 'all' && ACTUAL_ALL_TOTAL > 0 && !historyOverrideExpenses) {
+        total = ACTUAL_ALL_TOTAL;
+      } else if (activeFilter === 'month' && backendTotalSpent > 0 && !historyOverrideExpenses) {
         total = backendTotalSpent;
       } else {
         total = f.reduce((s, e) => s + e.amount, 0);
@@ -1273,18 +1333,20 @@
         let offset = 0;
         donutSvg.innerHTML = '<circle cx="60" cy="60" r="44" fill="none" stroke="var(--surface3)" stroke-width="16"/>' +
           sorted.slice(0, 6).map(([cat, amt]) => {
+            const safeCat = esc(cat);
             const frac = total > 0 ? amt / total : 0;
             const dash = Math.max(frac * C - 3, 2);
-            const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COLORS[cat] || '#2563EB'}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)" style="cursor:pointer;transition:opacity 0.2s;" onclick="showInsight('${cat}')"/>`;
+            const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COLORS[cat] || '#2563EB'}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)" style="cursor:pointer;transition:opacity 0.2s;" onclick="showInsight('${safeCat}')"/>`;
             offset += frac * C;
             return seg;
           }).join('');
       }
 
       el.innerHTML = sorted.slice(0, 5).map(([cat, amt]) => {
+        const safeCat = esc(cat);
         const pct = total > 0 ? Math.round(amt / total * 100) : 0;
-        return `<div class="cat-item" onclick="showInsight('${cat}')" id="ci-${cat}">
-      <span class="cat-name"><span class="cat-dot" style="background:${COLORS[cat] || '#2563EB'}"></span>${cat.charAt(0).toUpperCase() + cat.slice(1)}</span>
+        return `<div class="cat-item" onclick="showInsight('${safeCat}')" id="ci-${safeCat}">
+      <span class="cat-name"><span class="cat-dot" style="background:${COLORS[cat] || '#2563EB'}"></span>${safeCat.charAt(0).toUpperCase() + safeCat.slice(1)}</span>
       <span class="cat-amt">${fmt(amt)} <span class="cat-pct">(${pct}%)</span></span>
     </div>`;
       }).join('');
@@ -1408,26 +1470,36 @@
 
     function renderFilterTags() {
       const cats = [...new Set(getFiltered().map(e => e.cat))];
-      document.getElementById('filter-tags').innerHTML = ['all', ...cats].map(c =>
-        `<button class="ftag ${activeCatFilter === c ? 'active' : ''}" onclick="setCatFilter('${c}')">${c === 'all' ? 'All 📋' : ICONS[c] + ' ' + c.charAt(0).toUpperCase() + c.slice(1)}</button>`
-      ).join('');
+      document.getElementById('filter-tags').innerHTML = ['all', ...cats].map(c => {
+        const safeC = esc(c);
+        return `<button class="ftag ${activeCatFilter === c ? 'active' : ''}" onclick="setCatFilter('${safeC}')">${c === 'all' ? 'All 📋' : (ICONS[c] || '📦') + ' ' + safeC.charAt(0).toUpperCase() + safeC.slice(1)}</button>`;
+      }).join('');
     }
 
-    // ✅ HISTORY FETCHER
+    // ✅ HISTORY FETCHER (without overwriting Overview expenses array)
     async function fetchHistory(val) {
-      if (!val) return;
+      if (!val) {
+        historyOverrideExpenses = null;
+        renderFilterTags();
+        renderTxns();
+        return;
+      }
       const [year, month] = val.split('-');
       try {
         const res = await fetch(`/api/transactions-history/?month=${month}&year=${year}`);
         const data = await res.json();
-        expenses = data.transactions.map(t => ({
+        historyOverrideExpenses = (data.transactions || []).map(t => ({
           id: t.id,
-          cat: t.category,
+          cat: String(t.category || 'other').toLowerCase(),
           amount: parseFloat(t.amount),
           date: t.date,
           icon: t.icon || '📦',
           note: t.description || ''
         }));
+        activeFilter = 'all';
+        document.querySelectorAll('.tab').forEach(t => {
+          t.classList.toggle('active', t.getAttribute('data-period') === 'all');
+        });
         document.getElementById('search-input').value = '';
         renderFilterTags();
         renderTxns();
@@ -1482,23 +1554,28 @@
       if (countLabel) countLabel.textContent = `Showing ${f.length} transaction${f.length !== 1 ? 's' : ''}`;
       if (scrollHint) scrollHint.style.display = f.length > 8 ? 'flex' : 'none';
 
-      if (!f.length) { el.innerHTML = '<div class="empty-workspace" style="margin:18px;width:auto;"><div class="ew-icon">🧾</div><div class="ew-title">No matching transactions</div><div class="ew-sub">Try clearing your search or logging a new expense above.</div><button class="ew-cta" type="button" onclick="openModal(\'addModal\')">+ Add Expense</button></div>'; return; }
-      el.innerHTML = [...f].sort((a, b) => new Date(b.date) - new Date(a.date)).map(e =>
-        `<div class="txn-item">
-      <div class="txn-col-main">
+      if (!f.length) { el.innerHTML = '<div class="empty-workspace" style="margin:18px;width:auto;"><div class="ew-icon">🧾</div><div class="ew-title">No matching transactions</div><div class="ew-sub">Try clearing your search or logging a new expense above.</div><button class="ew-cta" type="button" onclick="openModal(\'addModal\')">+ Add Expense</button></div>'; updateBulkDeleteBar(); return; }
+      el.innerHTML = [...f].sort((a, b) => new Date(b.date) - new Date(a.date)).map(e => {
+        const safeCat = esc(e.cat);
+        const safeId = esc(e.id);
+        const checked = selectedTxnIds.has(String(e.id)) ? 'checked' : '';
+        return `<div class="txn-item">
+      <div class="txn-col-main" style="display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" class="txn-bulk-cb" data-id="${safeId}" ${checked} onchange="toggleTxnSelect('${safeId}', this.checked)" aria-label="Select transaction" style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;">
         <div class="txn-icon" style="background:${COLORS[e.cat] || '#2563EB'}18">${ICONS[e.cat] || '📦'}</div>
         <div class="txn-info">
-          <div class="txn-cat">${e.cat.charAt(0).toUpperCase() + e.cat.slice(1)}${e.note ? ` <span class="txn-note">· ${esc(e.note)}</span>` : ''}</div>
+          <div class="txn-cat">${safeCat.charAt(0).toUpperCase() + safeCat.slice(1)}${e.note ? ` <span class="txn-note">· ${esc(e.note)}</span>` : ''}</div>
         </div>
       </div>
       <div class="txn-col-date">${fmtD(e.date)}</div>
       <div class="txn-col-amt">${fmt(e.amount)}</div>
       <div class="txn-col-act">
-        <button class="txn-edit" onclick="openEditExpense('${e.id}')" title="Edit expense" aria-label="Edit expense">✎</button>
-        <button class="txn-del" onclick="deleteExpense('${e.id}')" title="Delete expense" aria-label="Delete expense">✕</button>
+        <button class="txn-edit" onclick="openEditExpense('${safeId}')" title="Edit expense" aria-label="Edit expense">✎</button>
+        <button class="txn-del" onclick="deleteExpense('${safeId}')" title="Delete expense" aria-label="Delete expense">✕</button>
       </div>
-    </div>`
-      ).join('');
+    </div>`;
+      }).join('');
+      updateBulkDeleteBar();
     }
 
     function renderBills() {
@@ -1986,11 +2063,8 @@
     }
 
     let activeGoalId = null;
-    function openAddSavings(id) {
-      activeGoalId = id;
-      document.getElementById('addSavingsAmount').value = '';
-      openModal('addSavingsModal');
-    }
+    function openAddSavings(id) { addToGoal(id); }
+    function addSavings() { return submitAddToGoal(); }
 
     function addToGoal(id) {
       activeGoalId = id;
@@ -2147,12 +2221,63 @@
       }
     }
 
+    function updateBulkDeleteBar() {
+      const bar = document.getElementById('bulk-delete-bar');
+      const cntEl = document.getElementById('bulk-selected-count');
+      if (!bar) return;
+      if (selectedTxnIds.size > 0) {
+        bar.style.display = 'flex';
+        if (cntEl) cntEl.textContent = `${selectedTxnIds.size} selected`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+    function toggleTxnSelect(id, checked) {
+      if (checked) selectedTxnIds.add(String(id));
+      else selectedTxnIds.delete(String(id));
+      updateBulkDeleteBar();
+    }
+    function clearTxnSelection() {
+      selectedTxnIds.clear();
+      document.querySelectorAll('.txn-bulk-cb').forEach(cb => { cb.checked = false; });
+      updateBulkDeleteBar();
+    }
+    async function bulkDeleteSelected() {
+      const ids = Array.from(selectedTxnIds).map(Number).filter(n => !isNaN(n));
+      if (!ids.length) return;
+      if (!confirm(`Delete ${ids.length} selected expense(s)?`)) return;
+      try {
+        const res = await fetch('/bulk-delete/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+          body: JSON.stringify({ ids })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message || `${data.deleted} deleted`, 'success');
+          selectedTxnIds.clear();
+          expenses = expenses.filter(e => !ids.includes(Number(e.id)));
+          if (historyOverrideExpenses) {
+            historyOverrideExpenses = historyOverrideExpenses.filter(e => !ids.includes(Number(e.id)));
+          }
+          render();
+        } else {
+          showToast(data.error || 'Bulk delete failed', 'error');
+        }
+      } catch (e) {
+        showToast('Network error', 'error');
+      }
+    }
+
     async function viewSplitSummary(id) {
       try {
         const res = await fetch(`/api/splits/${id}/summary/`);
         if (res.ok) {
           const data = await res.json();
-          let html = `<div style="padding:15px;background:var(--bg3);border-radius:12px;margin-bottom:15px;">`;
+          const nameEl = document.getElementById('summary-group-name');
+          if (nameEl) nameEl.textContent = `🔄 ${data.group_name}`;
+
+          let html = `<div style="padding:15px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;margin-bottom:15px;">`;
           html += `<div style="color:var(--text2);margin-bottom:15px;font-size:14px;">Total Group Expense: <b style="color:var(--text);">₹${data.total}</b> (₹${data.per_person} per person)</div>`;
 
           html += `<div style="margin-bottom:15px;">`;
@@ -2169,10 +2294,19 @@
           } else {
             html += `<div style="font-size:12px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;letter-spacing:0.05em;">Who owes whom</div>`;
             data.settlements.forEach(s => {
-              html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2);align-items:center;">
+              html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);align-items:center;">
             <span style="font-size:14px;"><b>${esc(s.from)}</b> owes <b>${esc(s.to)}</b></span>
             <span style="color:var(--red);font-weight:700;font-family:var(--mono);">₹${s.amount}</span>
           </div>`;
+            });
+          }
+          if (Array.isArray(data.expenses) && data.expenses.length) {
+            html += `<div style="font-size:11px;text-transform:uppercase;color:var(--text3);margin:14px 0 8px;letter-spacing:0.05em;">Logged Bills</div>`;
+            data.expenses.forEach(exp => {
+              html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12.5px;">
+                <span><b>${esc(exp.description)}</b> <span style="color:var(--text3);">(${esc(exp.paid_by)})</span></span>
+                <span style="display:flex;align-items:center;gap:8px;"><b style="font-family:var(--mono);">₹${exp.amount}</b><button type="button" onclick="deleteSplitExpense(${id}, ${exp.id})" style="border:none;background:transparent;color:var(--red);cursor:pointer;font-weight:700;" title="Delete split item">✕</button></span>
+              </div>`;
             });
           }
           html += `</div>`;
@@ -2187,6 +2321,24 @@
           openModal('splitSummaryModal');
         }
       } catch (err) {
+        showToast('Network error', 'error');
+      }
+    }
+
+    async function deleteSplitExpense(groupId, expenseId) {
+      if (!confirm('Delete this split bill item?')) return;
+      try {
+        const res = await fetch(`/api/splits/${groupId}/delete-expense/${expenseId}/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrf() }
+        });
+        if (res.ok) {
+          showToast('Split expense removed 🗑️', 'success');
+          location.reload();
+        } else {
+          showToast('Could not delete expense item', 'error');
+        }
+      } catch (e) {
         showToast('Network error', 'error');
       }
     }
@@ -2240,6 +2392,127 @@
     // ── INITIAL RENDER ────────────────────────────────────────────────────
     render();
     fetchDailyTip();
+    loadWebHeatmap();
+    loadWebHabitWarnings();
+
+    async function loadWebHeatmap() {
+      const grid = document.getElementById('web-heatmap-grid');
+      if (!grid) return;
+      try {
+        const res = await fetch('/api/heatmap/');
+        if (!res.ok) return;
+        const data = await res.json();
+        const weeks = data.weeks || [];
+        const colors = ['var(--surface3)', 'rgba(59,130,246,0.28)', 'rgba(59,130,246,0.52)', 'rgba(59,130,246,0.78)', '#2563eb'];
+        grid.innerHTML = weeks.slice(-26).map(w => `
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            ${w.map(day => `<span title="${esc(day.date)}: ${fmt(day.total)}" style="width:10px;height:10px;border-radius:2px;background:${colors[day.level || 0]};display:block;"></span>`).join('')}
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function loadWebHabitWarnings() {
+      const box = document.getElementById('web-habit-warnings');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/habit-warnings/');
+        if (!res.ok) { box.textContent = 'No habit warnings yet.'; return; }
+        const data = await res.json();
+        const list = data.warnings || [];
+        if (!list.length) {
+          box.innerHTML = '<span style="color:var(--green);font-weight:600;">✅ Spending habits look steady and balanced!</span>';
+          return;
+        }
+        box.innerHTML = list.map(w => `<div style="padding:7px 0;border-bottom:1px dashed var(--border);">${esc(w.icon || '⚠️')} ${esc(w.message)}</div>`).join('');
+      } catch (e) {
+        box.textContent = 'Could not load habit warnings.';
+      }
+    }
+
+    async function runWebAffordabilitySim() {
+      const name = (document.getElementById('sim-item-name')?.value || '').trim() || 'Item';
+      const amount = parseFloat(document.getElementById('sim-item-amt')?.value || '0');
+      const box = document.getElementById('sim-result-box');
+      if (!amount || amount <= 0) return showToast('Enter a valid amount to simulate', 'error');
+      const btn = document.getElementById('sim-run-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/affordability-simulator/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+          body: JSON.stringify({ item_name: name, amount })
+        });
+        const data = await res.json();
+        if (res.ok && box) {
+          box.style.display = 'block';
+          const verdictColor = data.can_afford ? 'var(--green)' : 'var(--red)';
+          box.innerHTML = `<div style="font-weight:700;color:${verdictColor};margin-bottom:4px;">${esc(data.verdict || (data.can_afford ? 'Affordable ✅' : 'Stretch ⚠️'))}</div><div>${esc(data.advice || data.message || '')}</div>`;
+        } else {
+          showToast(data.error || 'Simulation failed', 'error');
+        }
+      } catch (e) {
+        showToast('Network error', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function checkGoalProjection() {
+      const val = parseFloat(document.getElementById('goal-proj-input')?.value || '0');
+      const out = document.getElementById('goal-proj-result');
+      if (!val || val <= 0) return showToast('Enter a target amount', 'error');
+      try {
+        const res = await fetch(`/api/savings-projection/?goal=${encodeURIComponent(val)}`);
+        const data = await res.json();
+        if (out) out.textContent = data.message || (data.months_needed ? `~${data.months_needed} months (${data.target_date})` : 'Reduce spending to project');
+      } catch (e) {}
+    }
+
+    async function uploadWebProfilePhoto(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('photo', file);
+      try {
+        const res = await fetch('/api/profile/upload-photo/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrf() },
+          body: fd
+        });
+        const data = await res.json();
+        if (res.ok && data.profile_picture) {
+          const av = document.getElementById('set-avatar-letter');
+          if (av) av.innerHTML = `<img src="${esc(data.profile_picture)}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
+          showToast('Profile photo updated! 📷', 'success');
+        } else {
+          showToast(data.error || 'Photo upload failed', 'error');
+        }
+      } catch (e) {
+        showToast('Network error uploading photo', 'error');
+      }
+    }
+
+    async function estimateSplitBudget() {
+      const name = (document.getElementById('split-name')?.value || '').trim();
+      const members = (document.getElementById('split-members')?.value || '').split('\n').map(m => m.trim()).filter(Boolean);
+      const box = document.getElementById('split-estimate-box');
+      if (!name) return showToast('Enter group name first', 'error');
+      if (box) { box.style.display = 'block'; box.textContent = '✨ Calculating AI estimate...'; }
+      try {
+        const res = await fetch('/api/splits/estimate/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+          body: JSON.stringify({ name, members_count: Math.max(members.length, 2) })
+        });
+        const data = await res.json();
+        if (res.ok && box) {
+          box.textContent = data.advice || data.estimate_text || `Estimated group budget: ₹${data.estimated_total || '—'}`;
+        }
+      } catch (e) {
+        if (box) box.textContent = 'Could not fetch estimate.';
+      }
+    }
 
     // ── REAL-TIME POLLING ─────────────────────────────────────────────────
     let currentLatestId = Number('{{ global_latest_expense_id|default:0 }}') || 0;
@@ -2355,7 +2628,7 @@
         if (data.notes && data.notes.length > 0) {
           list.innerHTML = data.notes.map(note => `
                 <div class="note-card">
-                    <div class="note-content">${note.text.replace(/\n/g, '<br>')}</div>
+                    <div class="note-content">${esc(note.text).replace(/\n/g, '<br>')}</div>
                     <div class="note-footer">
                         <span><span style="font-size:14px; margin-right:4px;">🗓️</span> ${new Date(note.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                         <button class="note-del-btn" onclick="deleteNote(${note.id})">Delete</button>

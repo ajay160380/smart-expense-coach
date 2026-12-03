@@ -48,8 +48,9 @@ class UserProfile(models.Model):
     auto_capture_enabled = models.BooleanField(default=False)
     timezone_name = models.CharField(max_length=50, default='Asia/Kolkata')
 
-    # --- Verification ---
+    # --- Verification & Token Activity ---
     email_verified = models.BooleanField(default=False)
+    last_token_activity = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.user.username} - {self.phone_number}"
@@ -142,6 +143,7 @@ class Expense(models.Model):
     client_txn_id = models.CharField(max_length=100, blank=True, null=True, db_index=True)
     is_reviewed = models.BooleanField(default=True)
     dedupe_hash = models.CharField(max_length=64, blank=True, null=True, db_index=True)
+    receipt_b64 = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(default=timezone.now, null=True, blank=True, db_index=True)
 
     def __str__(self):

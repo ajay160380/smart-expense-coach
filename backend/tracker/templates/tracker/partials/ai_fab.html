@@ -70,7 +70,8 @@ function addFabUserMsg(text) {
   const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   const div = document.createElement('div');
   div.className = 'ai-msg user';
-  div.innerHTML = `<div class="ai-bubble">${text.replace(/</g,'&lt;')}</div><div class="ai-time">${now}</div>`;
+  const safe = String(text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  div.innerHTML = `<div class="ai-bubble">${safe}</div><div class="ai-time">${now}</div>`;
   document.getElementById('fab-ai-msgs').appendChild(div);
   scrollFabMsgs();
 }
@@ -79,7 +80,8 @@ function addFabBotMsg(text) {
   const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   const div = document.createElement('div');
   div.className = 'ai-msg bot';
-  div.innerHTML = `<div class="ai-bubble">${text.replace(/</g,'&lt;').replace(/\\n/g,'<br>')}</div><div class="ai-time">${now}</div>`;
+  const safe = String(text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+  div.innerHTML = `<div class="ai-bubble">${safe}</div><div class="ai-time">${now}</div>`;
   document.getElementById('fab-ai-msgs').appendChild(div);
   scrollFabMsgs();
   fabAiHistory.push({role:'assistant',content:text});

@@ -119,8 +119,9 @@ urlpatterns = [
     # Custom history for any month
     path('api/transactions-history/',  views.api_transactions_history, name='api_transactions_history'),
 
-    # All subscriptions as JSON
-    path('api/subscriptions/',         views.api_subscriptions,    name='api_subscriptions'),
+    # All subscriptions as JSON (GET / POST / DELETE) & delete endpoint
+    path('api/subscriptions/',                  views.api_subscriptions,        name='api_subscriptions'),
+    path('api/subscriptions/<int:pk>/delete/',  views.api_delete_subscription, name='api_delete_subscription'),
 
     # Savings projection — GET ?goal=50000
     path('api/savings-projection/',    views.api_savings_projection, name='api_savings_projection'),

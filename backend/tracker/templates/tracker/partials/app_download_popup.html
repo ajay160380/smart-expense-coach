@@ -733,13 +733,20 @@
     if (snoozeUntil && Date.now() < snoozeUntil) shouldSkip = true;
   } catch (e) {}
 
+  function openIfNoModalConflict() {
+    if (document.querySelector('.overlay.open, #wa-link-modal.open')) {
+      return;
+    }
+    openPopup();
+  }
+
   if (!shouldSkip) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', function () {
-        setTimeout(openPopup, DELAY_MS);
+        setTimeout(openIfNoModalConflict, DELAY_MS);
       });
     } else {
-      setTimeout(openPopup, DELAY_MS);
+      setTimeout(openIfNoModalConflict, DELAY_MS);
     }
   }
 })();

@@ -37,18 +37,40 @@ export default function AnalyticsScreen({ navigation }) {
   const { isDark, colors } = useTheme();
   const [period, setPeriod] = useState('month');
   const [analytics, setAnalytics] = useState(null);
+  const [heatmapWeeks, setHeatmapWeeks] = useState([]);
+  const [habitWarning, setHabitWarning] = useState('');
+  const [habitLoading, setHabitLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchAnalytics = async () => {
     try {
-      const res = await api.get(`/analytics/?period=${period}`);
-      setAnalytics(res.data);
+      const [res, hmRes] = await Promise.allSettled([
+        api.get(`/analytics/?period=${period}`),
+        api.get('/api/heatmap/'),
+      ]);
+      if (res.status === 'fulfilled') setAnalytics(res.value.data);
+      if (hmRes.status === 'fulfilled' && Array.isArray(hmRes.value.data?.weeks)) {
+        setHeatmapWeeks(hmRes.value.data.weeks.slice(-16));
+      }
     } catch (error) {
       console.error('Analytics fetch error:', error);
     } finally {
       setLoading(false);
       setRefreshing(false);
+    }
+  };
+
+  const fetchHabitWarning = async () => {
+    if (habitLoading) return;
+    setHabitLoading(true);
+    try {
+      const res = await api.get('/api/habit-warnings/');
+      setHabitWarning(res.data?.warning || 'No habit alert right now.');
+    } catch (e) {
+      setHabitWarning('Could not load AI habit insights right now.');
+    } finally {
+      setHabitLoading(false);
     }
   };
 
@@ -129,13 +151,17 @@ export default function AnalyticsScreen({ navigation }) {
 
       {/* ── Top Header with Back Button ── */}
       <View style={[styles.header, isDark && { backgroundColor: colors.bg }]}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={[styles.backBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="chevron-back" size={22} color={isDark ? colors.textPrimary : "#1F2937"} />
-        </TouchableOpacity>
+        {navigation.canGoBack() ? (
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[styles.backBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="chevron-back" size={22} color={isDark ? colors.textPrimary : "#1F2937"} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 38 }} />
+        )}
         <Text style={[styles.headerTitle, isDark && { color: colors.textPrimary }]}>Total Expenses</Text>
         <View style={{ width: 38 }} />
       </View>
@@ -395,6 +421,59 @@ export default function AnalyticsScreen({ navigation }) {
               </View>
             </View>
           ) : null}
+
+          {/* ── 16-Week Spending Heatmap ── */}
+          {heatmapWeeks.length > 0 && (
+            <View style={{ marginTop: 14 }}>
+              <SectionHeader title="Spending Activity Heatmap" />
+              <View style={[styles.whiteCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View style={{ flexDirection: 'row', gap: 4 }}>
+                    {heatmapWeeks.map((week, wIdx) => (
+                      <View key={wIdx} style={{ gap: 4 }}>
+                        {week.map((day, dIdx) => {
+                          const lvlColors = isDark
+                            ? ['#1E293B', '#1E3A8A', '#2563EB', '#3B82F6', '#60A5FA']
+                            : ['#F1F5F9', '#DBEAFE', '#93C5FD', '#3B82F6', '#1D4ED8'];
+                          return (
+                            <View
+                              key={dIdx}
+                              style={{
+                                width: 14,
+                                height: 14,
+                                borderRadius: 3,
+                                backgroundColor: lvlColors[Math.min(4, Math.max(0, day.level || 0))],
+                              }}
+                            />
+                          );
+                        })}
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
+                <Text style={{ fontSize: 11, color: isDark ? colors.textMuted : '#64748B', marginTop: 8 }}>
+                  Recent 16 weeks intensity (lighter = ₹0, deeper blue = higher daily spend)
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* ── AI Habit Warnings ── */}
+          <View style={{ marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <SectionHeader title="AI Habit Pattern Check" />
+              <TouchableOpacity onPress={fetchHabitWarning} disabled={habitLoading}>
+                <Text style={{ color: '#2563EB', fontWeight: '700', fontSize: 12.5 }}>
+                  {habitLoading ? 'Analyzing...' : (habitWarning ? 'Refresh' : 'Check Habits ✨')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {habitWarning ? (
+              <View style={[styles.aiReportCard, isDark && { backgroundColor: colors.surface, borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
+                <Text style={[styles.aiReportText, isDark && { color: colors.textPrimary }]}>{habitWarning}</Text>
+              </View>
+            ) : null}
+          </View>
 
           <View style={{ height: 60 }} />
         </ScrollView>

@@ -646,7 +646,7 @@
                         </span>
                     </button>
                     
-                    <a href="#" onclick="if(document.getElementById('expenseModal')) { document.getElementById('expenseModal').style.display='flex'; return false; }" class="nav-pill-cta">
+                    <a href="{% url 'dashboard' %}#overview" onclick="if(typeof switchTab==='function'){switchTab('overview');if(typeof openAddModal==='function'){setTimeout(openAddModal,80);}return false;}" class="nav-pill-cta">
                         + Add Expense
                     </a>
                     
@@ -675,13 +675,13 @@
                             <a href="{% url 'my_splits_view' %}" class="dropdown-item">
                                 ✈️ Trips & Splits
                             </a>
-                            <a href="{% url 'dashboard' %}#bills-list" class="dropdown-item">
-                                🔄 Subscriptions & Bills
+                            <a href="{% url 'dashboard' %}#overview" class="dropdown-item">
+                                🔄 Subscriptions &amp; Bills
                             </a>
-                            <a href="{% url 'dashboard' %}#savings-list" class="dropdown-item">
+                            <a href="{% url 'dashboard' %}#notepad_goals" class="dropdown-item">
                                 💰 Savings Goals
                             </a>
-                            <a href="{% url 'dashboard' %}" class="dropdown-item">
+                            <a href="{% url 'dashboard' %}#settings" class="dropdown-item">
                                 ⚙️ Settings
                             </a>
                             <a href="{% url 'download_apk' %}" class="dropdown-item" download>
@@ -753,7 +753,12 @@
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
             const icons = {success:'✅', error:'❌', info:'ℹ️'};
-            toast.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${message}</span>`;
+            const icoSpan = document.createElement('span');
+            icoSpan.textContent = icons[type] || 'ℹ️';
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = String(message ?? '');
+            toast.appendChild(icoSpan);
+            toast.appendChild(msgSpan);
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.animation = 'toastOut .3s ease forwards';

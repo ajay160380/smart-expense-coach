@@ -1117,8 +1117,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const SHARE_TOKEN = "{{ group.share_token }}";
-    const PUBLIC_URL = "{{ public_url }}";
+    const SHARE_TOKEN = "{{ group.share_token|escapejs }}";
+    const PUBLIC_URL = "{{ public_url|escapejs }}";
+    const GROUP_NAME = "{{ group.name|escapejs }}";
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -1174,10 +1175,10 @@
     }
 
     function shareGroup() {
-      const text = `🏖️ *{{ group.name }}* hisaab is live on Expense Tracker!\nCheck balances, settle via UPI, or add expenses here:\n${window.location.href}`;
+      const text = `🏖️ *${GROUP_NAME}* hisaab is live on Expense Tracker!\nCheck balances, settle via UPI, or add expenses here:\n${window.location.href}`;
       if (navigator.share) {
         navigator.share({
-          title: '{{ group.name }} — Split Hisaab | Expense Tracker',
+          title: `${GROUP_NAME} — Split Hisaab | Expense Tracker`,
           text: text,
           url: window.location.href
         }).catch(() => {});

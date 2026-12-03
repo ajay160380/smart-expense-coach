@@ -6,9 +6,13 @@ and strict idempotency logging.
 """
 
 from datetime import date, timedelta
+import logging
+from django.db import IntegrityError
 from django.utils import timezone
 from .models import UserProfile, Expense, DailyNotificationLog
 from .views import calculate_daily_budget
+
+logger = logging.getLogger(__name__)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TEMPLATES REPOSITORY (At least 10 per situation and tone)
@@ -206,23 +210,25 @@ def send_morning_budget_push_to_user(user, target_date=None) -> bool:
     if not profile or not profile.morning_budget_push or not profile.fcm_token:
         return False
 
-    # Idempotency check
-    if DailyNotificationLog.objects.filter(user=user, notification_type='morning', target_date=target_date).exists():
+    msg = build_morning_message(user, target_date)
+    try:
+        log_entry, created = DailyNotificationLog.objects.get_or_create(
+            user=user,
+            notification_type='morning',
+            target_date=target_date,
+            defaults={"details": {"message": msg}}
+        )
+    except IntegrityError:
+        return False
+    if not created:
         return False
 
-    msg = build_morning_message(user, target_date)
     from .fcm_utils import send_push_notification
     try:
         send_push_notification(profile.fcm_token, "Good Morning! Aaj Ka Budget ☀️", msg, data={"type": "daily_budget"})
     except Exception as e:
-        print(f"Warning sending morning push: {e}")
+        logger.warning("Warning sending morning push: %s", e)
 
-    DailyNotificationLog.objects.create(
-        user=user,
-        notification_type='morning',
-        target_date=target_date,
-        details={"message": msg}
-    )
     return True
 
 
@@ -235,24 +241,26 @@ def send_night_summary_push_to_user(user, target_date=None) -> bool:
     if not profile or not profile.nightly_summary or not profile.fcm_token:
         return False
 
-    # Idempotency check
-    if DailyNotificationLog.objects.filter(user=user, notification_type='night', target_date=target_date).exists():
-        return False
-
     msg, status = build_night_message(user, target_date)
     title = "Aaj Ka Kharch Summary 🌙" if status != "over" else "Aaj Ka Budget Alert 🚨"
+    try:
+        log_entry, created = DailyNotificationLog.objects.get_or_create(
+            user=user,
+            notification_type='night',
+            target_date=target_date,
+            defaults={"details": {"message": msg, "status": status}}
+        )
+    except IntegrityError:
+        return False
+    if not created:
+        return False
+
     from .fcm_utils import send_push_notification
     try:
         send_push_notification(profile.fcm_token, title, msg, data={"type": "nightly_summary"})
     except Exception as e:
-        print(f"Warning sending night push: {e}")
+        logger.warning("Warning sending night push: %s", e)
 
-    DailyNotificationLog.objects.create(
-        user=user,
-        notification_type='night',
-        target_date=target_date,
-        details={"message": msg, "status": status}
-    )
     return True
 
 
@@ -501,41 +509,49 @@ def check_web_due_notifications(user) -> dict:
 
     if profile.morning_budget_push:
         target_m = _parse_hhmm(profile.morning_push_time, 8, 0)
-        if current_minutes >= target_m and not DailyNotificationLog.objects.filter(
-            user=user, notification_type='morning', target_date=local_date
-        ).exists():
+        if current_minutes >= target_m:
             msg = build_morning_message(user, local_date)
             title = "Good Morning! Aaj Ka Budget ☀️"
-            if profile.fcm_token:
-                try:
-                    from .fcm_utils import send_push_notification
-                    send_push_notification(profile.fcm_token, title, msg, data={"type": "daily_budget"})
-                except Exception:
-                    pass
-            DailyNotificationLog.objects.create(
-                user=user, notification_type='morning', target_date=local_date,
-                details={"message": msg, "tone": tone, "channel": "web"}
-            )
-            due_alerts.append({"type": "morning", "title": title, "message": msg, "tone": tone})
+            try:
+                _, created = DailyNotificationLog.objects.get_or_create(
+                    user=user,
+                    notification_type='morning',
+                    target_date=local_date,
+                    defaults={"details": {"message": msg, "tone": tone, "channel": "web"}}
+                )
+            except IntegrityError:
+                created = False
+            if created:
+                if profile.fcm_token:
+                    try:
+                        from .fcm_utils import send_push_notification
+                        send_push_notification(profile.fcm_token, title, msg, data={"type": "daily_budget"})
+                    except Exception as e:
+                        logger.warning("Morning web FCM push warning: %s", e)
+                due_alerts.append({"type": "morning", "title": title, "message": msg, "tone": tone})
 
     if profile.nightly_summary:
         target_n = _parse_hhmm(profile.nightly_push_time, 22, 0)
-        if current_minutes >= target_n and not DailyNotificationLog.objects.filter(
-            user=user, notification_type='night', target_date=local_date
-        ).exists():
+        if current_minutes >= target_n:
             msg, status = build_night_message(user, local_date)
             title = "Aaj Ka Kharch Summary 🌙" if status != "over" else "Aaj Ka Budget Alert 🚨"
-            if profile.fcm_token:
-                try:
-                    from .fcm_utils import send_push_notification
-                    send_push_notification(profile.fcm_token, title, msg, data={"type": "nightly_summary"})
-                except Exception:
-                    pass
-            DailyNotificationLog.objects.create(
-                user=user, notification_type='night', target_date=local_date,
-                details={"message": msg, "status": status, "tone": tone, "channel": "web"}
-            )
-            due_alerts.append({"type": "night", "title": title, "message": msg, "tone": tone})
+            try:
+                _, created = DailyNotificationLog.objects.get_or_create(
+                    user=user,
+                    notification_type='night',
+                    target_date=local_date,
+                    defaults={"details": {"message": msg, "status": status, "tone": tone, "channel": "web"}}
+                )
+            except IntegrityError:
+                created = False
+            if created:
+                if profile.fcm_token:
+                    try:
+                        from .fcm_utils import send_push_notification
+                        send_push_notification(profile.fcm_token, title, msg, data={"type": "nightly_summary"})
+                    except Exception as e:
+                        logger.warning("Nightly web FCM push warning: %s", e)
+                due_alerts.append({"type": "night", "title": title, "message": msg, "tone": tone})
 
     recent_qs = DailyNotificationLog.objects.filter(user=user).order_by('-sent_at')[:6]
     recent_logs = []

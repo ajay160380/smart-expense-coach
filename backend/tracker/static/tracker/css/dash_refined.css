@@ -2578,7 +2578,11 @@ html[data-theme="dark"] .set-icon-tile--cyan {
     }
 
     .ai-fab {
-        display: none;
+        display: flex;
+        bottom: 18px;
+        right: 16px;
+        width: 48px;
+        height: 48px;
     }
 }
 
@@ -5189,11 +5193,19 @@ html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(4) {
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
     }
 
-    .rail-logout {
+    .rail-logout,
+    .rail-bottom > .rail-btn {
         width: 34px !important;
         height: 34px !important;
         flex-shrink: 0 !important;
         margin: 0 !important;
+    }
+
+    .rail-bottom {
+        padding-top: 0 !important;
+        border-top: none !important;
+        margin-top: 0 !important;
+        gap: 6px !important;
     }
 
     .dash-stage {

@@ -4,7 +4,8 @@
   "description": "WhatsApp Bot for Expense Tracker",
   "main": "bot.js",
   "scripts": {
-    "start": "node bot.js"
+    "start": "node bot.js",
+    "check": "node --check bot.js && node --check postgresAuthState.js"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc14",

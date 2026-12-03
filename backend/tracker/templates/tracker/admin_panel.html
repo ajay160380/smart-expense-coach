@@ -238,12 +238,14 @@
 
         <div class="dash-top-actions">
           <a href="{% url 'dashboard' %}" class="voice-pill-btn" style="text-decoration:none;">← Back to Dashboard</a>
-          <button type="button" class="icon-square-btn"
-            onclick="(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('dash_ui_mode','light');}else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('dash_ui_mode','dark');}})()"
+          <button type="button" class="icon-square-btn" id="admin-theme-btn"
+            onclick="(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('dash_ui_mode','light');}else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('dash_ui_mode','dark');}var i=document.getElementById('admin-theme-icon');if(i){var nd=document.documentElement.getAttribute('data-theme')==='dark';i.innerHTML=nd?'<svg width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><circle cx=\'12\' cy=\'12\' r=\'4\'/><path d=\'M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41\'/></svg>':'<svg width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><path d=\'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\'/></svg>';}})()"
             title="Toggle Theme" aria-label="Toggle Theme">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
+            <span id="admin-theme-icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
           </button>
         </div>
       </header>
@@ -389,6 +391,21 @@
         </div>
       </div>
 
+      <!-- OPS: DB BACKUPS & PUSH BROADCAST -->
+      <div class="fin-card" style="margin-bottom:18px;">
+        <div class="card-head-row" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="card-title-lg">System Operations (Backups &amp; Push)</div>
+            <div class="card-sub-sm">Trigger encrypted DB backup or dispatch FCM update push to mobile devices</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="add-pill-btn" onclick="adminTriggerBackup()">💾 Trigger DB Backup</button>
+            <button type="button" class="voice-pill-btn" onclick="adminTriggerTestPush()">🔔 Send Update Push</button>
+          </div>
+        </div>
+        <div id="admin-ops-status" style="margin-top:10px;font-size:13px;color:var(--text2);"></div>
+      </div>
+
       <!-- SUPPORT & CONTACT INQUIRIES -->
       <div class="fin-card">
         <div class="card-head-row">
@@ -431,6 +448,51 @@
     </div>
   </div>
 
+  <script>
+    function getAdminCsrf() {
+      const m = document.cookie.match(/csrftoken=([\w-]+)/);
+      return m ? m[1] : '';
+    }
+    async function loadAdminBackups() {
+      const box = document.getElementById('admin-ops-status');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/backups/');
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.backups)) {
+          box.textContent = data.backups.length
+            ? `Available backups (${data.backups.length}): ` + data.backups.slice(0, 3).map(b => b.filename || b).join(', ')
+            : 'No backups found yet.';
+        }
+      } catch (e) {}
+    }
+    async function adminTriggerBackup() {
+      const box = document.getElementById('admin-ops-status');
+      if (box) box.textContent = 'Running DB backup...';
+      try {
+        const res = await fetch('/api/admin/trigger-backup/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getAdminCsrf() }
+        });
+        const data = await res.json();
+        if (box) box.textContent = data.message || data.error || 'Backup completed.';
+      } catch (e) { if (box) box.textContent = 'Backup request failed.'; }
+    }
+    async function adminTriggerTestPush() {
+      const box = document.getElementById('admin-ops-status');
+      if (!confirm('Send update push notification to all registered FCM tokens?')) return;
+      if (box) box.textContent = 'Sending FCM push...';
+      try {
+        const res = await fetch('/api/trigger-test-push/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getAdminCsrf() }
+        });
+        const data = await res.json();
+        if (box) box.textContent = data.messages_sent !== undefined ? `Push sent to ${data.messages_sent} device(s).` : (data.error || 'Done');
+      } catch (e) { if (box) box.textContent = 'Push request failed.'; }
+    }
+    loadAdminBackups();
+  </script>
 </body>
 
 </html>

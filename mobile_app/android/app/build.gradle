@@ -109,10 +109,20 @@ android {
             keyPassword 'android'
         }
         release {
-            storeFile file('release.keystore')
-            storePassword 'paisamitra123'
-            keyAlias 'releasekey'
-            keyPassword 'paisamitra123'
+            def envStorePwd = System.getenv("RELEASE_STORE_PASSWORD") ?: findProperty("RELEASE_STORE_PASSWORD")
+            def envKeyPwd = System.getenv("RELEASE_KEY_PASSWORD") ?: findProperty("RELEASE_KEY_PASSWORD")
+            def envKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: findProperty("RELEASE_KEY_ALIAS") ?: 'releasekey'
+            if (envStorePwd && envKeyPwd && file('release.keystore').exists()) {
+                storeFile file('release.keystore')
+                storePassword envStorePwd
+                keyAlias envKeyAlias
+                keyPassword envKeyPwd
+            } else {
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
             v1SigningEnabled true
             v2SigningEnabled true
         }

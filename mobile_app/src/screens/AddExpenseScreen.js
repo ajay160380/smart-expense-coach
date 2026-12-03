@@ -28,12 +28,14 @@ import { useFocusEffect } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../api/config';
 import { sanitizeInput, sanitizeAmount } from '../utils/auth';
 import { validateAmount } from '../utils/validation';
 import { formatApiError } from '../utils/errors';
 import analytics from '../utils/analytics';
-import { addExpenseOfflineFirst, deleteExpenseOfflineFirst } from '../utils/offlineSync';
+import { addExpenseOfflineFirst, editExpenseOfflineFirst, deleteExpenseOfflineFirst } from '../utils/offlineSync';
 import { COLORS, RADIUS, SHADOW } from '../utils/theme';
 import { useTheme } from '../theme/ThemeContext';
 
@@ -75,7 +77,7 @@ export default function AddExpenseScreen({ route, navigation }) {
   );
   const [expDate, setExpDate] = useState(expense.date ? expense.date.split('T')[0] : TODAY);
   const [loading, setLoading] = useState(false);
-  const [receiptImage, setReceiptImage] = useState(expense.receipt_image || null);
+  const [receiptImage, setReceiptImage] = useState(expense.receipt_b64 || expense.receipt_image || null);
 
   const handlePickReceipt = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -185,12 +187,27 @@ export default function AddExpenseScreen({ route, navigation }) {
 
     setLoading(true);
     try {
+      let receiptB64 = '';
+      if (receiptImage) {
+        if (receiptImage.startsWith('data:image/')) {
+          receiptB64 = receiptImage.length <= 1500000 ? receiptImage : '';
+        } else if (receiptImage.startsWith('file://') || receiptImage.startsWith('content://')) {
+          try {
+            const b64 = await FileSystem.readAsStringAsync(receiptImage, { encoding: 'base64' });
+            if (b64 && b64.length <= 1400000) {
+              receiptB64 = `data:image/jpeg;base64,${b64}`;
+            }
+          } catch (e) {}
+        }
+      }
+
       const payload = {
         amount: parseFloat(cleanAmount),
         category: category,
         description: sanitizeInput(description),
         date: expDate || TODAY,
         receipt_image: receiptImage || null,
+        ...(receiptB64 ? { receipt_b64: receiptB64 } : {}),
       };
 
       if (receiptImage) {
@@ -200,8 +217,7 @@ export default function AddExpenseScreen({ route, navigation }) {
       }
 
       if (isEdit) {
-        await api.post(`/api/edit-expense/${expense.id}/`, payload);
-        DeviceEventEmitter.emit('EXPENSE_UPDATED');
+        await editExpenseOfflineFirst(expense.id, payload);
       } else {
         await addExpenseOfflineFirst(payload);
       }

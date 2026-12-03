@@ -26,6 +26,7 @@ import {
   DeviceEventEmitter,
   NativeModules,
   AppState,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,11 +34,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import * as Updates from 'expo-updates';
+import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CURRENT_APP_VERSION } from '../utils/versionCheck';
 
 import api, { BASE_URL } from '../api/config';
-import { clearAuthData } from '../utils/auth';
+import { clearAuthData, getToken } from '../utils/auth';
 import { COLORS } from '../utils/theme';
 import { useTheme } from '../theme/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
@@ -65,10 +68,11 @@ export default function ProfileScreen({ navigation }) {
   const [cachedStats, setCachedStats] = useState(null);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const userPhone = profile?.phone_number || profile?.whatsapp_number || '';
   const cleanPhone = String(userPhone).replace(/\D/g, '');
-  const isAdmin = cleanPhone.endsWith('7905398965') || profile?.is_admin === true;
+  const isAdmin = profile?.is_admin === true || cleanPhone === '917905398965' || cleanPhone === '7905398965';
 
   // Email verification modal states
   const [verifyModalVisible, setVerifyModalVisible] = useState(false);
@@ -152,6 +156,49 @@ export default function ProfileScreen({ navigation }) {
   const handleDeleteAccount = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setDeleteModalVisible(true);
+  };
+
+  const handleUploadProfilePhoto = async () => {
+    if (uploadingPhoto) return;
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+      });
+      if (res.canceled || !res.assets?.length) return;
+      setUploadingPhoto(true);
+      const token = await getToken();
+      const up = await FileSystem.uploadAsync(
+        `${BASE_URL}/api/profile/upload-photo/`,
+        res.assets[0].uri,
+        {
+          httpMethod: 'POST',
+          uploadType: 1,
+          fieldName: 'photo',
+          mimeType: 'image/jpeg',
+          headers: {
+            ...(token ? { Authorization: `Token ${token}` } : {}),
+            Accept: 'application/json',
+          },
+        }
+      );
+      let parsed = {};
+      try { parsed = JSON.parse(up.body); } catch (e) {}
+      if (up.status >= 200 && up.status < 300 && parsed.profile_picture) {
+        const nextProf = { ...(profile || {}), profile_picture: parsed.profile_picture, profile_picture_b64: parsed.profile_picture };
+        setProfile(nextProf);
+        await AsyncStorage.setItem('user_profile', JSON.stringify(nextProf));
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        Alert.alert('Upload Failed', parsed.error || 'Could not update profile picture.');
+      }
+    } catch (e) {
+      Alert.alert('Upload Failed', 'Could not upload profile photo. Please try again.');
+    } finally {
+      setUploadingPhoto(false);
+    }
   };
 
   const handleSendEmailVerification = async (targetEmail = null) => {
@@ -432,19 +479,30 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.profileCard, isDark && styles.profileCardDark]}>
             {/* Top Identity Block */}
             <View style={styles.profileMainRow}>
-              <View style={styles.avatarWrap}>
-                <LinearGradient
-                  colors={['#2563EB', '#1D4ED8', '#1E40AF']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.avatarGradient}
-                >
-                  <Text style={styles.avatarLetter}>{initialLetter}</Text>
-                </LinearGradient>
+              <TouchableOpacity onPress={handleUploadProfilePhoto} activeOpacity={0.8} style={styles.avatarWrap}>
+                {profile?.profile_picture_b64 || profile?.profile_picture ? (
+                  <Image
+                    source={{ uri: profile.profile_picture_b64 || profile.profile_picture }}
+                    style={{ width: 56, height: 56, borderRadius: 28 }}
+                  />
+                ) : (
+                  <LinearGradient
+                    colors={['#2563EB', '#1D4ED8', '#1E40AF']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.avatarGradient}
+                  >
+                    <Text style={styles.avatarLetter}>{initialLetter}</Text>
+                  </LinearGradient>
+                )}
                 <View style={styles.verifiedDot}>
-                  <Ionicons name="checkmark" size={10} color="#FFFFFF" />
+                  {uploadingPhoto ? (
+                    <ActivityIndicator size={8} color="#FFFFFF" />
+                  ) : (
+                    <Ionicons name="camera" size={9} color="#FFFFFF" />
+                  )}
                 </View>
-              </View>
+              </TouchableOpacity>
 
               <View style={styles.profileInfoCol}>
                 <Text style={[styles.profileFullName, isDark && { color: '#FFFFFF' }]} numberOfLines={1}>

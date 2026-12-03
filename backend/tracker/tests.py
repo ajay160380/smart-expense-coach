@@ -336,12 +336,23 @@ class BusinessLogicAndValidationTests(TestCase):
             response_text="Expense ₹500 recorded."
         )
 
-        res = self.client.post('/api/voice-expense/', {
+        # Unauthenticated request without X-Internal-Secret must be rejected (even if message_id exists)
+        unauth_res = self.client.post('/api/voice-expense/', {
             'phone': sender,
             'text': '500 petrol',
             'message_id': provider_msg_id,
             'sender_id': sender
         }, content_type='application/json')
+        self.assertEqual(unauth_res.status_code, 401)
+
+        from django.conf import settings as dj_settings
+        with self.settings(INTERNAL_BOT_SECRET='test-internal-bot-secret'):
+            res = self.client.post('/api/voice-expense/', {
+                'phone': sender,
+                'text': '500 petrol',
+                'message_id': provider_msg_id,
+                'sender_id': sender
+            }, content_type='application/json', HTTP_X_INTERNAL_SECRET='test-internal-bot-secret')
 
         self.assertEqual(res.status_code, 200)
         data = res.json()
@@ -513,6 +524,97 @@ class RecentFixesRegressionTests(TestCase):
         self.assertContains(res, 'function openModal')
         html = res.content.decode()
         self.assertNotRegex(html, r'<script[^>]*>\s*<script')
+
+
+class AuditHardeningAndParityTests(TestCase):
+    """Regression suite for audit security hardening and API/mobile parity fixes."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username="audituser", password="StrongPass123!")
+        UserProfile.objects.create(user=self.user, phone_number="919888777666", monthly_budget=30000)
+        self.token, _ = Token.objects.get_or_create(user=self.user)
+        self.auth_header = {"HTTP_AUTHORIZATION": f"Token {self.token.key}"}
+
+    def test_google_login_rejects_unverified_client_profile_fallback(self):
+        res = self.client.post(
+            '/api/auth/google/',
+            data={
+                'id_token': 'forged-invalid-token',
+                'client_profile': {'email': 'victim@example.com', 'name': 'Victim'},
+            },
+            content_type='application/json',
+        )
+        self.assertIn(res.status_code, (400, 401))
+        self.assertFalse(User.objects.filter(email='victim@example.com').exists())
+
+    def test_delete_account_rejects_sentinel_strings_and_requires_real_verification(self):
+        res = self.client.post(
+            '/api/auth/delete-account/',
+            data={'confirmation': 'DELETE', 'otp': 'DELETE'},
+            content_type='application/json',
+            **self.auth_header,
+        )
+        self.assertIn(res.status_code, (400, 403))
+        self.assertTrue(User.objects.filter(id=self.user.id).exists())
+
+    def test_send_delete_account_otp_does_not_leak_plaintext_otp(self):
+        res = self.client.post('/api/auth/send-delete-account-otp/', **self.auth_header)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertNotIn('otp', data)
+
+    def test_subscriptions_create_and_delete_endpoints(self):
+        next_bill = (timezone.localdate() + timedelta(days=5)).isoformat()
+        create_res = self.client.post(
+            '/api/subscriptions/',
+            data={
+                'name': 'Netflix 4K',
+                'amount': 649,
+                'category': 'entertainment',
+                'next_billing_date': next_bill,
+            },
+            content_type='application/json',
+            **self.auth_header,
+        )
+        self.assertEqual(create_res.status_code, 201)
+        sub_id = create_res.json()['subscription']['id']
+        self.assertEqual(create_res.json()['subscription']['name'], 'Netflix 4K')
+
+        list_res = self.client.get('/api/subscriptions/', **self.auth_header)
+        self.assertEqual(list_res.status_code, 200)
+        subs = list_res.json()['subscriptions']
+        self.assertTrue(any(s['id'] == sub_id and s['name'] == 'Netflix 4K' and 'is_overdue' in s for s in subs))
+
+        del_res = self.client.post(f'/api/subscriptions/{sub_id}/delete/', **self.auth_header)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertFalse(Subscription.objects.filter(id=sub_id).exists())
+
+    def test_quick_add_persists_receipt_b64_and_updates_edit(self):
+        b64_img = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD'
+        add_res = self.client.post(
+            '/api/quick-add/',
+            data={
+                'amount': 250,
+                'category': 'food',
+                'description': 'Receipt Coffee',
+                'receipt_b64': b64_img,
+            },
+            content_type='application/json',
+            **self.auth_header,
+        )
+        self.assertEqual(add_res.status_code, 201)
+        exp_id = add_res.json()['expense_id']
+        exp = Expense.objects.get(id=exp_id)
+        self.assertEqual(exp.receipt_b64, b64_img)
+
+    def test_voice_expense_unauthenticated_bot_secret_rejected(self):
+        res = self.client.post(
+            '/api/voice-expense/',
+            data={'text': '100 chai', 'whatsapp_number': '919888777666', 'whatsapp_msg_id': 'msg_bad'},
+            content_type='application/json',
+        )
+        self.assertIn(res.status_code, (401, 403))
 
 
 # Import baseline characterization test suite

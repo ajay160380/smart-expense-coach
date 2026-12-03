@@ -8,6 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DeviceEventEmitter } from 'react-native';
 import api from '../api/config';
+import { getToken } from './auth';
 
 const MUTATION_QUEUE_KEY = '@offline_mutation_queue_v1';
 const DASHBOARD_CACHE_KEY = 'dashboard_cache';
@@ -73,7 +74,11 @@ async function applyOptimisticAdd(expenseItem) {
       if (isToday) {
         cache.stats.spent_today = (parseFloat(cache.stats.spent_today) || 0) + amt;
       }
-      cache.stats.tx_count = (parseInt(cache.stats.tx_count, 10) || 0) + 1;
+      cache.stats.transaction_count = (parseInt(cache.stats.transaction_count, 10) || 0) + 1;
+      const budgetNum = parseFloat(cache.stats.budget) || 0;
+      if (budgetNum > 0) {
+        cache.stats.budget_percent = Math.min((cache.stats.total_spent / budgetNum) * 100, 100);
+      }
 
       // Update recent expenses list
       const recents = Array.isArray(cache.stats.recent_expenses) ? cache.stats.recent_expenses : [];
@@ -124,7 +129,11 @@ async function applyOptimisticDelete(expenseId) {
         if (deletedWasToday) {
           cache.stats.spent_today = Math.max(0, (parseFloat(cache.stats.spent_today) || 0) - deletedAmt);
         }
-        cache.stats.tx_count = Math.max(0, (parseInt(cache.stats.tx_count, 10) || 1) - 1);
+        cache.stats.transaction_count = Math.max(0, (parseInt(cache.stats.transaction_count, 10) || 1) - 1);
+        const budgetNum = parseFloat(cache.stats.budget) || 0;
+        if (budgetNum > 0) {
+          cache.stats.budget_percent = Math.min((cache.stats.total_spent / budgetNum) * 100, 100);
+        }
       }
     }
 
@@ -223,11 +232,44 @@ export async function deleteExpenseOfflineFirst(expenseId) {
 /**
  * Sequentially executes pending mutations in background with automatic retries and deduplication
  */
+export async function editExpenseOfflineFirst(expenseId, payload) {
+  if (!expenseId) return;
+  try {
+    const rawCache = await AsyncStorage.getItem(DASHBOARD_CACHE_KEY);
+    if (rawCache) {
+      const cache = JSON.parse(rawCache);
+      const patchItem = (list) => Array.isArray(list) ? list.map(it => (
+        String(it.id) === String(expenseId)
+          ? { ...it, ...payload, amount: parseFloat(payload.amount ?? it.amount), is_pending_sync: true }
+          : it
+      )) : [];
+      if (cache.stats?.recent_expenses) cache.stats.recent_expenses = patchItem(cache.stats.recent_expenses);
+      if (cache.recent) cache.recent = patchItem(cache.recent);
+      await AsyncStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(cache));
+    }
+  } catch (e) {}
+
+  DeviceEventEmitter.emit('EXPENSE_UPDATED');
+
+  const queue = await getMutationQueue();
+  queue.push({
+    id: expenseId,
+    type: 'EDIT',
+    payload,
+    attempts: 0,
+    queuedAt: Date.now(),
+  });
+  await saveMutationQueue(queue);
+  processMutationQueue().catch(() => {});
+}
+
 export async function processMutationQueue() {
   if (isSyncing) return;
   isSyncing = true;
 
   try {
+    const token = await getToken();
+    if (!token) return;
     let queue = await getMutationQueue();
     if (queue.length === 0) return;
 
@@ -240,7 +282,6 @@ export async function processMutationQueue() {
           if (res.status === 200 || res.status === 201) {
             const serverId = res.data?.expense_id;
             if (serverId) {
-              // Update local cache to replace temp client ID with permanent server ID
               const rawCache = await AsyncStorage.getItem(DASHBOARD_CACHE_KEY);
               if (rawCache) {
                 const cache = JSON.parse(rawCache);
@@ -258,12 +299,17 @@ export async function processMutationQueue() {
                 await AsyncStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(cache));
               }
             }
-            // Successfully processed, do not add to remainingQueue
             continue;
           }
+        } else if (mutation.type === 'EDIT') {
+          if (!String(mutation.id).startsWith('pm_')) {
+            await api.post(`/api/edit-expense/${mutation.id}/`, mutation.payload);
+          }
+          continue;
         } else if (mutation.type === 'DELETE') {
-          await api.post(`/api/delete-expense/${mutation.id}/`);
-          // Successfully processed
+          if (!String(mutation.id).startsWith('pm_')) {
+            await api.post(`/api/delete-expense/${mutation.id}/`);
+          }
           continue;
         }
       } catch (err) {

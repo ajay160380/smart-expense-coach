@@ -4,7 +4,19 @@
   <!-- 1. COMPACT IDENTITY & METRICS BAR -->
   <section class="set-profile-strip" aria-labelledby="set-identity-heading">
     <div class="set-p-left">
-      <div class="set-avatar-circle" id="set-avatar-letter">{{ request.user.username|slice:":1"|upper }}</div>
+      <div style="position:relative;">
+        <div class="set-avatar-circle" id="set-avatar-letter" style="overflow:hidden;">
+          {% if request.user.profile.profile_picture_b64 %}
+            <img src="{{ request.user.profile.profile_picture_b64 }}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">
+          {% elif request.user.profile.profile_picture %}
+            <img src="{{ request.user.profile.profile_picture.url }}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            {{ request.user.username|slice:":1"|upper }}
+          {% endif %}
+        </div>
+        <label for="set-avatar-file" title="Upload Profile Photo" style="position:absolute;bottom:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:2px solid var(--surface);">📷</label>
+        <input type="file" id="set-avatar-file" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="uploadWebProfilePhoto(this)">
+      </div>
       <div style="min-width:0;">
         <div class="set-p-title-row">
           <h2 id="set-identity-heading" class="set-p-name"><span id="set-full-name">{{ request.user.get_full_name|default:request.user.username|title }}</span></h2>
@@ -432,7 +444,7 @@
             </div>
           </div>
 
-          <a href="{% if whatsapp_linked %}https://wa.me/917379053923{% else %}https://wa.me/917379053923?text=Link%20{{ user_phone }}{% endif %}" target="_blank" rel="noopener" class="set-wa-btn" style="margin-top:18px;">
+          <a href="{% if whatsapp_linked %}https://wa.me/917379053923{% else %}https://wa.me/917379053923?text=Link%20{{ user_phone }}{% endif %}" target="_blank" rel="noopener" {% if not whatsapp_linked %}onclick="return openOneTapWaLink(event, '{{ user_phone|escapejs }}')"{% endif %} class="set-wa-btn" style="margin-top:18px;">
             {% if whatsapp_linked %}Open WhatsApp Bot →{% else %}Link WhatsApp Bot (1-Tap) →{% endif %}
           </a>
         </div>

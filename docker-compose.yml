@@ -15,6 +15,7 @@ services:
     environment:
       - PORT=8000
       - DEBUG=True
+      - BOT_URL=http://whatsapp_bot:3001
     restart: unless-stopped
 
   whatsapp_bot:
@@ -30,6 +31,8 @@ services:
       - .env
     environment:
       - PORT=3001
+      - HOST=0.0.0.0
+      - DJANGO_URL=http://web:8000
       - DJANGO_API_BASE=http://web:8000
     depends_on:
       - web

@@ -45,4 +45,49 @@
   </div>
 </div>
 
+<!-- Month-End Cashflow & Runway Forecaster + Impulse Simulator + Habit Warnings -->
+<div class="fin-card ai-coach-prompts-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+    <div>
+      <div class="card-title-lg" style="margin-bottom:2px;">Month-End Cashflow Forecast</div>
+      <div class="card-sub-sm">Burn rate, remaining runway &amp; projected cycle total</div>
+    </div>
+    <span class="ftag active" style="font-family:var(--font-mono);">{{ month_end_forecast.days_left|default:0 }}d left</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+    <div class="txn-kpi-box">
+      <span class="txn-kpi-lbl">Daily Burn Rate</span>
+      <strong class="txn-kpi-val">₹{{ month_end_forecast.daily_burn_rate|default:0|floatformat:0 }}</strong>
+    </div>
+    <div class="txn-kpi-box">
+      <span class="txn-kpi-lbl">Projected End</span>
+      <strong class="txn-kpi-val">₹{{ month_end_forecast.projected_month_total|default:0|floatformat:0 }}</strong>
+    </div>
+    <div class="txn-kpi-box">
+      <span class="txn-kpi-lbl">Cash Runway</span>
+      <strong class="txn-kpi-val">{% if month_end_forecast.runway_days != None %}{{ month_end_forecast.runway_days }}d{% else %}Safe{% endif %}</strong>
+    </div>
+  </div>
+  {% if month_end_forecast.forecast_message %}
+  <div style="margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.45;">{{ month_end_forecast.forecast_message }}</div>
+  {% endif %}
+</div>
+
+<div class="fin-card ai-coach-prompts-card">
+  <div class="card-title-lg" style="margin-bottom: 4px;">Can I Afford This? (Impulse Simulator)</div>
+  <div class="card-sub-sm" style="margin-bottom: 12px;">Simulate a planned purchase against your remaining budget before spending</div>
+  <div style="display:grid;grid-template-columns:1fr 120px auto;gap:8px;align-items:center;">
+    <input class="form-input" id="sim-item-name" placeholder="Item (e.g. Headphones, Trip)" maxlength="80">
+    <input class="form-input" id="sim-item-amt" type="number" min="1" placeholder="₹ Amount">
+    <button type="button" class="add-small-btn add-small-btn--lg" id="sim-run-btn" onclick="runWebAffordabilitySim()">Simulate</button>
+  </div>
+  <div id="sim-result-box" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);font-size:13px;line-height:1.5;"></div>
+</div>
+
+<div class="fin-card ai-coach-prompts-card" id="web-habit-card">
+  <div class="card-title-lg" style="margin-bottom:4px;">Smart Habit Warnings</div>
+  <div class="card-sub-sm" style="margin-bottom:10px;">Weekend spikes &amp; recurring category drift alerts</div>
+  <div id="web-habit-warnings" style="font-size:13px;color:var(--text2);">Analyzing spending habits...</div>
+</div>
+
 <div id="anomaly-container" class="anomaly-list"></div>

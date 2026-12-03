@@ -18,6 +18,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   Alert,
+  DeviceEventEmitter,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -37,15 +38,26 @@ export default function DeleteAccountModal({
 }) {
   const { isDark } = useTheme();
   const [confirmText, setConfirmText] = useState('');
+  const [verifyMode, setVerifyMode] = useState('otp'); // 'otp' | 'password'
+  const [otpCode, setOtpCode] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const inputRef = useRef(null);
 
-  const isConfirmed = confirmText.trim().toUpperCase() === 'DELETE';
+  const isConfirmed =
+    confirmText.trim().toUpperCase() === 'DELETE' &&
+    (verifyMode === 'otp' ? otpCode.trim().length === 6 : accountPassword.length >= 1);
 
   useEffect(() => {
     if (visible) {
       setConfirmText('');
+      setOtpCode('');
+      setAccountPassword('');
+      setOtpSent(false);
+      setSendingOtp(false);
       setErrorMessage('');
       setLoading(false);
       setTimeout(() => {
@@ -60,9 +72,43 @@ export default function DeleteAccountModal({
     if (errorMessage) setErrorMessage('');
   };
 
+  const handleSendDeleteOtp = async () => {
+    if (sendingOtp || loading) return;
+    setSendingOtp(true);
+    setErrorMessage('');
+    try {
+      const token = await getToken();
+      const res = await api.post(
+        '/api/auth/send-delete-account-otp/',
+        {},
+        { headers: token ? { Authorization: `Token ${token}` } : {}, timeout: 15000 }
+      );
+      setOtpSent(true);
+      Alert.alert(
+        'OTP Sent',
+        res.data?.message || 'A 6-digit verification code was sent to your registered WhatsApp / Email.'
+      );
+    } catch (err) {
+      const msg = formatApiError(err, 'Could not send deletion OTP. You can switch to Password verification.');
+      setErrorMessage(msg);
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
-    if (!isConfirmed) {
+    if (confirmText.trim().toUpperCase() !== 'DELETE') {
       setErrorMessage('Please type "DELETE" exactly to confirm.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    if (verifyMode === 'otp' && otpCode.trim().length !== 6) {
+      setErrorMessage('Please enter the 6-digit deletion OTP.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      return;
+    }
+    if (verifyMode === 'password' && !accountPassword) {
+      setErrorMessage('Please enter your account password.');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
@@ -75,12 +121,12 @@ export default function DeleteAccountModal({
       // 1. Get active token BEFORE clearing local auth
       const token = await getToken();
 
-      // 2. Call backend deletion API with explicit token
+      // 2. Call backend deletion API with verified OTP or Password
       await api.post(
         '/api/auth/delete-account/',
         {
           confirmation: 'DELETE',
-          otp: 'DELETE',
+          ...(verifyMode === 'otp' ? { otp: otpCode.trim() } : { password: accountPassword }),
         },
         {
           headers: token ? { Authorization: `Token ${token}` } : {},
@@ -92,11 +138,12 @@ export default function DeleteAccountModal({
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch (e) {}
 
-      // 3. Clear local auth and all storage
+      // 3. Clear local auth and notify root router
       await clearAuthData();
       try {
         await AsyncStorage.clear();
       } catch (e) {}
+      DeviceEventEmitter.emit('AUTH_STATE_CHANGED', false);
 
       onClose();
 
@@ -216,6 +263,93 @@ export default function DeleteAccountModal({
               editable={!loading}
             />
           </View>
+
+          {/* Identity Verification Method (OTP or Password) */}
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+            <TouchableOpacity
+              onPress={() => { setVerifyMode('otp'); setErrorMessage(''); }}
+              style={{
+                flex: 1,
+                paddingVertical: 8,
+                borderRadius: 10,
+                alignItems: 'center',
+                backgroundColor: verifyMode === 'otp' ? 'rgba(220,38,38,0.12)' : (isDark ? '#0F172A' : '#F1F5F9'),
+                borderWidth: 1,
+                borderColor: verifyMode === 'otp' ? '#DC2626' : 'transparent',
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '700', color: verifyMode === 'otp' ? '#DC2626' : (isDark ? '#94A3B8' : '#475569') }}>
+                Verify via OTP
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => { setVerifyMode('password'); setErrorMessage(''); }}
+              style={{
+                flex: 1,
+                paddingVertical: 8,
+                borderRadius: 10,
+                alignItems: 'center',
+                backgroundColor: verifyMode === 'password' ? 'rgba(220,38,38,0.12)' : (isDark ? '#0F172A' : '#F1F5F9'),
+                borderWidth: 1,
+                borderColor: verifyMode === 'password' ? '#DC2626' : 'transparent',
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '700', color: verifyMode === 'password' ? '#DC2626' : (isDark ? '#94A3B8' : '#475569') }}>
+                Verify via Password
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {verifyMode === 'otp' ? (
+            <View style={{ marginBottom: 12 }}>
+              <TouchableOpacity
+                onPress={handleSendDeleteOtp}
+                disabled={sendingOtp || loading}
+                style={{
+                  paddingVertical: 9,
+                  paddingHorizontal: 12,
+                  borderRadius: 10,
+                  backgroundColor: isDark ? '#0F172A' : '#FEF2F2',
+                  borderWidth: 1,
+                  borderColor: 'rgba(220,38,38,0.35)',
+                  alignItems: 'center',
+                  marginBottom: 8,
+                }}
+              >
+                <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#DC2626' }}>
+                  {sendingOtp ? 'Sending OTP...' : (otpSent ? 'Resend Deletion OTP' : 'Send 6-Digit Deletion OTP')}
+                </Text>
+              </TouchableOpacity>
+              <TextInput
+                style={[styles.textInput, isDark && styles.textInputDark, { marginTop: 0 }]}
+                placeholder="Enter 6-digit OTP"
+                placeholderTextColor={isDark ? '#475569' : '#CBD5E1'}
+                keyboardType="number-pad"
+                maxLength={6}
+                value={otpCode}
+                onChangeText={(val) => {
+                  setOtpCode(val.replace(/[^0-9]/g, ''));
+                  if (errorMessage) setErrorMessage('');
+                }}
+                editable={!loading}
+              />
+            </View>
+          ) : (
+            <View style={{ marginBottom: 12 }}>
+              <TextInput
+                style={[styles.textInput, isDark && styles.textInputDark, { marginTop: 0 }]}
+                placeholder="Enter your account password"
+                placeholderTextColor={isDark ? '#475569' : '#CBD5E1'}
+                secureTextEntry
+                value={accountPassword}
+                onChangeText={(val) => {
+                  setAccountPassword(val);
+                  if (errorMessage) setErrorMessage('');
+                }}
+                editable={!loading}
+              />
+            </View>
+          )}
 
           {/* Delete Danger Button */}
           <TouchableOpacity

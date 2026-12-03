@@ -254,21 +254,32 @@
         });
     }
     if (fbForm) {
+        const getCookie = (name) => {
+            const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : '';
+        };
         fbForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const txt = document.getElementById('feedbackText');
             if (!txt || !txt.value.trim()) return;
+            const csrfInput = fbForm.querySelector('input[name="csrfmiddlewaretoken"]');
+            const csrfToken = getCookie('csrftoken') || (csrfInput ? csrfInput.value : '');
             try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrfToken) headers['X-CSRFToken'] = csrfToken;
                 const res = await fetch('/api/submit-feedback/', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify({ text: txt.value.trim(), source: 'web' })
                 });
-                if (res.ok) {
+                const payload = await res.json().catch(() => ({}));
+                if (res.ok && payload.status !== 'error') {
                     fbStatus.textContent = 'Feedback logged. Thank you.';
                     txt.value = '';
-                } else {
+                } else if (res.status === 401) {
                     fbStatus.textContent = 'Sign in first to submit feedback directly.';
+                } else {
+                    fbStatus.textContent = payload.message || payload.error || 'Could not submit feedback.';
                 }
             } catch {
                 fbStatus.textContent = 'Network unreachable.';
