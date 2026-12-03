@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, Easing, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, Easing, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking, AppState } from 'react-native';
 import { Ionicons, MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -142,7 +142,7 @@ export default function DashboardScreen({ navigation, route }) {
             setTourModalVisible(true);
           }, 800);
         }
-      } catch (e) {}
+      } catch (e) { }
     };
     checkAndShowTour();
 
@@ -212,9 +212,9 @@ export default function DashboardScreen({ navigation, route }) {
           if (parsed.anom) setAnomalies(parsed.anom);
           if (parsed.goals) setGoals(parsed.goals);
           if (parsed.subs) setSubsData(parsed.subs);
-        } catch (e) {}
+        } catch (e) { }
       }
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -232,20 +232,36 @@ export default function DashboardScreen({ navigation, route }) {
       }
     }, 1100);
 
-    // Listen for expense created / edited / deleted to refresh instantly
+    // Listen for expense created / edited / deleted to refresh instantly (0ms cache hydration + live sync)
     const expSub = DeviceEventEmitter.addListener('EXPENSE_UPDATED', () => {
-      fetchDashboardData(false);
+      hydrateFromCache();
+      fetchDashboardData(false, true);
     });
 
     const userSub = DeviceEventEmitter.addListener('USERNAME_CHANGED', (newName) => {
       if (newName) setUsername(newName);
-      fetchDashboardData(false);
+      fetchDashboardData(false, true);
+    });
+
+    // Instantly sync when user switches back from WhatsApp or another app
+    let lastAppState = AppState.currentState;
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (lastAppState.match(/inactive|background/) && nextState === 'active') {
+        api.get('/api/summary-stats/').then(res => {
+          if (res.data && typeof res.data.total_spent !== 'undefined') {
+            setStats(res.data);
+          }
+        }).catch(() => {});
+        fetchDashboardData(false, true);
+      }
+      lastAppState = nextState;
     });
 
     return () => {
       sub.remove();
       expSub.remove();
       userSub.remove();
+      appStateSub.remove();
       clearTimeout(fallbackTimer);
     };
   }, [runEntranceAnimation, triggerLightUpAnimation]);
@@ -274,7 +290,7 @@ export default function DashboardScreen({ navigation, route }) {
           setTempActionDockKeys(parsed);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const saveActionDock = async (newKeys) => {
@@ -282,7 +298,7 @@ export default function DashboardScreen({ navigation, route }) {
     setTempActionDockKeys(newKeys);
     try {
       await AsyncStorage.setItem('custom_action_dock', JSON.stringify(newKeys));
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const toggleActionKey = (id) => {
@@ -334,14 +350,14 @@ export default function DashboardScreen({ navigation, route }) {
           setQuickShortcuts(parsed);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const saveQuickShortcuts = async (newList) => {
     setQuickShortcuts(newList);
     try {
       await AsyncStorage.setItem('custom_quick_shortcuts', JSON.stringify(newList));
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const handleDeleteShortcut = (id) => {
@@ -386,7 +402,7 @@ export default function DashboardScreen({ navigation, route }) {
       Alert.alert('Deposit Failed', 'Could not record quick savings. Please try again.');
       api.get('/api/savings-goals/').then(r => {
         if (r.data?.goals) setGoals(r.data.goals);
-      }).catch(() => {});
+      }).catch(() => { });
     } finally {
       setQuickSavingGoalId(null);
     }
@@ -502,14 +518,14 @@ export default function DashboardScreen({ navigation, route }) {
 
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (e) {}
+    } catch (e) { }
 
     // 1-Tap Instant UI Close & Optimistic Update
     setBudgetModalVisible(false);
     setStats(prev => prev ? ({ ...prev, monthly_budget: parsedBudget }) : prev);
 
     const parsedCycleDay = parseInt(newBudgetCycleDay, 10);
-    const payload = { 
+    const payload = {
       budget: parsedBudget,
       daily_budget_basis: dailyBudgetBasis,
       daily_budget_rollover: dailyBudgetRollover,
@@ -523,9 +539,9 @@ export default function DashboardScreen({ navigation, route }) {
       payload.monthly_income = null;
     }
     if (!isNaN(parsedCycleDay) && parsedCycleDay >= 1 && parsedCycleDay <= 28) {
-        payload.budget_cycle_start_day = parsedCycleDay;
+      payload.budget_cycle_start_day = parsedCycleDay;
     }
-    
+
     // Sync with backend asynchronously
     try {
       await api.post('/api/profile/', payload);
@@ -542,13 +558,13 @@ export default function DashboardScreen({ navigation, route }) {
       "Are you sure you want to delete this expense?",
       [
         { text: "Cancel", style: "cancel" },
-        { 
-          text: "Delete", 
+        {
+          text: "Delete",
           style: "destructive",
           onPress: async () => {
             try {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            } catch (e) {}
+            } catch (e) { }
             // Instant 0ms deletion from local state and cache, background sync with server
             setStats(prev => {
               if (!prev) return prev;
@@ -576,36 +592,39 @@ export default function DashboardScreen({ navigation, route }) {
   const isFetchingDashboardRef = useRef(false);
   const lastFetchDashboardTimeRef = useRef(0);
 
-  const fetchDashboardData = async (isInitialOrForce = false) => {
+  const hydrateFromCache = async () => {
+    try {
+      const cachedDashboard = await AsyncStorage.getItem('dashboard_cache');
+      if (cachedDashboard) {
+        const parsed = JSON.parse(cachedDashboard);
+        if (parsed.stats) setStats(parsed.stats);
+        if (parsed.tip) setDailyTip(parsed.tip);
+        if (parsed.comp) setComparison(parsed.comp);
+        if (parsed.anom) setAnomalies(parsed.anom);
+        if (parsed.goals) setGoals(parsed.goals);
+        if (parsed.subs) setSubsData(parsed.subs);
+        setLoading(false);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  const fetchDashboardData = async (isInitialOrForce = false, bypassThrottle = false) => {
     const now = Date.now();
     if (isFetchingDashboardRef.current) return;
-    if (!isInitialOrForce && now - lastFetchDashboardTimeRef.current < 2500) return;
+    if (!isInitialOrForce && !bypassThrottle && now - lastFetchDashboardTimeRef.current < 2500) return;
     isFetchingDashboardRef.current = true;
     lastFetchDashboardTimeRef.current = now;
     try {
       // ── 1. LOAD CACHED DATA IMMEDIATELY (Only on cold start initial render) ──
       if (isInitialOrForce) {
-        try {
-          const cachedDashboard = await AsyncStorage.getItem('dashboard_cache');
-          if (cachedDashboard) {
-            const parsed = JSON.parse(cachedDashboard);
-            if (parsed.stats) setStats(parsed.stats);
-            if (parsed.tip) setDailyTip(parsed.tip);
-            if (parsed.comp) setComparison(parsed.comp);
-            if (parsed.anom) setAnomalies(parsed.anom);
-            if (parsed.goals) setGoals(parsed.goals);
-            if (parsed.subs) setSubsData(parsed.subs);
-            setLoading(false);
-          } else {
-            setLoading(true);
-          }
-        } catch (cacheErr) {
-          setLoading(false);
-        }
+        const hasCache = await hydrateFromCache();
+        if (!hasCache) setLoading(true);
       }
 
       // ── 2. QUICK USER & PREFERENCES SYNC (Parallel) ──
-      getUsername().then(name => { if (name) setUsername(name); }).catch(() => {});
+      getUsername().then(name => { if (name) setUsername(name); }).catch(() => { });
       AsyncStorage.getItem('user_profile').then(cachedProfile => {
         if (cachedProfile) {
           const parsed = JSON.parse(cachedProfile);
@@ -613,7 +632,7 @@ export default function DashboardScreen({ navigation, route }) {
           if (parsed.full_name) setFullName(parsed.full_name);
           setUserProfile(parsed);
         }
-      }).catch(() => {});
+      }).catch(() => { });
 
       api.get('/api/profile/').then(res => {
         if (res.data) {
@@ -631,26 +650,26 @@ export default function DashboardScreen({ navigation, route }) {
           setUserProfile(fullData);
           AsyncStorage.setItem('user_profile', JSON.stringify(fullData));
         }
-      }).catch(() => {});
-      
+      }).catch(() => { });
+
       loadCustomShortcuts();
       loadCustomActionDock();
 
       AsyncStorage.getItem('dismiss_wa_banner').then(val => {
         if (val === 'true') setDismissWhatsAppBanner(true);
-      }).catch(() => {});
+      }).catch(() => { });
 
       AsyncStorage.getItem('shake_banner_dismissed').then(val => {
         if (val === 'true') setShakeBannerVisible(false);
-      }).catch(() => {});
+      }).catch(() => { });
 
       AsyncStorage.getItem('hide_micro_savings_widget').then(val => {
         if (val === 'true') setHideMicroSavingsWidget(true);
-      }).catch(() => {});
+      }).catch(() => { });
 
       AsyncStorage.getItem('hide_recurring_radar_widget').then(val => {
         if (val === 'true') setHideRecurringRadarWidget(true);
-      }).catch(() => {});
+      }).catch(() => { });
 
       const localHour = new Date().getHours();
       const localType = (localHour >= 18 || localHour < 5) ? 'night' : 'morning';
@@ -660,7 +679,7 @@ export default function DashboardScreen({ navigation, route }) {
         if (tipRes.data?.tip) {
           setDailyTip(tipRes.data.tip);
         }
-      }).catch(() => {});
+      }).catch(() => { });
 
       // ── 4. FETCH ALL DASHBOARD STATS IN SINGLE ATOMIC REQUEST (10x FASTER) ──
       let newStats = null, newComp = null, newAnom = [];
@@ -743,15 +762,15 @@ export default function DashboardScreen({ navigation, route }) {
           requestWidgetUpdate({
             widgetName: 'AddExpenseWidget',
             renderWidget: () => <AddExpenseWidget stats={liveStats} />,
-            widgetNotFound: () => {},
+            widgetNotFound: () => { },
           });
           requestWidgetUpdate({
             widgetName: 'WideExpenseWidget',
             renderWidget: () => <WideExpenseWidget stats={liveStats} />,
-            widgetNotFound: () => {},
+            widgetNotFound: () => { },
           });
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // ── 7. SCHEDULE AUTO SMART NOTIFICATIONS (1-2 PER DAY: MORNING & NIGHT) ──
       try {
@@ -761,7 +780,7 @@ export default function DashboardScreen({ navigation, route }) {
           safeDailySpend: safeLimit ? Math.round(Number(safeLimit)) : null,
           name: userProfile?.name || userProfile?.username,
         });
-      } catch (e) {}
+      } catch (e) { }
 
     } catch (error) {
       console.error('Dashboard fetch error:', error);
@@ -834,7 +853,7 @@ export default function DashboardScreen({ navigation, route }) {
             Linking.openURL(`https://wa.me/917379053923?text=${encodeURIComponent('Link ' + res.data.code)}`);
             return;
           }
-        } catch (e) {}
+        } catch (e) { }
         setWaLinkModalVisible(true);
         return;
       }
@@ -851,11 +870,11 @@ export default function DashboardScreen({ navigation, route }) {
       const authHeader = token ? `Token ${token}` : '';
       const url = `${BASE_URL}/api/export/${format}/`;
       const fileUri = `${FileSystem.cacheDirectory}ExpenseTracker_Report_${Date.now()}.${format}`;
-      
+
       const downloadRes = await FileSystem.downloadAsync(url, fileUri, {
         headers: authHeader ? { Authorization: authHeader } : {}
       });
-      
+
       if (downloadRes.status === 200) {
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {
@@ -1016,8 +1035,8 @@ export default function DashboardScreen({ navigation, route }) {
   const upcomingSubscriptions = (!subsData?.subscriptions || subsData.subscriptions.length === 0)
     ? []
     : [...subsData.subscriptions]
-        .sort((a, b) => a.days_until - b.days_until)
-        .slice(0, 3);
+      .sort((a, b) => a.days_until - b.days_until)
+      .slice(0, 3);
 
   return (
     <View style={styles.container}>
@@ -1060,1222 +1079,1222 @@ export default function DashboardScreen({ navigation, route }) {
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={styles.scrollContent}
-        onScroll={(e) => {
-          const offsetY = e.nativeEvent.contentOffset.y;
-          if (offsetY > 40 && !isScrolled) setIsScrolled(true);
-          else if (offsetY <= 40 && isScrolled) setIsScrolled(false);
-        }}
-        scrollEventThrottle={16}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" />}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* ── SLEEK OCEAN BLUE LOGO HEADER ── */}
-        <LinearGradient
-          colors={['#2563EB', '#1D4ED8', '#1E40AF']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[
-            styles.heroHeaderContainer,
-            { paddingTop: (insets.top > 0 ? insets.top : (Platform.OS === 'ios' ? 44 : 36)) + 12 }
-          ]}
+          onScroll={(e) => {
+            const offsetY = e.nativeEvent.contentOffset.y;
+            if (offsetY > 40 && !isScrolled) setIsScrolled(true);
+            else if (offsetY <= 40 && isScrolled) setIsScrolled(false);
+          }}
+          scrollEventThrottle={16}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" />}
+          showsVerticalScrollIndicator={false}
         >
-          {/* Subtle Ambient Radial Glows */}
-          <View style={styles.heroGlowCircle} />
+          {/* ── SLEEK OCEAN BLUE LOGO HEADER ── */}
+          <LinearGradient
+            colors={['#2563EB', '#1D4ED8', '#1E40AF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              styles.heroHeaderContainer,
+              { paddingTop: (insets.top > 0 ? insets.top : (Platform.OS === 'ios' ? 44 : 36)) + 12 }
+            ]}
+          >
+            {/* Subtle Ambient Radial Glows */}
+            <View style={styles.heroGlowCircle} />
 
-          {/* Top Bar: Avatar with Thumbs-up | Month Pill | Notification Bell */}
-          <Animated.View style={[styles.topHeaderRow, { opacity: animGreetingOpacity }]}>
-            {/* Left: Avatar with Badge */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Profile')}
-              style={styles.heroAvatarBtn}
-              activeOpacity={0.85}
-            >
-              <View style={styles.heroAvatarCircle}>
-                <Text style={styles.heroAvatarText}>
-                  {(fullName || username || 'A').charAt(0).toUpperCase()}
-                </Text>
-              </View>
-              <View style={styles.heroAvatarThumbBadge}>
-                <Text style={{ fontSize: 9 }}>👍</Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* Center: Month Dropdown Pill (e.g. "November 2026 ⌵") */}
-            <TouchableOpacity
-              onPress={openBudgetModal}
-              style={styles.heroMonthPill}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.heroMonthPillText}>
-                {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-              </Text>
-              <Ionicons name="chevron-down" size={12} color="#FFFFFF" style={{ marginLeft: 4 }} />
-            </TouchableOpacity>
-
-            {/* Right: Expense List / History Button */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate('History')}
-              style={styles.heroNotificationBtn}
-              activeOpacity={0.8}
-              accessibilityLabel="Transaction History"
-            >
-              <Ionicons name="receipt-outline" size={19} color="#FFFFFF" />
-            </TouchableOpacity>
-          </Animated.View>
-
-          {/* Centered Balance Block (Direct Match to User Screenshot) */}
-          <Animated.View style={[styles.heroBalanceBlock, { opacity: animCardOpacity, transform: [{ translateY: animCardY }, { scale: animCardScale }] }]}>
-            <Text style={styles.heroBalanceLabel}>Total Spent</Text>
-            <View style={styles.heroBalanceRow}>
-              <Text style={styles.heroCurrencySymbol}>₹</Text>
-              <AnimatedNumber
-                value={spent}
-                style={styles.heroBalanceAmount}
-              />
-              <Text style={styles.heroBalanceCents}>.00</Text>
-            </View>
-
-            {/* Remaining Balance & Budget Overview Badge (1-Tap Tap to Set Limit) */}
-            <View style={styles.heroSpentBadgeRow}>
+            {/* Top Bar: Avatar with Thumbs-up | Month Pill | Notification Bell */}
+            <Animated.View style={[styles.topHeaderRow, { opacity: animGreetingOpacity }]}>
+              {/* Left: Avatar with Badge */}
               <TouchableOpacity
-                style={styles.heroSpentBadge}
-                activeOpacity={0.78}
+                onPress={() => navigation.navigate('Profile')}
+                style={styles.heroAvatarBtn}
+                activeOpacity={0.85}
+              >
+                <View style={styles.heroAvatarCircle}>
+                  <Text style={styles.heroAvatarText}>
+                    {(fullName || username || 'A').charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+                <View style={styles.heroAvatarThumbBadge}>
+                  <Text style={{ fontSize: 9 }}>👍</Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* Center: Month Dropdown Pill (e.g. "November 2026 ⌵") */}
+              <TouchableOpacity
                 onPress={openBudgetModal}
-              >
-                <Ionicons name="wallet-outline" size={13} color="#86EFAC" style={{ marginRight: 5 }} />
-                <Text style={styles.heroSpentBadgeText}>
-                  Remaining: <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>₹{remaining.toLocaleString('en-IN')}</Text>
-                </Text>
-                <Text style={styles.heroSpentBudgetDivider}>•</Text>
-                <Text style={styles.heroSpentBudgetText}>
-                  Limit: ₹{budget.toLocaleString('en-IN')}
-                </Text>
-                <View style={{ marginLeft: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 5, paddingVertical: 1 }}>
-                  <Text style={{ fontSize: 9.5, color: '#FFFFFF', fontWeight: '800' }}>EDIT</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            {/* Sub-Pill below balance (Translucent Frosted Pill) */}
-            <TouchableOpacity 
-              style={styles.heroSubPill}
-              onPress={openBudgetModal}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.heroSubPillText}>
-                {safeDailySpend > 0 
-                  ? `+₹${safeDailySpend.toLocaleString('en-IN')} safe per day  •  ${daysLeft}d left` 
-                  : `Budget Warning  •  ${daysLeft}d left`}
-              </Text>
-            </TouchableOpacity>
-          </Animated.View>
-        </LinearGradient>
-
-        {/* ── CURVED WHITE SHEET CONTAINER ── */}
-        <View style={[styles.sheetContainer, isDark && { backgroundColor: colors.bg }]}>
-
-          {/* ── WHATSAPP BOT PROMO / LINK BANNER (FOR NEW / UNLINKED USERS) ── */}
-          {(!stats?.whatsapp_linked && !userProfile?.whatsapp_linked && !dismissWhatsAppBanner) && (
-            <Animated.View style={[
-              styles.waModernCard, 
-              isDark ? styles.waModernCardDark : styles.waModernCardLight,
-              { opacity: animGreetingOpacity }
-            ]}>
-              {/* Header row: Icon, Title, Badge & Dismiss Button */}
-              <View style={styles.waModernHeader}>
-                <View style={[styles.waModernIconCircle, isDark && { backgroundColor: 'rgba(37, 211, 102, 0.12)', borderColor: 'rgba(37, 211, 102, 0.3)' }]}>
-                  <Ionicons name="logo-whatsapp" size={24} color="#10B981" />
-                </View>
-                <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <Text style={[styles.waModernTitle, isDark && { color: '#F8FAFC' }]}>
-                      WhatsApp Smart Logger
-                    </Text>
-                    <View style={[styles.waModernSpeedBadge, isDark && { backgroundColor: 'rgba(37, 211, 102, 0.15)', borderColor: 'rgba(37, 211, 102, 0.3)' }]}>
-                      <Ionicons name="flash" size={10} color="#059669" />
-                      <Text style={[styles.waModernSpeedText, isDark && { color: '#34D399' }]}>10X FASTER</Text>
-                    </View>
-                  </View>
-                  <Text style={[styles.waModernSubtitle, isDark && { color: '#94A3B8' }]}>
-                    Send &quot;₹150 Chai&quot; or voice notes on WhatsApp to log expenses automatically!
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setDismissWhatsAppBanner(true);
-                    AsyncStorage.setItem('dismiss_wa_banner', 'true');
-                  }}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  style={[styles.waModernCloseBtn, isDark && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="close" size={16} color={isDark ? '#94A3B8' : '#64748B'} />
-                </TouchableOpacity>
-              </View>
-
-              {/* Action Button */}
-              <TouchableOpacity
-                onPress={openWhatsApp}
-                activeOpacity={0.88}
-                style={styles.waModernActionTouch}
-              >
-                <LinearGradient
-                  colors={['#10B981', '#059669']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.waModernActionGradient}
-                >
-                  <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
-                  <Text style={styles.waModernActionText} numberOfLines={1} ellipsizeMode="tail">
-                    {waFormattedPhone ? `Link WhatsApp (${waFormattedPhone})` : 'Connect WhatsApp Bot'}
-                  </Text>
-                  <Ionicons name="arrow-forward" size={15} color="#FFFFFF" style={{ marginLeft: 6 }} />
-                </LinearGradient>
-              </TouchableOpacity>
-            </Animated.View>
-          )}
-
-          {/* ── ANOMALY SPENDING INSIGHT (AI COACH) ── */}
-          {anomalies.filter((_, i) => !dismissedAnomalies[i]).length > 0 && (
-            <Animated.View style={[styles.aiInsightCard, isDark && styles.aiInsightCardDark, { opacity: animGreetingOpacity }]}>
-              {/* Header */}
-              <View style={styles.aiInsightHeader}>
-                <View style={styles.aiInsightTitleGroup}>
-                  <LinearGradient
-                    colors={['#F59E0B', '#EF4444']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.aiInsightIconGlow}
-                  >
-                    <Ionicons name="sparkles" size={13} color="#FFFFFF" />
-                  </LinearGradient>
-                  <Text style={[styles.aiInsightTitleText, isDark && { color: colors.textPrimary }]}>
-                    AI Spending Insights
-                  </Text>
-                  <View style={[styles.aiAlertCountBadge, isDark && { backgroundColor: 'rgba(239, 68, 68, 0.2)' }]}>
-                    <Text style={styles.aiAlertCountText}>
-                      {anomalies.filter((_, i) => !dismissedAnomalies[i]).length}
-                    </Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    const allDismissed = {};
-                    anomalies.forEach((_, i) => { allDismissed[i] = true; });
-                    setDismissedAnomalies(allDismissed);
-                  }}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  style={styles.aiDismissAllBtn}
-                >
-                  <Text style={[styles.aiDismissAllText, isDark && { color: colors.textSecondary }]}>Dismiss</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Alert items */}
-              <View style={styles.aiInsightList}>
-                {anomalies.map((alert, idx) => {
-                  if (dismissedAnomalies[idx]) return null;
-
-                  const isCritical = alert.severity === 'critical' || alert.type === 'budget_exceeded';
-                  const isSpike = alert.type === 'spending_spike';
-                  const badgeLabel = isCritical ? 'BUDGET EXCEEDED' : isSpike ? 'SPENDING SPIKE' : 'INSIGHT';
-                  const badgeBg = isCritical ? 'rgba(239, 68, 68, 0.14)' : isSpike ? 'rgba(245, 158, 11, 0.14)' : 'rgba(129, 140, 248, 0.14)';
-                  const badgeColor = isCritical ? '#EF4444' : isSpike ? '#F59E0B' : '#818CF8';
-                  const badgeIcon = isCritical ? 'alert-circle' : isSpike ? 'trending-up' : 'bulb';
-
-                  return (
-                    <View
-                      key={idx}
-                      style={[
-                        styles.aiAlertItem,
-                        isDark && styles.aiAlertItemDark,
-                        idx > 0 && { marginTop: 8 }
-                      ]}
-                    >
-                      <View style={[styles.aiAlertIconBox, { backgroundColor: badgeBg }]}>
-                        <Ionicons name={badgeIcon} size={15} color={badgeColor} />
-                      </View>
-
-                      <View style={{ flex: 1, paddingHorizontal: 10 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                          <View style={[styles.aiAlertPill, { backgroundColor: badgeBg }]}>
-                            <Text style={[styles.aiAlertPillText, { color: badgeColor }]}>{badgeLabel}</Text>
-                          </View>
-                        </View>
-                        <Text style={[styles.aiAlertMessageText, isDark && { color: colors.textPrimary }]}>
-                          {alert.message}
-                        </Text>
-                      </View>
-
-                      <TouchableOpacity
-                        onPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          setDismissedAnomalies(prev => ({ ...prev, [idx]: true }));
-                        }}
-                        style={[styles.aiAlertCloseBtn, isDark && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      >
-                        <Ionicons name="close" size={13} color={isDark ? colors.textSecondary : '#94A3B8'} />
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })}
-              </View>
-            </Animated.View>
-          )}
-
-          {/* ── SECTION 1: YOUR MONEY (Header + 4 Bento Cards + Budget Health) ── */}
-          <View style={styles.yourMoneyHeaderRow}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={[styles.yourMoneyTitle, isDark && { color: colors.textPrimary }]}>Your Money</Text>
-              <Ionicons name="information-circle-outline" size={15} color={isDark ? colors.textSecondary : '#94A3B8'} style={{ marginLeft: 5 }} />
-            </View>
-            <TouchableOpacity 
-              onPress={() => navigation.navigate('Analytics')}
-              style={styles.detailsBtn}
-              activeOpacity={0.7}
-            >
-              <Text style={[styles.detailsBtnText, isDark && { color: colors.textSecondary }]}>Details</Text>
-              <Ionicons name="chevron-forward" size={13} color={isDark ? colors.textSecondary : '#64748B'} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Row 1: Safe Daily & Total Spent */}
-          <View style={styles.twoBentoRow}>
-            {/* Card 1: Safe Daily Limit */}
-            <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={styles.bentoCardTopRow}>
-                <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(2, 132, 199, 0.2)' : '#E0F2FE' }]}>
-                  <Ionicons name="wallet-outline" size={19} color={isDark ? '#38BDF8' : '#0284C7'} />
-                </View>
-                <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(2, 132, 199, 0.2)' : '#E0F2FE' }]}>
-                  <Text style={[styles.bentoBadgeText, { color: isDark ? '#38BDF8' : '#0284C7' }]}>{daysLeft}d left</Text>
-                </View>
-              </View>
-              <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Safe Daily</Text>
-              <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{safeDailySpend.toLocaleString('en-IN')}</Text>
-              <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Target per day</Text>
-            </View>
-
-            {/* Card 2: Total Spent */}
-            <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={styles.bentoCardTopRow}>
-                <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2' }]}>
-                  <Ionicons name="receipt-outline" size={19} color={isDark ? '#F87171' : '#EF4444'} />
-                </View>
-                <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2' }]}>
-                  <Text style={[styles.bentoBadgeText, { color: isDark ? '#F87171' : '#EF4444' }]}>{usedPercent.toFixed(0)}% used</Text>
-                </View>
-              </View>
-              <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Total Spent</Text>
-              <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{spent.toLocaleString('en-IN')}</Text>
-              <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>This month</Text>
-            </View>
-          </View>
-
-          {/* Row 2: Remaining Balance & Monthly Budget */}
-          <View style={styles.twoBentoRow}>
-            {/* Card 3: Remaining Balance */}
-            <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={styles.bentoCardTopRow}>
-                <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7' }]}>
-                  <Ionicons name="shield-checkmark-outline" size={19} color={isDark ? '#34D399' : '#10B981'} />
-                </View>
-                <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7' }]}>
-                  <Text style={[styles.bentoBadgeText, { color: isDark ? '#34D399' : '#10B981' }]}>{(100 - usedPercent).toFixed(0)}% left</Text>
-                </View>
-              </View>
-              <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Remaining</Text>
-              <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{remaining.toLocaleString('en-IN')}</Text>
-              <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Available to spend</Text>
-            </View>
-
-            {/* Card 4: Monthly Budget */}
-            <TouchableOpacity 
-              style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={openBudgetModal}
-              activeOpacity={0.75}
-            >
-              <View style={styles.bentoCardTopRow}>
-                <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                  <Ionicons name="pie-chart-outline" size={19} color={isDark ? '#3B82F6' : '#2563EB'} />
-                </View>
-                <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                  <Text style={[styles.bentoBadgeText, { color: isDark ? '#3B82F6' : '#2563EB' }]}>Edit Plan</Text>
-                </View>
-              </View>
-              <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Budget Limit</Text>
-              <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{budget.toLocaleString('en-IN')}</Text>
-              <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Tap to update</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Budget Health & Utilization Card */}
-          <View style={[styles.budgetHealthCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <View style={styles.budgetHealthHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Ionicons name="speedometer-outline" size={15} color={isDark ? colors.textSecondary : '#475569'} style={{ marginRight: 6 }} />
-                <Text style={[styles.budgetHealthTitle, isDark && { color: colors.textPrimary }]}>Monthly Pace & Health</Text>
-              </View>
-              <View style={[styles.budgetHealthPill, { backgroundColor: `${healthColor}15`, borderColor: `${healthColor}40` }]}>
-                <View style={[styles.budgetHealthDot, { backgroundColor: healthColor }]} />
-                <Text style={[styles.budgetHealthScoreText, { color: healthColor }]}>{healthLabel} • {healthScore}/100</Text>
-              </View>
-            </View>
-
-            <View style={[styles.budgetHealthTrack, isDark && { backgroundColor: '#334155' }]}>
-              <View 
-                style={[
-                  styles.budgetHealthFill, 
-                  { 
-                    width: `${Math.min(100, Math.max(4, usedPercent))}%`,
-                    backgroundColor: overspent ? '#EF4444' : usedPercent > 80 ? '#F59E0B' : '#2563EB'
-                  }
-                ]} 
-              />
-            </View>
-
-            <View style={styles.budgetHealthStatsRow}>
-              <View style={styles.budgetHealthStat}>
-                <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Spent Today</Text>
-                <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>₹{spentToday.toLocaleString('en-IN')}</Text>
-              </View>
-              <View style={[styles.budgetHealthDivider, isDark && { backgroundColor: colors.border }]} />
-              <View style={styles.budgetHealthStat}>
-                <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Used</Text>
-                <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>{usedPercent.toFixed(1)}%</Text>
-              </View>
-              <View style={[styles.budgetHealthDivider, isDark && { backgroundColor: colors.border }]} />
-              <View style={styles.budgetHealthStat}>
-                <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Days Left</Text>
-                <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>{daysLeft} days</Text>
-              </View>
-            </View>
-          </View>
-
-
-
-          {/* ── SECTION 2: INSIGHT PILL ("Good Night, Ajay! 🌙" + Full tip + "Ask AI") ── */}
-          {(() => {
-            const parsedTip = parseTipContent(dailyTip);
-            return (
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  navigation.navigate('AIChat');
-                }}
-                activeOpacity={0.88}
-                style={[
-                  styles.darkInsightPill,
-                  !isDark && styles.lightInsightPill,
-                ]}
-              >
-                {/* Header Row: Greeting on Left, Animated Bot + Ask AI on Right */}
-                <View style={styles.insightHeaderRow}>
-                  <View style={styles.insightGreetingLeft}>
-                    <Ionicons name="sparkles" size={14} color={isDark ? "#A78BFA" : "#6366F1"} style={{ marginRight: 6 }} />
-                    <Text style={[styles.darkInsightGreetingText, !isDark && styles.lightInsightGreetingText]} numberOfLines={1}>
-                      {parsedTip.greeting}
-                    </Text>
-                  </View>
-                  <View style={[styles.darkInsightBadge, !isDark && styles.lightInsightBadge]}>
-                    <AnimatedBotAvatar size={20} isDark={isDark} />
-                    <Text style={[styles.darkInsightActionText, !isDark && styles.lightInsightActionText]}>
-                      Ask AI
-                    </Text>
-                    <Ionicons name="chevron-forward" size={11} color={isDark ? "#C084FC" : "#FFFFFF"} style={{ marginLeft: 1 }} />
-                  </View>
-                </View>
-
-                {/* Body Row: Full Message — cleanly legible, NEVER cut off! */}
-                {parsedTip.body ? (
-                  <Text style={[styles.darkInsightBodyText, !isDark && styles.lightInsightBodyText]} numberOfLines={2}>
-                    {parsedTip.body}
-                  </Text>
-                ) : null}
-              </TouchableOpacity>
-            );
-          })()}
-
-          {/* ── SECTION 3: QUICK ACTION DOCK (Add, Voice, Split, History, More) ── */}
-          <Animated.View style={[styles.actionDockSection, { opacity: animDockOpacity, transform: [{ translateX: animDockX }] }]}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionDockScroll}>
-              {activeActions.map((item) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.actionDockItem}
-                  onPress={() => handleActionPress(item)}
-                  activeOpacity={0.8}
-                >
-                  <LinearGradient
-                    colors={item.colors ? item.colors : ['#0F172A', '#1E293B']}
-                    style={styles.actionDockIconBox}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                  >
-                    <Ionicons name={item.icon} size={22} color="#FFFFFF" />
-                  </LinearGradient>
-                  <Text style={[styles.actionDockLabel, { color: isDark ? '#E2E8F0' : '#0F172A' }]} numberOfLines={1}>
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-              <TouchableOpacity
-                style={styles.actionDockItem}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setTempActionDockKeys([...actionDockKeys]);
-                  setActionDockModalVisible(true);
-                }}
+                style={styles.heroMonthPill}
                 activeOpacity={0.8}
               >
-                <View style={[styles.actionDockCustomizeBox, isDark ? { backgroundColor: colors.bgElevated, borderColor: colors.border } : { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
-                  <Ionicons name="options-outline" size={20} color={isDark ? colors.textPrimary : '#334155'} />
-                </View>
-                <Text style={[styles.actionDockCustomizeLabel, { color: isDark ? '#E2E8F0' : '#0F172A' }]}>More</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </Animated.View>
-
-          {/* ── SECTION 4: 1-TAP QUICK LOG ── */}
-          <Animated.View style={[styles.quickSection, { opacity: animListsOpacity, transform: [{ translateY: animListsY }] }]}>
-            <View style={styles.quickHeaderRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={[styles.flashIconBox, isDark && { backgroundColor: 'rgba(245, 158, 11, 0.2)' }]}>
-                  <Ionicons name="flash" size={12} color="#F59E0B" />
-                </View>
-                <Text style={[styles.quickSectionTitle, isDark && { color: colors.textSecondary }]}>1-TAP QUICK LOG</Text>
-              </View>
-              <TouchableOpacity 
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setShortcutsModalVisible(true);
-                }}
-                style={[styles.quickCustomizeBtn, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="create-outline" size={12} color={isDark ? '#3B82F6' : '#2563EB'} style={{ marginRight: 4 }} />
-                <Text style={[styles.quickCustomizeText, isDark && { color: '#3B82F6' }]}>Edit & Add</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickLogScroll}>
-              {quickShortcuts.map((item, i) => (
-                <TouchableOpacity
-                  key={item.id || i}
-                  style={[styles.quickLogCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    navigation.navigate('AddExpense', {
-                      prefillAmount: item.amount,
-                      prefillCategory: item.category,
-                      prefillDescription: item.label,
-                    });
-                  }}
-                  activeOpacity={0.75}
-                >
-                  <View style={[styles.quickEmojiBubble, { backgroundColor: (item.color || '#2563EB') + '15' }]}>
-                    <Text style={{ fontSize: 16 }}>{item.icon}</Text>
-                  </View>
-                  <View style={{ marginLeft: 8 }}>
-                    <Text style={[styles.quickCardAmount, isDark && { color: colors.textPrimary }]}>₹{item.amount}</Text>
-                    <Text style={[styles.quickCardLabel, isDark && { color: colors.textSecondary }]} numberOfLines={1}>{item.label.split('/')[0].trim()}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-
-              {/* Quick Add Card */}
-              <TouchableOpacity
-                style={[styles.quickAddCard, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}
-                onPress={handleOpenAddShortcut}
-                activeOpacity={0.75}
-              >
-                <Ionicons name="add" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
-                <Text style={[styles.quickAddCardText, isDark && { color: '#3B82F6' }]}>Add New</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </Animated.View>
-
-          {/* ── SECTION 5: SPENDING BREAKDOWN ── */}
-          {recentExpenses.length > 0 && (
-            <View style={{ marginTop: 18 }}>
-              <View style={styles.sectionHeaderRow}>
-                <Text style={[styles.sectionTitle, isDark && { color: colors.textPrimary }]}>Spending Breakdown</Text>
-                <TouchableOpacity onPress={() => navigation.navigate('Analytics')} activeOpacity={0.7}>
-                  <Text style={[styles.viewAllLink, isDark && { color: colors.primary }]}>View All &gt;</Text>
-                </TouchableOpacity>
-              </View>
-
-              <View style={[styles.whiteCardBox, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={styles.breakdownRow}>
-                  {/* Left Legend */}
-                  <View style={styles.breakdownLegend}>
-                    <View style={[styles.legendHeaderRow, isDark && { borderBottomColor: colors.border }]}>
-                      <Text style={[styles.legendColTitle, isDark && { color: colors.textSecondary }]}>Label</Text>
-                      <Text style={[styles.legendColTitle, isDark && { color: colors.textSecondary }]}>Amount</Text>
-                    </View>
-                    {getCategoryBreakdown(recentExpenses).slice(0, 5).map((cat, idx) => (
-                      <View key={idx} style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: cat.color || '#2563EB' }]} />
-                        <Text style={[styles.legendName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{cat.name}</Text>
-                        <Text style={[styles.legendAmount, isDark && { color: colors.textPrimary }]}>₹{cat.total.toLocaleString('en-IN')}</Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  {/* Right Donut Chart */}
-                  <View style={styles.donutWrapper}>
-                    <DonutChart data={getCategoryBreakdown(recentExpenses)} size={118} />
-                  </View>
-                </View>
-              </View>
-            </View>
-          )}
-
-          {/* ── SECTION 5.5: SMART FINANCIAL WIDGETS ── */}
-          <Animated.View style={{ opacity: animListsOpacity, transform: [{ translateY: animListsY }], marginTop: 18 }}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, marginRight: 8 }}>
-                <View style={[styles.widgetBadgeIconBox, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-                  <Ionicons name="sparkles" size={13} color={isDark ? '#3B82F6' : '#2563EB'} />
-                </View>
-                <Text style={[styles.sectionTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Financial Widgets</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                {Platform.OS === 'android' && (
-                  <TouchableOpacity
-                    style={[styles.pinHomePill, isDark && { backgroundColor: 'rgba(37, 99, 235, 0.18)', borderColor: '#3B82F6' }]}
-                    onPress={() => setWidgetModalVisible(true)}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="add" size={12} color={isDark ? '#60A5FA' : '#2563EB'} />
-                    <Text style={[styles.pinHomeText, isDark && { color: '#60A5FA' }]}>Pin</Text>
-                  </TouchableOpacity>
-                )}
-                <View style={[styles.widgetLivePill, isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                  <View style={styles.widgetLiveDot} />
-                  <Text style={[styles.widgetLiveText, isDark && { color: '#34D399' }]}>LIVE</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* ── PHASE 9: AAJ KA BUDGET CARD ── */}
-            {stats?.daily_budget?.has_budget_set ? (
-              <TouchableOpacity
-                activeOpacity={0.9}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  navigation.navigate('MoneyBreakdown');
-                }}
-                style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12 }]}
-              >
-                {/* Header */}
-                <View style={styles.widgetHeaderRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF' }]}>
-                      <Ionicons name="calendar-outline" size={18} color="#2563EB" />
-                    </View>
-                    <View>
-                      <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Daily Budget</Text>
-                      <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>
-                        Day {stats.daily_budget.day_of_cycle} of {stats.daily_budget.total_days_in_cycle} • {stats.daily_budget.days_left}d left
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={[styles.widgetStatusBadge, { 
-                    backgroundColor: stats.daily_budget.status === 'ok' ? 'rgba(16, 185, 129, 0.12)' : (stats.daily_budget.status === 'warning' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(239, 68, 68, 0.12)')
-                  }]}>
-                    <Text style={[styles.widgetStatusText, { 
-                      color: stats.daily_budget.status === 'ok' ? '#10B981' : (stats.daily_budget.status === 'warning' ? '#F59E0B' : '#EF4444')
-                    }]}>
-                      ● {stats.daily_budget.status === 'ok' ? 'On Track' : (stats.daily_budget.status === 'warning' ? 'Near Limit' : 'Over Limit')}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Big Remaining Amount */}
-                <View style={{ marginTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                  <View>
-                    <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                      Remaining Today
-                    </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
-                      <Text style={{ fontSize: 30, fontWeight: '900', color: stats.daily_budget.today_remaining >= 0 ? '#10B981' : '#EF4444', letterSpacing: -0.5 }}>
-                        ₹{Math.abs(Math.round(stats.daily_budget.today_remaining)).toLocaleString('en-IN')}
-                      </Text>
-                      {stats.daily_budget.today_remaining < 0 && (
-                        <Text style={{ fontSize: 12, fontWeight: '700', color: '#EF4444', marginLeft: 4 }}>over</Text>
-                      )}
-                    </View>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B' }}>
-                      Target: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{Math.round(stats.daily_budget.daily_budget).toLocaleString('en-IN')}</Text>
-                    </Text>
-                    <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>
-                      Spent: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{Math.round(stats.daily_budget.spent_today).toLocaleString('en-IN')}</Text> ({Math.round(stats.daily_budget.percent_used)}%)
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Sleek Progress Bar */}
-                <View style={{ height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9', borderRadius: 3, overflow: 'hidden', marginTop: 10 }}>
-                  <View style={{ 
-                    height: '100%', 
-                    width: `${Math.min(100, Math.max(3, Math.round(stats.daily_budget.percent_used)))}%`, 
-                    backgroundColor: stats.daily_budget.status === 'ok' ? '#10B981' : (stats.daily_budget.status === 'warning' ? '#F59E0B' : '#EF4444'),
-                    borderRadius: 3
-                  }} />
-                </View>
-
-                {/* Today's Transactions Mini List */}
-                {stats.daily_budget.today_transactions && stats.daily_budget.today_transactions.length > 0 && (
-                  <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : '#F8FAFC' }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase' }}>
-                        Today's Spends ({stats.daily_budget.today_transactions.length})
-                      </Text>
-                      <Ionicons name="chevron-forward" size={13} color={isDark ? colors.textSecondary : '#94A3B8'} />
-                    </View>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                      {stats.daily_budget.today_transactions.slice(0, 3).map((tx, idx) => (
-                        <View 
-                          key={tx.id || idx} 
-                          style={[
-                            styles.todaySpendPill, 
-                            isDark && { backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.08)' }
-                          ]}
-                        >
-                          <Text style={{ fontSize: 12 }}>{tx.icon || '💸'}</Text>
-                          <Text style={[styles.todaySpendPillText, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
-                            {tx.description || tx.category}
-                          </Text>
-                          <Text style={styles.todaySpendPillAmount}>
-                            -₹{Math.round(tx.amount).toLocaleString('en-IN')}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                )}
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={openBudgetModal}
-                style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}
-              >
-                <Text style={{ fontSize: 22, marginBottom: 4 }}>📅</Text>
-                <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Set Your Daily Budget</Text>
-                <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { textAlign: 'center', marginTop: 3, marginBottom: 10 }]}>
-                  Set your monthly budget or income to unlock daily spending limits.
+                <Text style={styles.heroMonthPillText}>
+                  {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                 </Text>
-                <View style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
-                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Set Budget Now ⚡</Text>
-                </View>
+                <Ionicons name="chevron-down" size={12} color="#FFFFFF" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
-            )}
 
-            {/* WIDGET 1: SPENDING VELOCITY & RUNWAY FORECASTER */}
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                navigation.navigate('Analytics');
-              }}
-              style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark]}
-            >
-              {/* Header */}
-              <View style={styles.widgetHeaderRow}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7' }]}>
-                    <Ionicons name="speedometer-outline" size={18} color="#F59E0B" />
-                  </View>
-                  <View>
-                    <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Burn Rate & Runway</Text>
-                    <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>Daily velocity vs safe limit</Text>
-                  </View>
-                </View>
-                <View style={[styles.widgetStatusBadge, { backgroundColor: velocityBadge.bg }]}>
-                  <Text style={[styles.widgetStatusText, { color: velocityBadge.color }]}>{velocityBadge.label}</Text>
-                </View>
+              {/* Right: Expense List / History Button */}
+              <TouchableOpacity
+                onPress={() => navigation.navigate('History')}
+                style={styles.heroNotificationBtn}
+                activeOpacity={0.8}
+                accessibilityLabel="Transaction History"
+              >
+                <Ionicons name="receipt-outline" size={19} color="#FFFFFF" />
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* Centered Balance Block (Direct Match to User Screenshot) */}
+            <Animated.View style={[styles.heroBalanceBlock, { opacity: animCardOpacity, transform: [{ translateY: animCardY }, { scale: animCardScale }] }]}>
+              <Text style={styles.heroBalanceLabel}>Total Spent</Text>
+              <View style={styles.heroBalanceRow}>
+                <Text style={styles.heroCurrencySymbol}>₹</Text>
+                <AnimatedNumber
+                  value={spent}
+                  style={styles.heroBalanceAmount}
+                />
+                <Text style={styles.heroBalanceCents}>.00</Text>
               </View>
 
-              {/* Metric Comparison Numbers */}
-              <View style={[styles.modernMetricsRow, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.04)', borderColor: 'rgba(255, 255, 255, 0.08)' }]}>
-                <View style={styles.modernMetricCol}>
-                  <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>ACTUAL BURN</Text>
-                  <Text style={[styles.modernMetricValue, isDark && { color: colors.textPrimary }]}>
-                    ₹{avgPerDayVal.toLocaleString('en-IN')}<Text style={styles.modernMetricUnit}>/d</Text>
-                  </Text>
-                </View>
-                <View style={[styles.modernMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
-                <View style={styles.modernMetricCol}>
-                  <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>SAFE CEILING</Text>
-                  <Text style={[styles.modernMetricValue, { color: '#10B981' }]}>
-                    ₹{Math.max(0, safeDailyVal).toLocaleString('en-IN')}<Text style={styles.modernMetricUnit}>/d</Text>
-                  </Text>
-                </View>
-                <View style={[styles.modernMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
-                <View style={styles.modernMetricCol}>
-                  <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>LEFT TODAY</Text>
-                  <Text style={[styles.modernMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#60A5FA' : '#2563EB') : '#EF4444' }]}>
-                    ₹{Math.max(0, remainingTodayVal).toLocaleString('en-IN')}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Clean Single Runway Gauge */}
-              <View style={{ marginTop: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
-                    Month: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>{currentDay}/{daysInMonth}d ({monthElapsedPct}%)</Text>
-                  </Text>
-                  <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
-                    Budget Used: <Text style={{ fontWeight: '700', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>{budgetUsedPct}%</Text>
-                  </Text>
-                </View>
-                {/* Single Sleek Progress Track */}
-                <View style={{ height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9', borderRadius: 3, overflow: 'hidden' }}>
-                  <View 
-                    style={{ 
-                      height: '100%',
-                      width: `${Math.min(100, Math.max(3, budgetUsedPct))}%`,
-                      backgroundColor: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981',
-                      borderRadius: 3
-                    }} 
-                  />
-                </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-                  <Text style={{ fontSize: 11.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
-                    {budgetUsedPct > monthElapsedPct ? '⚠️ Pacing higher than monthly timeline' : '✅ Pacing safely within budget'}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={14} color={isDark ? colors.textSecondary : '#94A3B8'} />
-                </View>
-              </View>
-            </TouchableOpacity>
-
-            {/* WIDGET 2: MICRO-SAVINGS PIGGY BANK (WITH 1-TAP QUICK DEPOSIT) */}
-            {!hideMicroSavingsWidget && (
-              <View style={[styles.widgetCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { marginTop: 12, position: 'relative' }]}>
-                {/* Dismiss Cross (✕) Button */}
+              {/* Remaining Balance & Budget Overview Badge (1-Tap Tap to Set Limit) */}
+              <View style={styles.heroSpentBadgeRow}>
                 <TouchableOpacity
-                  onPress={handleDismissMicroSavings}
-                  style={[styles.widgetDismissBtn, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.1)' }]}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  activeOpacity={0.7}
+                  style={styles.heroSpentBadge}
+                  activeOpacity={0.78}
+                  onPress={openBudgetModal}
                 >
-                  <Ionicons name="close" size={15} color={isDark ? colors.textMuted : '#64748B'} />
-                </TouchableOpacity>
-
-                {activeGoal ? (
-                  <>
-                    {/* Header */}
-                    <View style={styles.widgetHeaderRow}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 32 }}>
-                        <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5' }]}>
-                          <Text style={{ fontSize: 18 }}>{activeGoal.icon || '🎯'}</Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{activeGoal.name}</Text>
-                          <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>Active Savings Milestone</Text>
-                        </View>
-                      </View>
-                      <TouchableOpacity 
-                        onPress={navigateToGoals}
-                        activeOpacity={0.7}
-                        style={[styles.widgetStatusBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5', marginRight: 24 }]}
-                      >
-                        <Text style={[styles.widgetStatusText, { color: '#10B981', fontWeight: '800' }]}>
-                          {activeGoal.progress_percent}%
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    {/* Progress & Numbers */}
-                    <View style={{ marginTop: 12 }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                        <Text style={[styles.savingsAmountCurrent, isDark && { color: colors.textPrimary }]}>
-                          ₹{(activeGoal.saved_amount || 0).toLocaleString('en-IN')}
-                          <Text style={[styles.savingsAmountTarget, isDark && { color: colors.textSecondary }]}>
-                            {' '}of ₹{(activeGoal.target_amount || 0).toLocaleString('en-IN')}
-                          </Text>
-                        </Text>
-                        <Text style={[styles.savingsRemainingText, isDark && { color: colors.textSecondary }]}>
-                          ₹{Math.max(0, (activeGoal.target_amount || 0) - (activeGoal.saved_amount || 0)).toLocaleString('en-IN')} to go
-                        </Text>
-                      </View>
-
-                      {/* Goal Progress Bar */}
-                      <View style={[styles.goalProgressBarBg, isDark && { backgroundColor: colors.border }]}>
-                        <LinearGradient
-                          colors={['#10B981', '#34D399']}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
-                          style={[styles.goalProgressBarFill, { width: `${Math.min(100, activeGoal.progress_percent || 0)}%` }]}
-                        />
-                      </View>
-                    </View>
-
-                    {/* 1-Tap Quick Deposit Bar */}
-                    <View style={[styles.microSaveRow, isDark && { borderTopColor: colors.border }]}>
-                      <Text style={[styles.microSaveLabel, isDark && { color: colors.textSecondary }]}>1-Tap Quick Save:</Text>
-                      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                        {[50, 100, 500].map(amt => (
-                          <TouchableOpacity
-                            key={amt}
-                            disabled={quickSavingGoalId === activeGoal.id}
-                            onPress={() => handleQuickDeposit(activeGoal.id, amt)}
-                            style={[
-                              styles.microSavePill,
-                              isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(52, 211, 153, 0.3)' }
-                            ]}
-                            activeOpacity={0.7}
-                          >
-                            {quickSavingGoalId === activeGoal.id ? (
-                              <ActivityIndicator size="small" color="#10B981" />
-                            ) : (
-                              <Text style={[styles.microSavePillText, isDark && { color: '#34D399' }]}>+₹{amt}</Text>
-                            )}
-                          </TouchableOpacity>
-                        ))}
-                        <TouchableOpacity
-                          onPress={navigateToGoals}
-                          style={[styles.microSaveMoreBtn, isDark && { backgroundColor: colors.bgElevated }]}
-                          activeOpacity={0.7}
-                        >
-                          <Ionicons name="ellipsis-horizontal" size={14} color={isDark ? colors.textSecondary : '#64748B'} />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </>
-                ) : (
-                  /* Empty State if no savings goal exists yet */
-                  <View style={styles.widgetEmptyContainer}>
-                    <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5', marginBottom: 8 }]}>
-                      <Ionicons name="trophy-outline" size={20} color="#10B981" />
-                    </View>
-                    <Text style={[styles.widgetEmptyTitle, isDark && { color: colors.textPrimary }]}>Start Your Micro-Savings Habit</Text>
-                    <Text style={[styles.widgetEmptyDesc, isDark && { color: colors.textSecondary }]}>
-                      Lock small wins daily (+₹50, +₹100) toward your emergency fund or dream purchase.
-                    </Text>
-                    <TouchableOpacity
-                      onPress={navigateToGoals}
-                      style={styles.widgetEmptyActionBtn}
-                      activeOpacity={0.8}
-                    >
-                      <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
-                      <Text style={styles.widgetEmptyActionText}>Create 1st Goal</Text>
-                    </TouchableOpacity>
+                  <Ionicons name="wallet-outline" size={13} color="#86EFAC" style={{ marginRight: 5 }} />
+                  <Text style={styles.heroSpentBadgeText}>
+                    Remaining: <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>₹{remaining.toLocaleString('en-IN')}</Text>
+                  </Text>
+                  <Text style={styles.heroSpentBudgetDivider}>•</Text>
+                  <Text style={styles.heroSpentBudgetText}>
+                    Limit: ₹{budget.toLocaleString('en-IN')}
+                  </Text>
+                  <View style={{ marginLeft: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 5, paddingVertical: 1 }}>
+                    <Text style={{ fontSize: 9.5, color: '#FFFFFF', fontWeight: '800' }}>EDIT</Text>
                   </View>
-                )}
-              </View>
-            )}
-
-            {/* WIDGET 3: UPCOMING BILLS & SUBSCRIPTIONS RADAR */}
-            {!hideRecurringRadarWidget && (
-              <View style={[styles.widgetCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { marginTop: 12, position: 'relative' }]}>
-                {/* Dismiss Cross (✕) Button */}
-                <TouchableOpacity
-                  onPress={handleDismissRecurringRadar}
-                  style={[styles.widgetDismissBtn, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.1)' }]}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="close" size={15} color={isDark ? colors.textMuted : '#64748B'} />
                 </TouchableOpacity>
+              </View>
 
-                {/* Header */}
-                <View style={styles.widgetHeaderRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 32 }}>
-                    <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.18)' : '#EFF6FF' }]}>
-                      <Ionicons name="repeat-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Recurring Radar</Text>
-                      <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]} numberOfLines={1}>
-                        {upcomingSubscriptions.length > 0 
-                          ? `₹${(subsData?.total_monthly || 0).toLocaleString('en-IN')}/mo committed` 
-                          : 'Subscriptions & recurring bills'}
+              {/* Sub-Pill below balance (Translucent Frosted Pill) */}
+              <TouchableOpacity
+                style={styles.heroSubPill}
+                onPress={openBudgetModal}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.heroSubPillText}>
+                  {safeDailySpend > 0
+                    ? `+₹${safeDailySpend.toLocaleString('en-IN')} safe per day  •  ${daysLeft}d left`
+                    : `Budget Warning  •  ${daysLeft}d left`}
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
+          </LinearGradient>
+
+          {/* ── CURVED WHITE SHEET CONTAINER ── */}
+          <View style={[styles.sheetContainer, isDark && { backgroundColor: colors.bg }]}>
+
+            {/* ── WHATSAPP BOT PROMO / LINK BANNER (FOR NEW / UNLINKED USERS) ── */}
+            {(!stats?.whatsapp_linked && !userProfile?.whatsapp_linked && !dismissWhatsAppBanner) && (
+              <Animated.View style={[
+                styles.waModernCard,
+                isDark ? styles.waModernCardDark : styles.waModernCardLight,
+                { opacity: animGreetingOpacity }
+              ]}>
+                {/* Header row: Icon, Title, Badge & Dismiss Button */}
+                <View style={styles.waModernHeader}>
+                  <View style={[styles.waModernIconCircle, isDark && { backgroundColor: 'rgba(37, 211, 102, 0.12)', borderColor: 'rgba(37, 211, 102, 0.3)' }]}>
+                    <Ionicons name="logo-whatsapp" size={24} color="#10B981" />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <Text style={[styles.waModernTitle, isDark && { color: '#F8FAFC' }]}>
+                        WhatsApp Smart Logger
                       </Text>
+                      <View style={[styles.waModernSpeedBadge, isDark && { backgroundColor: 'rgba(37, 211, 102, 0.15)', borderColor: 'rgba(37, 211, 102, 0.3)' }]}>
+                        <Ionicons name="flash" size={10} color="#059669" />
+                        <Text style={[styles.waModernSpeedText, isDark && { color: '#34D399' }]}>10X FASTER</Text>
+                      </View>
                     </View>
+                    <Text style={[styles.waModernSubtitle, isDark && { color: '#94A3B8' }]}>
+                      Send &quot;₹150 Chai&quot; or voice notes on WhatsApp to log expenses automatically!
+                    </Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      navigation.navigate('Subscriptions');
+                      setDismissWhatsAppBanner(true);
+                      AsyncStorage.setItem('dismiss_wa_banner', 'true');
                     }}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    style={[styles.waModernCloseBtn, isDark && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
                     activeOpacity={0.7}
-                    style={{ marginRight: 28 }}
                   >
-                    <Text style={[styles.widgetHeaderLink, isDark && { color: colors.primary }]}>Manage &gt;</Text>
+                    <Ionicons name="close" size={16} color={isDark ? '#94A3B8' : '#64748B'} />
                   </TouchableOpacity>
                 </View>
 
-              {/* Subscriptions Content */}
-              {upcomingSubscriptions.length > 0 ? (
-                <View style={{ marginTop: 12, gap: 8 }}>
-                  {upcomingSubscriptions.map((sub, idx) => {
-                    const isUrgent = sub.days_until <= 3;
-                    const dueBadgeText = sub.days_until <= 0 
-                      ? 'Due Today 🚨' 
-                      : sub.days_until === 1 
-                      ? 'Due Tomorrow ⚠️' 
-                      : `Due in ${sub.days_until}d`;
+                {/* Action Button */}
+                <TouchableOpacity
+                  onPress={openWhatsApp}
+                  activeOpacity={0.88}
+                  style={styles.waModernActionTouch}
+                >
+                  <LinearGradient
+                    colors={['#10B981', '#059669']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.waModernActionGradient}
+                  >
+                    <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.waModernActionText} numberOfLines={1} ellipsizeMode="tail">
+                      {waFormattedPhone ? `Link WhatsApp (${waFormattedPhone})` : 'Connect WhatsApp Bot'}
+                    </Text>
+                    <Ionicons name="arrow-forward" size={15} color="#FFFFFF" style={{ marginLeft: 6 }} />
+                  </LinearGradient>
+                </TouchableOpacity>
+              </Animated.View>
+            )}
+
+            {/* ── ANOMALY SPENDING INSIGHT (AI COACH) ── */}
+            {anomalies.filter((_, i) => !dismissedAnomalies[i]).length > 0 && (
+              <Animated.View style={[styles.aiInsightCard, isDark && styles.aiInsightCardDark, { opacity: animGreetingOpacity }]}>
+                {/* Header */}
+                <View style={styles.aiInsightHeader}>
+                  <View style={styles.aiInsightTitleGroup}>
+                    <LinearGradient
+                      colors={['#F59E0B', '#EF4444']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.aiInsightIconGlow}
+                    >
+                      <Ionicons name="sparkles" size={13} color="#FFFFFF" />
+                    </LinearGradient>
+                    <Text style={[styles.aiInsightTitleText, isDark && { color: colors.textPrimary }]}>
+                      AI Spending Insights
+                    </Text>
+                    <View style={[styles.aiAlertCountBadge, isDark && { backgroundColor: 'rgba(239, 68, 68, 0.2)' }]}>
+                      <Text style={styles.aiAlertCountText}>
+                        {anomalies.filter((_, i) => !dismissedAnomalies[i]).length}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      const allDismissed = {};
+                      anomalies.forEach((_, i) => { allDismissed[i] = true; });
+                      setDismissedAnomalies(allDismissed);
+                    }}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    style={styles.aiDismissAllBtn}
+                  >
+                    <Text style={[styles.aiDismissAllText, isDark && { color: colors.textSecondary }]}>Dismiss</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Alert items */}
+                <View style={styles.aiInsightList}>
+                  {anomalies.map((alert, idx) => {
+                    if (dismissedAnomalies[idx]) return null;
+
+                    const isCritical = alert.severity === 'critical' || alert.type === 'budget_exceeded';
+                    const isSpike = alert.type === 'spending_spike';
+                    const badgeLabel = isCritical ? 'BUDGET EXCEEDED' : isSpike ? 'SPENDING SPIKE' : 'INSIGHT';
+                    const badgeBg = isCritical ? 'rgba(239, 68, 68, 0.14)' : isSpike ? 'rgba(245, 158, 11, 0.14)' : 'rgba(129, 140, 248, 0.14)';
+                    const badgeColor = isCritical ? '#EF4444' : isSpike ? '#F59E0B' : '#818CF8';
+                    const badgeIcon = isCritical ? 'alert-circle' : isSpike ? 'trending-up' : 'bulb';
 
                     return (
-                      <View 
-                        key={sub.id || idx} 
+                      <View
+                        key={idx}
                         style={[
-                          styles.subRadarRow, 
-                          isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border },
-                          isUrgent && { borderColor: 'rgba(239, 68, 68, 0.35)' }
+                          styles.aiAlertItem,
+                          isDark && styles.aiAlertItemDark,
+                          idx > 0 && { marginTop: 8 }
                         ]}
                       >
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                          <View style={[styles.subRadarIconBox, { backgroundColor: (sub.color || '#818CF8') + '22' }]}>
-                            <Text style={{ fontSize: 16 }}>{sub.icon || '📦'}</Text>
-                          </View>
-                          <View>
-                            <Text style={[styles.subRadarName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
-                              {sub.category || 'Subscription'}
-                            </Text>
-                            <View style={[
-                              styles.subRadarDueBadge,
-                              { backgroundColor: isUrgent ? (isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2') : (isDark ? 'rgba(100, 116, 139, 0.2)' : '#F1F5F9') }
-                            ]}>
-                              <Text style={[
-                                styles.subRadarDueText,
-                                { color: isUrgent ? '#EF4444' : (isDark ? colors.textSecondary : '#64748B') }
-                              ]}>
-                                {dueBadgeText}
-                              </Text>
-                            </View>
-                          </View>
+                        <View style={[styles.aiAlertIconBox, { backgroundColor: badgeBg }]}>
+                          <Ionicons name={badgeIcon} size={15} color={badgeColor} />
                         </View>
 
-                        <Text style={[styles.subRadarAmount, isDark && { color: colors.textPrimary }]}>
-                          ₹{Number(sub.amount).toLocaleString('en-IN')}
-                          <Text style={[styles.subRadarAmountCycle, isDark && { color: colors.textSecondary }]}>/mo</Text>
-                        </Text>
+                        <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                            <View style={[styles.aiAlertPill, { backgroundColor: badgeBg }]}>
+                              <Text style={[styles.aiAlertPillText, { color: badgeColor }]}>{badgeLabel}</Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.aiAlertMessageText, isDark && { color: colors.textPrimary }]}>
+                            {alert.message}
+                          </Text>
+                        </View>
+
+                        <TouchableOpacity
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setDismissedAnomalies(prev => ({ ...prev, [idx]: true }));
+                          }}
+                          style={[styles.aiAlertCloseBtn, isDark && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <Ionicons name="close" size={13} color={isDark ? colors.textSecondary : '#94A3B8'} />
+                        </TouchableOpacity>
                       </View>
                     );
                   })}
                 </View>
-              ) : (
-                <View style={styles.widgetEmptyContainer}>
-                  <Text style={[styles.widgetEmptyDesc, isDark && { color: colors.textSecondary }, { marginBottom: 10 }]}>
-                    No subscriptions tracked yet. Add your Netflix, WiFi, Rent, or SIP renewals to stay ahead.
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      navigation.navigate('Subscriptions');
-                    }}
-                    style={[styles.widgetEmptyActionBtn, { backgroundColor: isDark ? colors.primary : '#2563EB' }]}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
-                    <Text style={styles.widgetEmptyActionText}>Add Subscription</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-          )}
-        </Animated.View>
+              </Animated.View>
+            )}
 
-          {/* ── AI IMPULSE BUY SIMULATOR BANNER ── */}
-          <TouchableOpacity
-            style={[styles.impulseBanner, isDark && styles.impulseBannerDark]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              setAffordModalVisible(true);
-            }}
-            activeOpacity={0.85}
-          >
-            <LinearGradient
-              colors={isDark ? ['#1E1B4B', '#0F172A'] : ['#F5F3FF', '#EDE9FE']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.impulseGradient}
-            >
-              <View style={styles.impulseIconBox}>
-                <Ionicons name="sparkles" size={20} color="#8B5CF6" />
+            {/* ── SECTION 1: YOUR MONEY (Header + 4 Bento Cards + Budget Health) ── */}
+            <View style={styles.yourMoneyHeaderRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={[styles.yourMoneyTitle, isDark && { color: colors.textPrimary }]}>Your Money</Text>
+                <Ionicons name="information-circle-outline" size={15} color={isDark ? colors.textSecondary : '#94A3B8'} style={{ marginLeft: 5 }} />
               </View>
-              <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={[styles.impulseTitle, isDark && { color: '#F8FAFC' }]}>
-                    Can I Afford This?
-                  </Text>
-                  <View style={styles.impulsePill}>
-                    <Text style={styles.impulsePillText}>AI SIMULATOR</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Analytics')}
+                style={styles.detailsBtn}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.detailsBtnText, isDark && { color: colors.textSecondary }]}>Details</Text>
+                <Ionicons name="chevron-forward" size={13} color={isDark ? colors.textSecondary : '#64748B'} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Row 1: Safe Daily & Total Spent */}
+            <View style={styles.twoBentoRow}>
+              {/* Card 1: Safe Daily Limit */}
+              <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.bentoCardTopRow}>
+                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(2, 132, 199, 0.2)' : '#E0F2FE' }]}>
+                    <Ionicons name="wallet-outline" size={19} color={isDark ? '#38BDF8' : '#0284C7'} />
+                  </View>
+                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(2, 132, 199, 0.2)' : '#E0F2FE' }]}>
+                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#38BDF8' : '#0284C7' }]}>{daysLeft}d left</Text>
                   </View>
                 </View>
-                <Text style={[styles.impulseSubtitle, isDark && { color: '#94A3B8' }]}>
-                  Test impulse buys before spending. Live daily allowance & budget impact.
-                </Text>
+                <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Safe Daily</Text>
+                <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{safeDailySpend.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Target per day</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={isDark ? '#818CF8' : '#6D28D9'} />
-            </LinearGradient>
-          </TouchableOpacity>
 
-          {/* ── SECTION 6: BENTO QUICK TOOLS ── */}
-          <View style={styles.toolsBentoRow}>
-            <TouchableOpacity 
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                navigation.navigate('Notepad');
-              }}
-              activeOpacity={0.8}
-              style={styles.toolBentoCard}
-            >
-              <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(236, 72, 153, 0.2)' : '#FDF2F8' }]}>
-                  <MaterialCommunityIcons name="notebook-outline" size={18} color="#EC4899" />
+              {/* Card 2: Total Spent */}
+              <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.bentoCardTopRow}>
+                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2' }]}>
+                    <Ionicons name="receipt-outline" size={19} color={isDark ? '#F87171' : '#EF4444'} />
+                  </View>
+                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2' }]}>
+                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#F87171' : '#EF4444' }]}>{usedPercent.toFixed(0)}% used</Text>
+                  </View>
                 </View>
-                <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Notepad</Text>
-                <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Memos & lists</Text>
+                <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Total Spent</Text>
+                <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{spent.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>This month</Text>
               </View>
-            </TouchableOpacity>
+            </View>
 
-            <TouchableOpacity 
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                navigation.navigate('Analytics');
-              }}
-              activeOpacity={0.8}
-              style={styles.toolBentoCard}
-            >
-              <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                  <Ionicons name="pie-chart-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+            {/* Row 2: Remaining Balance & Monthly Budget */}
+            <View style={styles.twoBentoRow}>
+              {/* Card 3: Remaining Balance */}
+              <View style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.bentoCardTopRow}>
+                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7' }]}>
+                    <Ionicons name="shield-checkmark-outline" size={19} color={isDark ? '#34D399' : '#10B981'} />
+                  </View>
+                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7' }]}>
+                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#34D399' : '#10B981' }]}>{(100 - usedPercent).toFixed(0)}% left</Text>
+                  </View>
                 </View>
-                <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Analytics</Text>
-                <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Trends & charts</Text>
+                <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Remaining</Text>
+                <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{remaining.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Available to spend</Text>
               </View>
-            </TouchableOpacity>
-          </View>
 
-          {/* ── SECTION 7: TRANSACTIONS SECTION (At Bottom, with Download PDF / CSV) ── */}
-          <Animated.View style={{ opacity: animListsOpacity, transform: [{ translateY: animListsY }], marginTop: 18 }}>
-            {/* Header: Transactions | PDF ↓ | CSV ↓ | All > */}
-            <View style={styles.txHeaderRow}>
-              <Text style={[styles.txHeaderTitle, isDark && { color: colors.textPrimary }]}>Transactions</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <TouchableOpacity 
-                  onPress={() => exportData('pdf')} 
-                  style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+              {/* Card 4: Monthly Budget */}
+              <TouchableOpacity
+                style={[styles.bentoMiniCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                onPress={openBudgetModal}
+                activeOpacity={0.75}
+              >
+                <View style={styles.bentoCardTopRow}>
+                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
+                    <Ionicons name="pie-chart-outline" size={19} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  </View>
+                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
+                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#3B82F6' : '#2563EB' }]}>Edit Plan</Text>
+                  </View>
+                </View>
+                <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Budget Limit</Text>
+                <Text style={[styles.bentoCardAmount, isDark && { color: colors.textPrimary }]}>₹{budget.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.bentoCardSub, isDark && { color: colors.textSecondary }]}>Tap to update</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Budget Health & Utilization Card */}
+            <View style={[styles.budgetHealthCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={styles.budgetHealthHeader}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Ionicons name="speedometer-outline" size={15} color={isDark ? colors.textSecondary : '#475569'} style={{ marginRight: 6 }} />
+                  <Text style={[styles.budgetHealthTitle, isDark && { color: colors.textPrimary }]}>Monthly Pace & Health</Text>
+                </View>
+                <View style={[styles.budgetHealthPill, { backgroundColor: `${healthColor}15`, borderColor: `${healthColor}40` }]}>
+                  <View style={[styles.budgetHealthDot, { backgroundColor: healthColor }]} />
+                  <Text style={[styles.budgetHealthScoreText, { color: healthColor }]}>{healthLabel} • {healthScore}/100</Text>
+                </View>
+              </View>
+
+              <View style={[styles.budgetHealthTrack, isDark && { backgroundColor: '#334155' }]}>
+                <View
+                  style={[
+                    styles.budgetHealthFill,
+                    {
+                      width: `${Math.min(100, Math.max(4, usedPercent))}%`,
+                      backgroundColor: overspent ? '#EF4444' : usedPercent > 80 ? '#F59E0B' : '#2563EB'
+                    }
+                  ]}
+                />
+              </View>
+
+              <View style={styles.budgetHealthStatsRow}>
+                <View style={styles.budgetHealthStat}>
+                  <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Spent Today</Text>
+                  <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>₹{spentToday.toLocaleString('en-IN')}</Text>
+                </View>
+                <View style={[styles.budgetHealthDivider, isDark && { backgroundColor: colors.border }]} />
+                <View style={styles.budgetHealthStat}>
+                  <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Used</Text>
+                  <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>{usedPercent.toFixed(1)}%</Text>
+                </View>
+                <View style={[styles.budgetHealthDivider, isDark && { backgroundColor: colors.border }]} />
+                <View style={styles.budgetHealthStat}>
+                  <Text style={[styles.budgetHealthStatLabel, isDark && { color: colors.textSecondary }]}>Days Left</Text>
+                  <Text style={[styles.budgetHealthStatVal, isDark && { color: colors.textPrimary }]}>{daysLeft} days</Text>
+                </View>
+              </View>
+            </View>
+
+
+
+            {/* ── SECTION 2: INSIGHT PILL ("Good Night, Ajay! 🌙" + Full tip + "Ask AI") ── */}
+            {(() => {
+              const parsedTip = parseTipContent(dailyTip);
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    navigation.navigate('AIChat');
+                  }}
+                  activeOpacity={0.88}
+                  style={[
+                    styles.darkInsightPill,
+                    !isDark && styles.lightInsightPill,
+                  ]}
+                >
+                  {/* Header Row: Greeting on Left, Animated Bot + Ask AI on Right */}
+                  <View style={styles.insightHeaderRow}>
+                    <View style={styles.insightGreetingLeft}>
+                      <Ionicons name="sparkles" size={14} color={isDark ? "#A78BFA" : "#6366F1"} style={{ marginRight: 6 }} />
+                      <Text style={[styles.darkInsightGreetingText, !isDark && styles.lightInsightGreetingText]} numberOfLines={1}>
+                        {parsedTip.greeting}
+                      </Text>
+                    </View>
+                    <View style={[styles.darkInsightBadge, !isDark && styles.lightInsightBadge]}>
+                      <AnimatedBotAvatar size={20} isDark={isDark} />
+                      <Text style={[styles.darkInsightActionText, !isDark && styles.lightInsightActionText]}>
+                        Ask AI
+                      </Text>
+                      <Ionicons name="chevron-forward" size={11} color={isDark ? "#C084FC" : "#FFFFFF"} style={{ marginLeft: 1 }} />
+                    </View>
+                  </View>
+
+                  {/* Body Row: Full Message — cleanly legible, NEVER cut off! */}
+                  {parsedTip.body ? (
+                    <Text style={[styles.darkInsightBodyText, !isDark && styles.lightInsightBodyText]} numberOfLines={2}>
+                      {parsedTip.body}
+                    </Text>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })()}
+
+            {/* ── SECTION 3: QUICK ACTION DOCK (Add, Voice, Split, History, More) ── */}
+            <Animated.View style={[styles.actionDockSection, { opacity: animDockOpacity, transform: [{ translateX: animDockX }] }]}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionDockScroll}>
+                {activeActions.map((item) => (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={styles.actionDockItem}
+                    onPress={() => handleActionPress(item)}
+                    activeOpacity={0.8}
+                  >
+                    <LinearGradient
+                      colors={item.colors ? item.colors : ['#0F172A', '#1E293B']}
+                      style={styles.actionDockIconBox}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                    >
+                      <Ionicons name={item.icon} size={22} color="#FFFFFF" />
+                    </LinearGradient>
+                    <Text style={[styles.actionDockLabel, { color: isDark ? '#E2E8F0' : '#0F172A' }]} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={styles.actionDockItem}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setTempActionDockKeys([...actionDockKeys]);
+                    setActionDockModalVisible(true);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.actionDockCustomizeBox, isDark ? { backgroundColor: colors.bgElevated, borderColor: colors.border } : { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
+                    <Ionicons name="options-outline" size={20} color={isDark ? colors.textPrimary : '#334155'} />
+                  </View>
+                  <Text style={[styles.actionDockCustomizeLabel, { color: isDark ? '#E2E8F0' : '#0F172A' }]}>More</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </Animated.View>
+
+            {/* ── SECTION 4: 1-TAP QUICK LOG ── */}
+            <Animated.View style={[styles.quickSection, { opacity: animListsOpacity, transform: [{ translateY: animListsY }] }]}>
+              <View style={styles.quickHeaderRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={[styles.flashIconBox, isDark && { backgroundColor: 'rgba(245, 158, 11, 0.2)' }]}>
+                    <Ionicons name="flash" size={12} color="#F59E0B" />
+                  </View>
+                  <Text style={[styles.quickSectionTitle, isDark && { color: colors.textSecondary }]}>1-TAP QUICK LOG</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setShortcutsModalVisible(true);
+                  }}
+                  style={[styles.quickCustomizeBtn, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
-                  <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>PDF</Text>
+                  <Ionicons name="create-outline" size={12} color={isDark ? '#3B82F6' : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Text style={[styles.quickCustomizeText, isDark && { color: '#3B82F6' }]}>Edit & Add</Text>
                 </TouchableOpacity>
-                <TouchableOpacity 
-                  onPress={() => exportData('csv')} 
-                  style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
-                  <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  onPress={() => navigation.navigate('History')}
-                  style={[styles.forThePeriodPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickLogScroll}>
+                {quickShortcuts.map((item, i) => (
+                  <TouchableOpacity
+                    key={item.id || i}
+                    style={[styles.quickLogCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      navigation.navigate('AddExpense', {
+                        prefillAmount: item.amount,
+                        prefillCategory: item.category,
+                        prefillDescription: item.label,
+                      });
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <View style={[styles.quickEmojiBubble, { backgroundColor: (item.color || '#2563EB') + '15' }]}>
+                      <Text style={{ fontSize: 16 }}>{item.icon}</Text>
+                    </View>
+                    <View style={{ marginLeft: 8 }}>
+                      <Text style={[styles.quickCardAmount, isDark && { color: colors.textPrimary }]}>₹{item.amount}</Text>
+                      <Text style={[styles.quickCardLabel, isDark && { color: colors.textSecondary }]} numberOfLines={1}>{item.label.split('/')[0].trim()}</Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+
+                {/* Quick Add Card */}
+                <TouchableOpacity
+                  style={[styles.quickAddCard, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}
+                  onPress={handleOpenAddShortcut}
                   activeOpacity={0.75}
                 >
-                  <Text style={[styles.forThePeriodText, isDark && { color: colors.primary }]}>All &gt;</Text>
+                  <Ionicons name="add" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  <Text style={[styles.quickAddCardText, isDark && { color: '#3B82F6' }]}>Add New</Text>
                 </TouchableOpacity>
+              </ScrollView>
+            </Animated.View>
+
+            {/* ── SECTION 5: SPENDING BREAKDOWN ── */}
+            {recentExpenses.length > 0 && (
+              <View style={{ marginTop: 18 }}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={[styles.sectionTitle, isDark && { color: colors.textPrimary }]}>Spending Breakdown</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate('Analytics')} activeOpacity={0.7}>
+                    <Text style={[styles.viewAllLink, isDark && { color: colors.primary }]}>View All &gt;</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={[styles.whiteCardBox, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <View style={styles.breakdownRow}>
+                    {/* Left Legend */}
+                    <View style={styles.breakdownLegend}>
+                      <View style={[styles.legendHeaderRow, isDark && { borderBottomColor: colors.border }]}>
+                        <Text style={[styles.legendColTitle, isDark && { color: colors.textSecondary }]}>Label</Text>
+                        <Text style={[styles.legendColTitle, isDark && { color: colors.textSecondary }]}>Amount</Text>
+                      </View>
+                      {getCategoryBreakdown(recentExpenses).slice(0, 5).map((cat, idx) => (
+                        <View key={idx} style={styles.legendItem}>
+                          <View style={[styles.legendDot, { backgroundColor: cat.color || '#2563EB' }]} />
+                          <Text style={[styles.legendName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{cat.name}</Text>
+                          <Text style={[styles.legendAmount, isDark && { color: colors.textPrimary }]}>₹{cat.total.toLocaleString('en-IN')}</Text>
+                        </View>
+                      ))}
+                    </View>
+
+                    {/* Right Donut Chart */}
+                    <View style={styles.donutWrapper}>
+                      <DonutChart data={getCategoryBreakdown(recentExpenses)} size={118} />
+                    </View>
+                  </View>
+                </View>
               </View>
-            </View>
+            )}
 
-            {/* Date line: "Monday, 22 October, 2026" • Total ₹900 */}
-            <View style={styles.txDateSubRow}>
-              <Text style={[styles.txDateText, isDark && { color: colors.textSecondary }]}>
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-              </Text>
-              <Text style={[styles.txTotalSpentText, isDark && { color: colors.textSecondary }]}>
-                Total <Text style={{ fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{spentToday.toLocaleString('en-IN')}</Text>
-              </Text>
-            </View>
-
-            {/* Transaction Cards */}
-            {recentExpenses.length > 0 ? (
-              <View style={{ marginTop: 8 }}>
-                {recentExpenses.slice(0, 6).map((exp, idx) => {
-                  const catKey = (exp.category || 'other').toLowerCase();
-                  const catColor = CAT_COLORS[catKey] || '#2563EB';
-                  const catIcon = CAT_ICONS[catKey] || 'pricetag';
-
-                  return (
+            {/* ── SECTION 5.5: SMART FINANCIAL WIDGETS ── */}
+            <Animated.View style={{ opacity: animListsOpacity, transform: [{ translateY: animListsY }], marginTop: 18 }}>
+              <View style={styles.sectionHeaderRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, marginRight: 8 }}>
+                  <View style={[styles.widgetBadgeIconBox, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
+                    <Ionicons name="sparkles" size={13} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  </View>
+                  <Text style={[styles.sectionTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Financial Widgets</Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                  {Platform.OS === 'android' && (
                     <TouchableOpacity
-                      key={exp.id || idx}
-                      style={[styles.txCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                      onPress={() => navigation.navigate('AddExpense', { expense: exp })}
-                      onLongPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                        Alert.alert(
-                          'Expense Actions',
-                          `₹${Number(exp.amount).toLocaleString('en-IN')} - ${exp.description || exp.category}`,
-                          [
-                            { text: '✏️ Edit', onPress: () => navigation.navigate('AddExpense', { expense: exp }) },
-                            {
-                              text: '🗑️ Delete',
-                              style: 'destructive',
-                              onPress: () => {
-                                handleDeleteExpense(exp.id);
-                              }
-                            },
-                            { text: 'Cancel', style: 'cancel' }
-                          ]
-                        );
-                      }}
+                      style={[styles.pinHomePill, isDark && { backgroundColor: 'rgba(37, 99, 235, 0.18)', borderColor: '#3B82F6' }]}
+                      onPress={() => setWidgetModalVisible(true)}
                       activeOpacity={0.8}
                     >
-                      {/* Left: Soft colored rounded-square icon box */}
-                      <View style={[styles.txIconBox, { backgroundColor: catColor + '18' }]}>
-                        <Ionicons name={catIcon} size={20} color={catColor} />
+                      <Ionicons name="add" size={12} color={isDark ? '#60A5FA' : '#2563EB'} />
+                      <Text style={[styles.pinHomeText, isDark && { color: '#60A5FA' }]}>Pin</Text>
+                    </TouchableOpacity>
+                  )}
+                  <View style={[styles.widgetLivePill, isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
+                    <View style={styles.widgetLiveDot} />
+                    <Text style={[styles.widgetLiveText, isDark && { color: '#34D399' }]}>LIVE</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* ── PHASE 9: AAJ KA BUDGET CARD ── */}
+              {stats?.daily_budget?.has_budget_set ? (
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    navigation.navigate('MoneyBreakdown');
+                  }}
+                  style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12 }]}
+                >
+                  {/* Header */}
+                  <View style={styles.widgetHeaderRow}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF' }]}>
+                        <Ionicons name="calendar-outline" size={18} color="#2563EB" />
+                      </View>
+                      <View>
+                        <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Daily Budget</Text>
+                        <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>
+                          Day {stats.daily_budget.day_of_cycle} of {stats.daily_budget.total_days_in_cycle} • {stats.daily_budget.days_left}d left
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={[styles.widgetStatusBadge, {
+                      backgroundColor: stats.daily_budget.status === 'ok' ? 'rgba(16, 185, 129, 0.12)' : (stats.daily_budget.status === 'warning' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(239, 68, 68, 0.12)')
+                    }]}>
+                      <Text style={[styles.widgetStatusText, {
+                        color: stats.daily_budget.status === 'ok' ? '#10B981' : (stats.daily_budget.status === 'warning' ? '#F59E0B' : '#EF4444')
+                      }]}>
+                        ● {stats.daily_budget.status === 'ok' ? 'On Track' : (stats.daily_budget.status === 'warning' ? 'Near Limit' : 'Over Limit')}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Big Remaining Amount */}
+                  <View style={{ marginTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    <View>
+                      <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        Remaining Today
+                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
+                        <Text style={{ fontSize: 30, fontWeight: '900', color: stats.daily_budget.today_remaining >= 0 ? '#10B981' : '#EF4444', letterSpacing: -0.5 }}>
+                          ₹{Math.abs(Math.round(stats.daily_budget.today_remaining)).toLocaleString('en-IN')}
+                        </Text>
+                        {stats.daily_budget.today_remaining < 0 && (
+                          <Text style={{ fontSize: 12, fontWeight: '700', color: '#EF4444', marginLeft: 4 }}>over</Text>
+                        )}
+                      </View>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B' }}>
+                        Target: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{Math.round(stats.daily_budget.daily_budget).toLocaleString('en-IN')}</Text>
+                      </Text>
+                      <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>
+                        Spent: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{Math.round(stats.daily_budget.spent_today).toLocaleString('en-IN')}</Text> ({Math.round(stats.daily_budget.percent_used)}%)
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Sleek Progress Bar */}
+                  <View style={{ height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9', borderRadius: 3, overflow: 'hidden', marginTop: 10 }}>
+                    <View style={{
+                      height: '100%',
+                      width: `${Math.min(100, Math.max(3, Math.round(stats.daily_budget.percent_used)))}%`,
+                      backgroundColor: stats.daily_budget.status === 'ok' ? '#10B981' : (stats.daily_budget.status === 'warning' ? '#F59E0B' : '#EF4444'),
+                      borderRadius: 3
+                    }} />
+                  </View>
+
+                  {/* Today's Transactions Mini List */}
+                  {stats.daily_budget.today_transactions && stats.daily_budget.today_transactions.length > 0 && (
+                    <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : '#F8FAFC' }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase' }}>
+                          Today's Spends ({stats.daily_budget.today_transactions.length})
+                        </Text>
+                        <Ionicons name="chevron-forward" size={13} color={isDark ? colors.textSecondary : '#94A3B8'} />
+                      </View>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                        {stats.daily_budget.today_transactions.slice(0, 3).map((tx, idx) => (
+                          <View
+                            key={tx.id || idx}
+                            style={[
+                              styles.todaySpendPill,
+                              isDark && { backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.08)' }
+                            ]}
+                          >
+                            <Text style={{ fontSize: 12 }}>{tx.icon || '💸'}</Text>
+                            <Text style={[styles.todaySpendPillText, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
+                              {tx.description || tx.category}
+                            </Text>
+                            <Text style={styles.todaySpendPillAmount}>
+                              -₹{Math.round(tx.amount).toLocaleString('en-IN')}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={openBudgetModal}
+                  style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}
+                >
+                  <Text style={{ fontSize: 22, marginBottom: 4 }}>📅</Text>
+                  <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Set Your Daily Budget</Text>
+                  <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { textAlign: 'center', marginTop: 3, marginBottom: 10 }]}>
+                    Set your monthly budget or income to unlock daily spending limits.
+                  </Text>
+                  <View style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
+                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Set Budget Now ⚡</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+
+              {/* WIDGET 1: SPENDING VELOCITY & RUNWAY FORECASTER */}
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  navigation.navigate('Analytics');
+                }}
+                style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark]}
+              >
+                {/* Header */}
+                <View style={styles.widgetHeaderRow}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7' }]}>
+                      <Ionicons name="speedometer-outline" size={18} color="#F59E0B" />
+                    </View>
+                    <View>
+                      <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Burn Rate & Runway</Text>
+                      <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>Daily velocity vs safe limit</Text>
+                    </View>
+                  </View>
+                  <View style={[styles.widgetStatusBadge, { backgroundColor: velocityBadge.bg }]}>
+                    <Text style={[styles.widgetStatusText, { color: velocityBadge.color }]}>{velocityBadge.label}</Text>
+                  </View>
+                </View>
+
+                {/* Metric Comparison Numbers */}
+                <View style={[styles.modernMetricsRow, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.04)', borderColor: 'rgba(255, 255, 255, 0.08)' }]}>
+                  <View style={styles.modernMetricCol}>
+                    <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>ACTUAL BURN</Text>
+                    <Text style={[styles.modernMetricValue, isDark && { color: colors.textPrimary }]}>
+                      ₹{avgPerDayVal.toLocaleString('en-IN')}<Text style={styles.modernMetricUnit}>/d</Text>
+                    </Text>
+                  </View>
+                  <View style={[styles.modernMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
+                  <View style={styles.modernMetricCol}>
+                    <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>SAFE CEILING</Text>
+                    <Text style={[styles.modernMetricValue, { color: '#10B981' }]}>
+                      ₹{Math.max(0, safeDailyVal).toLocaleString('en-IN')}<Text style={styles.modernMetricUnit}>/d</Text>
+                    </Text>
+                  </View>
+                  <View style={[styles.modernMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
+                  <View style={styles.modernMetricCol}>
+                    <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>LEFT TODAY</Text>
+                    <Text style={[styles.modernMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#60A5FA' : '#2563EB') : '#EF4444' }]}>
+                      ₹{Math.max(0, remainingTodayVal).toLocaleString('en-IN')}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Clean Single Runway Gauge */}
+                <View style={{ marginTop: 12 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                      Month: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>{currentDay}/{daysInMonth}d ({monthElapsedPct}%)</Text>
+                    </Text>
+                    <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                      Budget Used: <Text style={{ fontWeight: '700', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>{budgetUsedPct}%</Text>
+                    </Text>
+                  </View>
+                  {/* Single Sleek Progress Track */}
+                  <View style={{ height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9', borderRadius: 3, overflow: 'hidden' }}>
+                    <View
+                      style={{
+                        height: '100%',
+                        width: `${Math.min(100, Math.max(3, budgetUsedPct))}%`,
+                        backgroundColor: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981',
+                        borderRadius: 3
+                      }}
+                    />
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                    <Text style={{ fontSize: 11.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
+                      {budgetUsedPct > monthElapsedPct ? '⚠️ Pacing higher than monthly timeline' : '✅ Pacing safely within budget'}
+                    </Text>
+                    <Ionicons name="chevron-forward" size={14} color={isDark ? colors.textSecondary : '#94A3B8'} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+
+              {/* WIDGET 2: MICRO-SAVINGS PIGGY BANK (WITH 1-TAP QUICK DEPOSIT) */}
+              {!hideMicroSavingsWidget && (
+                <View style={[styles.widgetCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { marginTop: 12, position: 'relative' }]}>
+                  {/* Dismiss Cross (✕) Button */}
+                  <TouchableOpacity
+                    onPress={handleDismissMicroSavings}
+                    style={[styles.widgetDismissBtn, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.1)' }]}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="close" size={15} color={isDark ? colors.textMuted : '#64748B'} />
+                  </TouchableOpacity>
+
+                  {activeGoal ? (
+                    <>
+                      {/* Header */}
+                      <View style={styles.widgetHeaderRow}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 32 }}>
+                          <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5' }]}>
+                            <Text style={{ fontSize: 18 }}>{activeGoal.icon || '🎯'}</Text>
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{activeGoal.name}</Text>
+                            <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]}>Active Savings Milestone</Text>
+                          </View>
+                        </View>
+                        <TouchableOpacity
+                          onPress={navigateToGoals}
+                          activeOpacity={0.7}
+                          style={[styles.widgetStatusBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5', marginRight: 24 }]}
+                        >
+                          <Text style={[styles.widgetStatusText, { color: '#10B981', fontWeight: '800' }]}>
+                            {activeGoal.progress_percent}%
+                          </Text>
+                        </TouchableOpacity>
                       </View>
 
-                      {/* Middle: Title & Tag pill subtext */}
-                      <View style={{ flex: 1, marginLeft: 12 }}>
-                        <Text style={[styles.txTitleText, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
-                          {exp.description
-                            ? exp.description.charAt(0).toUpperCase() + exp.description.slice(1)
-                            : catKey.charAt(0).toUpperCase() + catKey.slice(1)}
-                        </Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-                          <Ionicons name="pricetag-outline" size={10} color={isDark ? colors.textSecondary : '#94A3B8'} style={{ marginRight: 3 }} />
-                          <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{catKey.charAt(0).toUpperCase() + catKey.slice(1)}</Text>
-                          <Text style={[styles.txDotSeparator, isDark && { color: colors.textSecondary }]}>•</Text>
-                          <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{formatDate(exp.date)}</Text>
+                      {/* Progress & Numbers */}
+                      <View style={{ marginTop: 12 }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+                          <Text style={[styles.savingsAmountCurrent, isDark && { color: colors.textPrimary }]}>
+                            ₹{(activeGoal.saved_amount || 0).toLocaleString('en-IN')}
+                            <Text style={[styles.savingsAmountTarget, isDark && { color: colors.textSecondary }]}>
+                              {' '}of ₹{(activeGoal.target_amount || 0).toLocaleString('en-IN')}
+                            </Text>
+                          </Text>
+                          <Text style={[styles.savingsRemainingText, isDark && { color: colors.textSecondary }]}>
+                            ₹{Math.max(0, (activeGoal.target_amount || 0) - (activeGoal.saved_amount || 0)).toLocaleString('en-IN')} to go
+                          </Text>
+                        </View>
+
+                        {/* Goal Progress Bar */}
+                        <View style={[styles.goalProgressBarBg, isDark && { backgroundColor: colors.border }]}>
+                          <LinearGradient
+                            colors={['#10B981', '#34D399']}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            style={[styles.goalProgressBarFill, { width: `${Math.min(100, activeGoal.progress_percent || 0)}%` }]}
+                          />
                         </View>
                       </View>
 
-                      {/* Right: Red Bold Amount & Safe Balance */}
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={styles.txAmountNegative}>-₹{Number(exp.amount).toLocaleString('en-IN')}</Text>
-                        <Text style={[styles.txSubBalance, isDark && { color: colors.textSecondary }]}>₹{remaining.toLocaleString('en-IN')}</Text>
+                      {/* 1-Tap Quick Deposit Bar */}
+                      <View style={[styles.microSaveRow, isDark && { borderTopColor: colors.border }]}>
+                        <Text style={[styles.microSaveLabel, isDark && { color: colors.textSecondary }]}>1-Tap Quick Save:</Text>
+                        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                          {[50, 100, 500].map(amt => (
+                            <TouchableOpacity
+                              key={amt}
+                              disabled={quickSavingGoalId === activeGoal.id}
+                              onPress={() => handleQuickDeposit(activeGoal.id, amt)}
+                              style={[
+                                styles.microSavePill,
+                                isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(52, 211, 153, 0.3)' }
+                              ]}
+                              activeOpacity={0.7}
+                            >
+                              {quickSavingGoalId === activeGoal.id ? (
+                                <ActivityIndicator size="small" color="#10B981" />
+                              ) : (
+                                <Text style={[styles.microSavePillText, isDark && { color: '#34D399' }]}>+₹{amt}</Text>
+                              )}
+                            </TouchableOpacity>
+                          ))}
+                          <TouchableOpacity
+                            onPress={navigateToGoals}
+                            style={[styles.microSaveMoreBtn, isDark && { backgroundColor: colors.bgElevated }]}
+                            activeOpacity={0.7}
+                          >
+                            <Ionicons name="ellipsis-horizontal" size={14} color={isDark ? colors.textSecondary : '#64748B'} />
+                          </TouchableOpacity>
+                        </View>
                       </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : (
-              <EmptyState
-                icon="📝"
-                title="No expenses yet"
-                message="Start tracking your expenses to see transactions"
-                actionText="Add First Expense"
-                onAction={() => navigation.navigate('AddExpense')}
-              />
-            )}
-          </Animated.View>
+                    </>
+                  ) : (
+                    /* Empty State if no savings goal exists yet */
+                    <View style={styles.widgetEmptyContainer}>
+                      <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5', marginBottom: 8 }]}>
+                        <Ionicons name="trophy-outline" size={20} color="#10B981" />
+                      </View>
+                      <Text style={[styles.widgetEmptyTitle, isDark && { color: colors.textPrimary }]}>Start Your Micro-Savings Habit</Text>
+                      <Text style={[styles.widgetEmptyDesc, isDark && { color: colors.textSecondary }]}>
+                        Lock small wins daily (+₹50, +₹100) toward your emergency fund or dream purchase.
+                      </Text>
+                      <TouchableOpacity
+                        onPress={navigateToGoals}
+                        style={styles.widgetEmptyActionBtn}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                        <Text style={styles.widgetEmptyActionText}>Create 1st Goal</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              )}
 
-          <View style={{ height: 110 }} />
-        </View>
-      </ScrollView>
+              {/* WIDGET 3: UPCOMING BILLS & SUBSCRIPTIONS RADAR */}
+              {!hideRecurringRadarWidget && (
+                <View style={[styles.widgetCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { marginTop: 12, position: 'relative' }]}>
+                  {/* Dismiss Cross (✕) Button */}
+                  <TouchableOpacity
+                    onPress={handleDismissRecurringRadar}
+                    style={[styles.widgetDismissBtn, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.1)' }]}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="close" size={15} color={isDark ? colors.textMuted : '#64748B'} />
+                  </TouchableOpacity>
+
+                  {/* Header */}
+                  <View style={styles.widgetHeaderRow}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 32 }}>
+                      <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.18)' : '#EFF6FF' }]}>
+                        <Ionicons name="repeat-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Recurring Radar</Text>
+                        <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }]} numberOfLines={1}>
+                          {upcomingSubscriptions.length > 0
+                            ? `₹${(subsData?.total_monthly || 0).toLocaleString('en-IN')}/mo committed`
+                            : 'Subscriptions & recurring bills'}
+                        </Text>
+                      </View>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        navigation.navigate('Subscriptions');
+                      }}
+                      activeOpacity={0.7}
+                      style={{ marginRight: 28 }}
+                    >
+                      <Text style={[styles.widgetHeaderLink, isDark && { color: colors.primary }]}>Manage &gt;</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Subscriptions Content */}
+                  {upcomingSubscriptions.length > 0 ? (
+                    <View style={{ marginTop: 12, gap: 8 }}>
+                      {upcomingSubscriptions.map((sub, idx) => {
+                        const isUrgent = sub.days_until <= 3;
+                        const dueBadgeText = sub.days_until <= 0
+                          ? 'Due Today 🚨'
+                          : sub.days_until === 1
+                            ? 'Due Tomorrow ⚠️'
+                            : `Due in ${sub.days_until}d`;
+
+                        return (
+                          <View
+                            key={sub.id || idx}
+                            style={[
+                              styles.subRadarRow,
+                              isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border },
+                              isUrgent && { borderColor: 'rgba(239, 68, 68, 0.35)' }
+                            ]}
+                          >
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                              <View style={[styles.subRadarIconBox, { backgroundColor: (sub.color || '#818CF8') + '22' }]}>
+                                <Text style={{ fontSize: 16 }}>{sub.icon || '📦'}</Text>
+                              </View>
+                              <View>
+                                <Text style={[styles.subRadarName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
+                                  {sub.category || 'Subscription'}
+                                </Text>
+                                <View style={[
+                                  styles.subRadarDueBadge,
+                                  { backgroundColor: isUrgent ? (isDark ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2') : (isDark ? 'rgba(100, 116, 139, 0.2)' : '#F1F5F9') }
+                                ]}>
+                                  <Text style={[
+                                    styles.subRadarDueText,
+                                    { color: isUrgent ? '#EF4444' : (isDark ? colors.textSecondary : '#64748B') }
+                                  ]}>
+                                    {dueBadgeText}
+                                  </Text>
+                                </View>
+                              </View>
+                            </View>
+
+                            <Text style={[styles.subRadarAmount, isDark && { color: colors.textPrimary }]}>
+                              ₹{Number(sub.amount).toLocaleString('en-IN')}
+                              <Text style={[styles.subRadarAmountCycle, isDark && { color: colors.textSecondary }]}>/mo</Text>
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ) : (
+                    <View style={styles.widgetEmptyContainer}>
+                      <Text style={[styles.widgetEmptyDesc, isDark && { color: colors.textSecondary }, { marginBottom: 10 }]}>
+                        No subscriptions tracked yet. Add your Netflix, WiFi, Rent, or SIP renewals to stay ahead.
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                          navigation.navigate('Subscriptions');
+                        }}
+                        style={[styles.widgetEmptyActionBtn, { backgroundColor: isDark ? colors.primary : '#2563EB' }]}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                        <Text style={styles.widgetEmptyActionText}>Add Subscription</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              )}
+            </Animated.View>
+
+            {/* ── AI IMPULSE BUY SIMULATOR BANNER ── */}
+            <TouchableOpacity
+              style={[styles.impulseBanner, isDark && styles.impulseBannerDark]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                setAffordModalVisible(true);
+              }}
+              activeOpacity={0.85}
+            >
+              <LinearGradient
+                colors={isDark ? ['#1E1B4B', '#0F172A'] : ['#F5F3FF', '#EDE9FE']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.impulseGradient}
+              >
+                <View style={styles.impulseIconBox}>
+                  <Ionicons name="sparkles" size={20} color="#8B5CF6" />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={[styles.impulseTitle, isDark && { color: '#F8FAFC' }]}>
+                      Can I Afford This?
+                    </Text>
+                    <View style={styles.impulsePill}>
+                      <Text style={styles.impulsePillText}>AI SIMULATOR</Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.impulseSubtitle, isDark && { color: '#94A3B8' }]}>
+                    Test impulse buys before spending. Live daily allowance & budget impact.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={isDark ? '#818CF8' : '#6D28D9'} />
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* ── SECTION 6: BENTO QUICK TOOLS ── */}
+            <View style={styles.toolsBentoRow}>
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  navigation.navigate('Notepad');
+                }}
+                activeOpacity={0.8}
+                style={styles.toolBentoCard}
+              >
+                <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(236, 72, 153, 0.2)' : '#FDF2F8' }]}>
+                    <MaterialCommunityIcons name="notebook-outline" size={18} color="#EC4899" />
+                  </View>
+                  <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Notepad</Text>
+                  <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Memos & lists</Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  navigation.navigate('Analytics');
+                }}
+                activeOpacity={0.8}
+                style={styles.toolBentoCard}
+              >
+                <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
+                    <Ionicons name="pie-chart-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  </View>
+                  <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Analytics</Text>
+                  <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Trends & charts</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            {/* ── SECTION 7: TRANSACTIONS SECTION (At Bottom, with Download PDF / CSV) ── */}
+            <Animated.View style={{ opacity: animListsOpacity, transform: [{ translateY: animListsY }], marginTop: 18 }}>
+              {/* Header: Transactions | PDF ↓ | CSV ↓ | All > */}
+              <View style={styles.txHeaderRow}>
+                <Text style={[styles.txHeaderTitle, isDark && { color: colors.textPrimary }]}>Transactions</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <TouchableOpacity
+                    onPress={() => exportData('pdf')}
+                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
+                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>PDF</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => exportData('csv')}
+                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
+                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('History')}
+                    style={[styles.forThePeriodPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={[styles.forThePeriodText, isDark && { color: colors.primary }]}>All &gt;</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Date line: "Monday, 22 October, 2026" • Total ₹900 */}
+              <View style={styles.txDateSubRow}>
+                <Text style={[styles.txDateText, isDark && { color: colors.textSecondary }]}>
+                  {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                </Text>
+                <Text style={[styles.txTotalSpentText, isDark && { color: colors.textSecondary }]}>
+                  Total <Text style={{ fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A' }}>₹{spentToday.toLocaleString('en-IN')}</Text>
+                </Text>
+              </View>
+
+              {/* Transaction Cards */}
+              {recentExpenses.length > 0 ? (
+                <View style={{ marginTop: 8 }}>
+                  {recentExpenses.slice(0, 6).map((exp, idx) => {
+                    const catKey = (exp.category || 'other').toLowerCase();
+                    const catColor = CAT_COLORS[catKey] || '#2563EB';
+                    const catIcon = CAT_ICONS[catKey] || 'pricetag';
+
+                    return (
+                      <TouchableOpacity
+                        key={exp.id || idx}
+                        style={[styles.txCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                        onPress={() => navigation.navigate('AddExpense', { expense: exp })}
+                        onLongPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                          Alert.alert(
+                            'Expense Actions',
+                            `₹${Number(exp.amount).toLocaleString('en-IN')} - ${exp.description || exp.category}`,
+                            [
+                              { text: '✏️ Edit', onPress: () => navigation.navigate('AddExpense', { expense: exp }) },
+                              {
+                                text: '🗑️ Delete',
+                                style: 'destructive',
+                                onPress: () => {
+                                  handleDeleteExpense(exp.id);
+                                }
+                              },
+                              { text: 'Cancel', style: 'cancel' }
+                            ]
+                          );
+                        }}
+                        activeOpacity={0.8}
+                      >
+                        {/* Left: Soft colored rounded-square icon box */}
+                        <View style={[styles.txIconBox, { backgroundColor: catColor + '18' }]}>
+                          <Ionicons name={catIcon} size={20} color={catColor} />
+                        </View>
+
+                        {/* Middle: Title & Tag pill subtext */}
+                        <View style={{ flex: 1, marginLeft: 12 }}>
+                          <Text style={[styles.txTitleText, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
+                            {exp.description
+                              ? exp.description.charAt(0).toUpperCase() + exp.description.slice(1)
+                              : catKey.charAt(0).toUpperCase() + catKey.slice(1)}
+                          </Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
+                            <Ionicons name="pricetag-outline" size={10} color={isDark ? colors.textSecondary : '#94A3B8'} style={{ marginRight: 3 }} />
+                            <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{catKey.charAt(0).toUpperCase() + catKey.slice(1)}</Text>
+                            <Text style={[styles.txDotSeparator, isDark && { color: colors.textSecondary }]}>•</Text>
+                            <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{formatDate(exp.date)}</Text>
+                          </View>
+                        </View>
+
+                        {/* Right: Red Bold Amount & Safe Balance */}
+                        <View style={{ alignItems: 'flex-end' }}>
+                          <Text style={styles.txAmountNegative}>-₹{Number(exp.amount).toLocaleString('en-IN')}</Text>
+                          <Text style={[styles.txSubBalance, isDark && { color: colors.textSecondary }]}>₹{remaining.toLocaleString('en-IN')}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ) : (
+                <EmptyState
+                  icon="📝"
+                  title="No expenses yet"
+                  message="Start tracking your expenses to see transactions"
+                  actionText="Add First Expense"
+                  onAction={() => navigation.navigate('AddExpense')}
+                />
+              )}
+            </Animated.View>
+
+            <View style={{ height: 110 }} />
+          </View>
+        </ScrollView>
       </Animated.View>
 
       {/* ── CINEMATIC AMBIENT DEEM TO LIGHT-UP VEIL ── */}
@@ -2303,8 +2322,8 @@ export default function DashboardScreen({ navigation, route }) {
         animationType="fade"
         onRequestClose={() => setBudgetModalVisible(false)}
       >
-        <KeyboardAvoidingView 
-          style={styles.modalOverlay} 
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { maxWidth: 360, padding: 22, borderRadius: 28 }]}>
@@ -2446,7 +2465,7 @@ export default function DashboardScreen({ navigation, route }) {
               </TouchableOpacity>
             </View>
 
-            <ScrollView 
+            <ScrollView
               style={{ maxHeight: 380, marginVertical: 8 }}
               showsVerticalScrollIndicator={false}
             >
@@ -2703,7 +2722,7 @@ export default function DashboardScreen({ navigation, route }) {
               </View>
             </View>
 
-            <ScrollView 
+            <ScrollView
               style={{ maxHeight: 380, marginVertical: 6 }}
               showsVerticalScrollIndicator={false}
             >
@@ -2829,7 +2848,7 @@ export default function DashboardScreen({ navigation, route }) {
 
 function getGreeting() {
   const h = new Date().getHours(); // Uses device's local time automatically
-  if (h >= 5  && h < 12) return '🌅 Good Morning';
+  if (h >= 5 && h < 12) return '🌅 Good Morning';
   if (h >= 12 && h < 17) return '☀️ Good Afternoon';
   if (h >= 17 && h < 21) return '🌆 Good Evening';
   return '🌙 Good Night';
@@ -3954,14 +3973,14 @@ const styles = StyleSheet.create({
 
   // ── Progress Bar ──
   progressBarBg: {
-    height: 7, 
+    height: 7,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 4, 
-    marginBottom: 16, 
+    borderRadius: 4,
+    marginBottom: 16,
     overflow: 'hidden',
   },
-  progressBarFill: { 
-    height: '100%', 
+  progressBarFill: {
+    height: '100%',
     borderRadius: 4,
   },
 

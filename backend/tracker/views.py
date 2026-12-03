@@ -4606,12 +4606,14 @@ def api_dashboard_all(request: HttpRequest) -> JsonResponse:
     if cached is not None and not request.GET.get('fresh'):
         return JsonResponse(cached)
 
-    try:
-        process_subscriptions(user)
-    except Exception:
-        pass
-
     today = date.today()
+    sub_proc_key = f"subs_proc_{user.id}_{today.isoformat()}"
+    if not cache.get(sub_proc_key):
+        try:
+            process_subscriptions(user)
+            cache.set(sub_proc_key, 1, 21600)
+        except Exception:
+            pass
     budget = get_user_budget(request)
     month_qs = get_filtered_expenses(user, "month")
     stats = calculate_stats(month_qs, budget)
