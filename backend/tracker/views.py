@@ -2314,10 +2314,35 @@ def _extract_text_from_receipt_image(image_base64: str) -> str:
         return ""
 
 
-def _parse_receipt_and_save_expense(ocr_text: str, caption_text: str, user: User) -> dict:
-    """Uses Groq LLM to intelligently analyze any image (bills, UPI payment screenshots,
-    product price tags, quotes, or general photos) and either log the expense, ask for
-    missing details, or provide friendly financial advice."""
+def _prepare_vision_data_url(image_base64: str) -> str:
+    """Resizes receipt/cart image cleanly (<=1280px) and returns JPEG data URI for Vision LLM."""
+    import base64
+    import io
+    from PIL import Image
+
+    raw = image_base64.split(",", 1)[1] if "," in image_base64 and image_base64.startswith("data:") else image_base64
+    img_bytes = base64.b64decode(raw)
+    img = Image.open(io.BytesIO(img_bytes))
+    if img.mode not in ("RGB", "L"):
+        img = img.convert("RGB")
+    elif img.mode == "L":
+        img = img.convert("RGB")
+
+    max_dim = 1280
+    if max(img.size) > max_dim:
+        scale = max_dim / float(max(img.size))
+        resample_filter = getattr(getattr(Image, 'Resampling', Image), 'LANCZOS', 1)
+        img = img.resize((int(img.size[0] * scale), int(img.size[1] * scale)), resample_filter)
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=88)
+    b64_jpeg = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64_jpeg}"
+
+
+def _parse_receipt_and_save_expense(ocr_text: str, caption_text: str, user: User, image_base64: str = None) -> dict:
+    """Uses Groq Vision (with OCR fallback) to accurately analyze bills, UPI screenshots,
+    and e-commerce carts (respecting strikethrough MRPs, quantities, and net payable totals)."""
 
     today = timezone.localdate()
     monthly_budget = float(getattr(user.profile, 'monthly_budget', 20000))
@@ -2330,8 +2355,8 @@ def _parse_receipt_and_save_expense(ocr_text: str, caption_text: str, user: User
     except Exception:
         remaining = monthly_budget
 
-    # If completely empty OCR and empty caption
-    if not ocr_text and not caption_text:
+    # If completely empty OCR/image and empty caption
+    if not image_base64 and not ocr_text and not caption_text:
         return {
             "status": "partial",
             "message": (
@@ -2372,9 +2397,12 @@ RULES FOR DECIDING ACTION:
 - action = "ask_if_expense":
   Choose this when the image is casual or non-financial. State politely what was observed and ask if they'd like to log any expense for it.
 
-CRITICAL NOTE ON RUPEE SYMBOL (₹):
-In Indian receipts and UPI screens, OCR engines often misread '₹' as the digit '2', 'z', or '?'.
-Example: '₹4,410.00' is misread as '24,410.00' or '24410'. Always verify against individual line item totals or typical values.
+CRITICAL CART, MRP & DISCOUNT RULES (DO NOT MAKE MATH ERRORS):
+1. IGNORE crossed-out / strikethrough MRP prices (e.g., ~~₹65~~, ~~₹398~~) and discount-off labels ("26% Off", "₹206 Off"). Never add crossed-out prices!
+2. DO NOT multiply an item's displayed price by Qty — shopping apps (Myntra, Amazon, Flipkart, Blinkit, Zepto, Swiggy) already display the total line price for that Qty.
+3. If a Cart Header / Summary Total / Final Payable is visible (e.g., "2/11 Items Selected (₹166)" or "Total Payable: ₹166" after MynCash/coupons), ALWAYS use that exact final payable total as "amount"!
+4. If no header total is visible, sum only the active un-struck item prices minus explicit cash/coupon discounts.
+5. In Indian receipts/UPI screens, verify '₹' isn't misread as '2' (e.g., ₹4,410 vs 24,410).
 
 Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
 {{
@@ -2391,27 +2419,62 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
 }}"""
 
     parsed = {}
+    content = ""
+    # 1. Primary: Multimodal Vision LLM directly on the image (accurately sees strikethroughs, layout & cart headers)
+    if image_base64:
+        try:
+            vision_url = _prepare_vision_data_url(image_base64)
+            vision_prompt = prompt.replace(
+                f"--- DETECTED TEXT FROM IMAGE (OCR) ---\n{ocr_text}\n--- END DETECTED TEXT ---",
+                f"--- OCR HINT (verify visually against image!) ---\n{ocr_text[:1200]}\n--- END HINT ---"
+            )
+            v_resp = _groq_client().chat.completions.create(
+                model="meta-llama/llama-4-scout-17b-16e-instruct",
+                messages=[
+                    {"role": "system", "content": "You are a strict financial vision JSON extractor. Read prices carefully from the image and output only valid JSON."},
+                    {"role": "user", "content": [
+                        {"type": "text", "text": vision_prompt},
+                        {"type": "image_url", "image_url": {"url": vision_url}}
+                    ]}
+                ],
+                temperature=0.1,
+                max_tokens=450,
+            )
+            content = (v_resp.choices[0].message.content or "").strip()
+        except Exception as e_vis:
+            logger.warning("Groq Vision failed, falling back to OCR text LLM: %s", e_vis)
+
+    # 2. Fallback: Text LLM on OCR text
+    if not content:
+        try:
+            resp = _groq_client().chat.completions.create(
+                model=_get_groq_model(),
+                messages=[
+                    {"role": "system", "content": "You are a strict JSON data extractor. Output only valid JSON without backticks or markdown."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.1,
+                max_tokens=400
+            )
+            content = (resp.choices[0].message.content or "").strip()
+        except Exception as e:
+            logger.error("Groq receipt parse error: %s", e)
+
     try:
-        resp = _groq_client().chat.completions.create(
-            model=_get_groq_model(),
-            messages=[
-                {"role": "system", "content": "You are a strict JSON data extractor. Output only valid JSON without backticks or markdown."},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.1,
-            max_tokens=350
-        )
-        content = resp.choices[0].message.content.strip()
-        if content.startswith("```"):
-            lines = content.split("\n")
-            if lines[0].startswith("```"):
-                lines = lines[1:]
-            if lines and lines[-1].startswith("```"):
-                lines = lines[:-1]
-            content = "\n".join(lines).strip()
-        parsed = json.loads(content)
+        if content:
+            if content.startswith("```"):
+                lines = content.split("\n")
+                if lines[0].startswith("```"):
+                    lines = lines[1:]
+                if lines and lines[-1].startswith("```"):
+                    lines = lines[:-1]
+                content = "\n".join(lines).strip()
+            s_i, e_i = content.find("{"), content.rfind("}")
+            if s_i != -1 and e_i > s_i:
+                content = content[s_i:e_i + 1]
+            parsed = json.loads(content)
     except Exception as e:
-        logger.error("Groq receipt parse error: %s", e)
+        logger.error("Groq receipt JSON parse error: %s", e)
 
     action = parsed.get("action") or "log_expense"
     image_type = parsed.get("image_type") or "receipt"
@@ -2536,7 +2599,7 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
             )
         if question_to_user:
             reply_text += f"💬 *{question_to_user}*\n\n"
-        reply_text += "👉 _Agar aap ise expense me add karna chahte hain, toh bas amount ya **'Add kar do'** reply kar dijiye!_ 😊"
+        reply_text += "👉 _Agar aap ise expense me add karna chahte hain, toh bas amount ya *'Add kar do'* reply kar dijiye!_ 😊"
         return {"status": "partial", "message": reply_text}
 
     # ── CASE 3: STORE/ITEM DETECTED BUT AMOUNT MISSING ──
@@ -2547,7 +2610,7 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
             reply_text += f"{analysis_text}\n\n"
         else:
             reply_text += f"Maine image me *{found_target}* dekha hai.\n\n"
-        reply_text += f"💬 *{question_to_user or 'Iska total kitna kharcha hua tha?'}\n\n"
+        reply_text += f"💬 *{question_to_user or 'Iska total kitna kharcha hua tha?'}*\n\n"
         reply_text += f"👉 Kripya amount type karke bhej dijiye (jaise: *'₹450 {found_target}'*), aur hum turant save kar denge! 😊"
         return {"status": "partial", "message": reply_text}
 
@@ -2557,8 +2620,8 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
         reply_text += f"{analysis_text}\n\n"
     else:
         reply_text += "Aapki photo receive ho gayi hai!\n\n"
-    reply_text += f"💬 *{question_to_user or 'Kya aap iske liye koi kharcha note karna chahte hain?'}\n\n"
-    reply_text += "👉 _Aap kisi bhi waqt amount aur details likhkar bhej sakte hain (jaise: **'₹200 party'**), aur hum record kar lenge!_ 😊"
+    reply_text += f"💬 *{question_to_user or 'Kya aap iske liye koi kharcha note karna chahte hain?'}*\n\n"
+    reply_text += "👉 _Aap kisi bhi waqt amount aur details likhkar bhej sakte hain (jaise: *'₹200 party'*), aur hum record kar lenge!_ 😊"
     return {"status": "partial", "message": reply_text}
 
 
@@ -2615,12 +2678,12 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 try:
                     audio_bytes = base64.b64decode(audio_base64)
                     whisper_prompt = (
-                        "PaisaMitra expense tracker. Indian Hindi and Hinglish speech. "
-                        "Transcribe spoken numbers and amounts to exact clean digits: "
-                        "1500 party, 1500 ka party kiya, pandrah sau 1500, barah sau 1200, "
-                        "gyarah sau 1100, do hazaar 2000, paanch sau 500, 2500 rent, 200 chai, "
-                        "150 auto, 1200 grocery, 450 pizza, 300 khana, 80 snacks, 2000 shopping, "
-                        "350 medicine, 500 petrol, 100 recharge."
+                        "PaisaMitra expense tracker. Clear Hindi, Hinglish, and Indian English speech. "
+                        "Convert spoken numbers accurately to digits: "
+                        "ek sau 100, dedh sau 150, do sau 200, dhai sau 250, teen sau 300, saade teen sau 350, "
+                        "char sau 400, paanch sau 500, chhe sau 600, saat sau 700, aath sau 800, nau sau 900, "
+                        "ek hazaar 1000, gyarah sau 1100, barah sau 1200, pandrah sau 1500, do hazaar 2000, "
+                        "200 chai, 150 auto, 1200 grocery, 450 pizza, 300 khana, 500 petrol, add kar do, kitna kharcha hua."
                     )
                     logger.info("Transcribing WhatsApp voice note via Groq Whisper (%s, %d bytes)...", ext, len(audio_bytes))
                     try:
@@ -2628,6 +2691,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                             file=(f"voice_note{ext}", audio_bytes),
                             model="whisper-large-v3-turbo",
                             prompt=whisper_prompt,
+                            temperature=0.0,
                         )
                     except Exception as e_turbo:
                         logger.warning("whisper-large-v3-turbo failed, fallback to whisper-large-v3: %s", e_turbo)
@@ -2635,6 +2699,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                             file=(f"voice_note{ext}", audio_bytes),
                             model="whisper-large-v3",
                             prompt=whisper_prompt,
+                            temperature=0.0,
                         )
                     spoken_text = translation.text.strip()
                     logger.info("WhatsApp Voice Note Transcription: %s", spoken_text)
@@ -2672,12 +2737,12 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     audio_bytes = file.read()
 
                 whisper_prompt = (
-                    "PaisaMitra expense tracker. Indian Hindi and Hinglish speech. "
-                    "Transcribe spoken numbers and amounts to exact clean digits: "
-                    "1500 party, 1500 ka party kiya, pandrah sau 1500, barah sau 1200, "
-                    "gyarah sau 1100, do hazaar 2000, paanch sau 500, 2500 rent, 200 chai, "
-                    "150 auto, 1200 grocery, 450 pizza, 300 khana, 80 snacks, 2000 shopping, "
-                    "350 medicine, 500 petrol, 100 recharge."
+                    "PaisaMitra expense tracker. Clear Hindi, Hinglish, and Indian English speech. "
+                    "Convert spoken numbers accurately to digits: "
+                    "ek sau 100, dedh sau 150, do sau 200, dhai sau 250, teen sau 300, saade teen sau 350, "
+                    "char sau 400, paanch sau 500, chhe sau 600, saat sau 700, aath sau 800, nau sau 900, "
+                    "ek hazaar 1000, gyarah sau 1100, barah sau 1200, pandrah sau 1500, do hazaar 2000, "
+                    "200 chai, 150 auto, 1200 grocery, 450 pizza, 300 khana, 500 petrol, add kar do, kitna kharcha hua."
                 )
 
                 try:
@@ -2685,6 +2750,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                         file=(f"audio{ext}", audio_bytes),
                         model="whisper-large-v3-turbo",
                         prompt=whisper_prompt,
+                        temperature=0.0,
                     )
                 except Exception as e_turbo:
                     logger.warning("whisper-large-v3-turbo failed, falling back to whisper-large-v3: %s", e_turbo)
@@ -2692,6 +2758,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                         file=(f"audio{ext}", audio_bytes),
                         model="whisper-large-v3",
                         prompt=whisper_prompt,
+                        temperature=0.0,
                     )
 
                 spoken_text = translation.text.strip()
@@ -2981,7 +3048,21 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         if image_base64:
             logger.info("Processing receipt image for user=%s...", target_user.username)
             ocr_text = _extract_text_from_receipt_image(image_base64)
-            result = _parse_receipt_and_save_expense(ocr_text, spoken_text, target_user)
+            result = _parse_receipt_and_save_expense(ocr_text, spoken_text, target_user, image_base64=image_base64)
+            try:
+                sess = WhatsAppSession.objects.filter(user=target_user).order_by('-last_updated').first()
+                if not sess:
+                    sess, _ = WhatsAppSession.objects.get_or_create(
+                        phone_number=incoming_phone or str(target_user.id),
+                        defaults={'user': target_user}
+                    )
+                hist = list(sess.context) if isinstance(sess.context, list) else []
+                hist.append({"role": "user", "content": f"[User sent image/screenshot] {spoken_text}".strip()})
+                hist.append({"role": "assistant", "content": str(result.get("message", ""))[:400]})
+                sess.context = hist[-24:]
+                sess.save(update_fields=['context', 'last_updated'])
+            except Exception:
+                pass
             if provider_message_id and sender_id and result.get("status") == "success":
                 try:
                     WhatsAppProcessedMessage.objects.create(
