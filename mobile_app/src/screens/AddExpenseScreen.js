@@ -79,6 +79,18 @@ export default function AddExpenseScreen({ route, navigation }) {
   const [loading, setLoading] = useState(false);
   const [receiptImage, setReceiptImage] = useState(expense.receipt_b64 || expense.receipt_image || null);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!isEdit) {
+        setAmount(route?.params?.prefillAmount ? route.params.prefillAmount.toString() : '');
+        setCategory(route?.params?.prefillCategory || 'food');
+        setDescription(route?.params?.prefillDescription || '');
+        setExpDate(getLocalDate(0));
+        setReceiptImage(null);
+      }
+    }, [isEdit, route?.params?.prefillAmount, route?.params?.prefillCategory, route?.params?.prefillDescription])
+  );
+
   const handlePickReceipt = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Alert.alert(
@@ -220,6 +232,10 @@ export default function AddExpenseScreen({ route, navigation }) {
         await editExpenseOfflineFirst(expense.id, payload);
       } else {
         await addExpenseOfflineFirst(payload);
+        setAmount('');
+        setDescription('');
+        setReceiptImage(null);
+        setExpDate(getLocalDate(0));
       }
 
       try {
