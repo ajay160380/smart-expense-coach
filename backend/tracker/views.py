@@ -3182,13 +3182,34 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 )
             })
 
-        # ── WhatsApp Session / Feedback Flow ──
+        # ── WhatsApp Session / Persistent Memory Flow ──
         session_id_str = incoming_phone if incoming_phone else str(target_user.id)
         
         t_sess_start = time.time()
-        session, _ = WhatsAppSession.objects.get_or_create(user=target_user, phone_number=session_id_str)
+        session = WhatsAppSession.objects.filter(user=target_user).order_by('-last_updated').first()
+        if not session:
+            session, _ = WhatsAppSession.objects.get_or_create(
+                phone_number=session_id_str,
+                defaults={'user': target_user}
+            )
         t_sess_end = time.time()
         print(f"DEBUG TIMING: Session get_or_create: {t_sess_end - t_sess_start:.3f}s")
+
+        def _append_wa_session_turn(u_msg, a_msg, max_msgs=24):
+            try:
+                hist = list(session.context) if isinstance(session.context, list) else []
+                u_str = str(u_msg or '').strip()[:350]
+                a_str = str(a_msg or '').strip()
+                if len(a_str) > 400:
+                    a_str = a_str[:400] + "..."
+                if u_str:
+                    hist.append({"role": "user", "content": u_str})
+                if a_str:
+                    hist.append({"role": "assistant", "content": a_str})
+                session.context = hist[-max_msgs:]
+                session.save(update_fields=['context', 'last_updated'])
+            except Exception as e_hist:
+                logger.debug("WhatsApp session history save skipped: %s", e_hist)
         
         if session.state == 'AWAITING_FEEDBACK':
             Feedback.objects.create(user=target_user, text=spoken_text, source='whatsapp')
@@ -3341,14 +3362,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             res = parse_and_handle_split_message(target_user, spoken_text, host_domain, session)
 
             # Persist session context so subsequent AI turns know about this trip/split!
-            chat_history = session.context if isinstance(session.context, list) else []
-            chat_history.append({"role": "user", "content": normalized_text})
-            summary_msg = res.get("message", "")
-            if len(summary_msg) > 300:
-                summary_msg = summary_msg[:300] + "..."
-            chat_history.append({"role": "assistant", "content": summary_msg})
-            session.context = chat_history[-6:]
-            session.save()
+            _append_wa_session_turn(normalized_text, res.get("message", ""))
 
             return JsonResponse(res)
 
@@ -3372,11 +3386,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             msg = "Should I save this long list to your Notepad or add it to your Expenses? 🤔"
             
             # Save to history so AI remembers the list
-            chat_history = session.context if isinstance(session.context, list) else []
-            chat_history.append({"role": "user", "content": normalized_text})
-            chat_history.append({"role": "assistant", "content": json.dumps({"action": "ask_clarification", "chat_response": msg})})
-            session.context = chat_history[-6:]
-            session.save()
+            _append_wa_session_turn(normalized_text, json.dumps({"action": "ask_clarification", "chat_response": msg}))
             
             return JsonResponse({
                 "status": "success",
@@ -3432,6 +3442,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 update_user_gamification(target_user, today)
                 invalidate_user_caches(target_user)
                 final_message = "\n".join(msg_lines)
+                _append_wa_session_turn(normalized_text, final_message)
                 
                 return JsonResponse({
                     "status": "success",
@@ -3642,25 +3653,32 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
             total_time = time.time() - start_time_view
             msg_lines.append(f"\n⏱️ `Total API Time: {total_time:.2f}s`")
+            summary_reply = "\n".join(msg_lines)
+            _append_wa_session_turn(normalized_text, summary_reply)
             return JsonResponse({
                 "status": "success",
-                "message": "\n".join(msg_lines)
+                "message": summary_reply
             })
 
         # ──────────────────────────────────────────────────────────────────────
         # AI PATH (Fallback for chatting and unknown questions)
         # ──────────────────────────────────────────────────────────────────────
-        # Note: Heavy queries (recent expenses, category breakdowns) have been 
-        # removed from here because they take 4 seconds on free DB tiers. 
-        # If the user asks for a summary, it gets intercepted by FAST PATH 2 anyway!
-        
+        recent_rows = list(
+            Expense.objects.filter(user=target_user)
+            .order_by('-date', '-id')
+            .values_list('date', 'category', 'amount', 'description')[:5]
+        )
+        recent_str = (
+            ", ".join(f"₹{float(a):g} {d or c} ({dt})" for dt, c, a, d in recent_rows)
+            if recent_rows else "No recent expenses"
+        )
         user_context = {
             "name": user_name,
             "budget": budget,
             "spent": float(spent),
             "remaining": max(0, budget - float(spent)),
-            "recent_expenses": "Check Dashboard for details",
-            "category_breakdown": "Check Dashboard for details",
+            "recent_expenses": recent_str,
+            "category_breakdown": "Use summary command for full breakdown",
             "recent_notes": "Check Dashboard for details"
         }
 
@@ -3750,11 +3768,8 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     }]
 
         # Save history back to session (using conversational text for natural context)
-        chat_history.append({"role": "user", "content": normalized_text})
         saved_assistant = ai_data.get("chat_response") if action == "chat" else (json_str or json.dumps(ai_data))
-        chat_history.append({"role": "assistant", "content": str(saved_assistant)})
-        session.context = chat_history[-6:] # Keep last 6 messages
-        session.save()
+        _append_wa_session_turn(normalized_text, saved_assistant)
 
         if action == "log_expenses":
             expenses_list = ai_data.get("expenses", [])
@@ -7280,7 +7295,7 @@ def parse_and_handle_split_message(target_user, text: str, host_domain: str = No
     # Always include recent conversation context so AI knows which trip is being discussed!
     if session and session.context:
         if isinstance(session.context, list):
-            for m in session.context[-6:]:
+            for m in session.context[-12:]:
                 if isinstance(m, dict) and 'role' in m and 'content' in m:
                     messages.append({"role": m['role'], "content": m['content']})
                     
