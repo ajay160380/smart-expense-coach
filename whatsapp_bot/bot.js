@@ -1,5 +1,5 @@
 require('dotenv').config({ path: '../.env' });
-const { default: makeWASocket, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const { Pool } = require('pg');
 const express = require('express');
@@ -277,10 +277,25 @@ async function startBot(sessionName = null) {
             isBotConnected = false;
         }
 
+        let waVersion;
+        try {
+            const fetched = await Promise.race([
+                fetchLatestBaileysVersion(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('WA version fetch timeout')), 6000))
+            ]);
+            if (fetched?.version) {
+                waVersion = fetched.version;
+                console.log(`📡 Using WA Web version: ${waVersion.join('.')}`);
+            }
+        } catch (vErr) {
+            console.warn('⚠️ Could not fetch latest WA version, using default:', vErr.message);
+        }
+
         const sock = makeWASocket({
+            ...(waVersion ? { version: waVersion } : {}),
             auth: state,
             logger: pino({ level: 'silent' }),
-            browser: ['Expense Tracker Bot', 'Chrome', '3.0.0']
+            browser: Browsers.ubuntu('Chrome')
         });
         globalSock = sock;
 
