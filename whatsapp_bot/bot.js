@@ -295,7 +295,14 @@ async function startBot(sessionName = null) {
             ...(waVersion ? { version: waVersion } : {}),
             auth: state,
             logger: pino({ level: 'silent' }),
-            browser: Browsers.ubuntu('Chrome')
+            browser: Browsers.ubuntu('Chrome'),
+            keepAliveIntervalMs: 25000,
+            connectTimeoutMs: 60000,
+            defaultQueryTimeoutMs: 60000,
+            retryRequestDelayMs: 2000,
+            syncFullHistory: false,
+            markOnlineOnConnect: false,
+            generateHighQualityLinkPreview: false,
         });
         globalSock = sock;
 
@@ -804,8 +811,29 @@ app.get('/qr', (req, res) => {
     }
 });
 
+app.get('/health', (req, res) => {
+    res.json({
+        connected: isBotConnected,
+        connecting: isConnecting,
+        hasQr: Boolean(latestQR),
+        session: currentSessionName || null,
+    });
+});
+
 app.listen(BOT_LISTEN_PORT, BOT_LISTEN_HOST, () => {
     console.log(`🌐 Internal Bot API listening on ${BOT_LISTEN_HOST}:${BOT_LISTEN_PORT}`);
+});
+
+// Watchdog: recover automatically if socket silently stalls without QR or active connection
+setInterval(() => {
+    if (!isBotConnected && !isConnecting && !latestQR) {
+        console.log('🩺 Watchdog detected disconnected bot without QR — restarting socket...');
+        startBot(currentSessionName).catch(() => {});
+    }
+}, 3 * 60 * 1000);
+
+process.on('unhandledRejection', (reason) => {
+    console.error('⚠️ Unhandled rejection in bot:', reason?.message || reason);
 });
 
 startBot().catch((err) => {
