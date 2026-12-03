@@ -36,7 +36,7 @@ import { COLORS, CAT_COLORS, CAT_ICONS, RADIUS, SHADOW, getFallbackIcon } from '
 import { formatApiError } from '../utils/errors';
 import { useAutoCapture } from '../utils/useAutoCapture';
 import { scheduleRandomNotifications } from '../utils/localNotifications';
-import { deleteExpenseOfflineFirst, processMutationQueue } from '../utils/offlineSync';
+import { deleteExpenseOfflineFirst, processMutationQueue, mergePendingMutationsIntoStats } from '../utils/offlineSync';
 
 const { width } = Dimensions.get('window');
 
@@ -232,9 +232,12 @@ export default function DashboardScreen({ navigation, route }) {
       }
     }, 1100);
 
-    // Listen for expense created / edited / deleted to refresh instantly (0ms cache hydration + live sync)
+    // Listen for expense created / edited / deleted to refresh in 0ms from optimistic cache
     const expSub = DeviceEventEmitter.addListener('EXPENSE_UPDATED', () => {
       hydrateFromCache();
+    });
+
+    const syncSub = DeviceEventEmitter.addListener('OFFLINE_SYNC_COMPLETED', () => {
       fetchDashboardData(false, true);
     });
 
@@ -247,9 +250,9 @@ export default function DashboardScreen({ navigation, route }) {
     let lastAppState = AppState.currentState;
     const appStateSub = AppState.addEventListener('change', (nextState) => {
       if (lastAppState.match(/inactive|background/) && nextState === 'active') {
-        api.get('/api/summary-stats/').then(res => {
+        api.get('/api/summary-stats/').then(async (res) => {
           if (res.data && typeof res.data.total_spent !== 'undefined') {
-            setStats(res.data);
+            setStats(await mergePendingMutationsIntoStats(res.data));
           }
         }).catch(() => {});
         fetchDashboardData(false, true);
@@ -260,6 +263,7 @@ export default function DashboardScreen({ navigation, route }) {
     return () => {
       sub.remove();
       expSub.remove();
+      syncSub.remove();
       userSub.remove();
       appStateSub.remove();
       clearTimeout(fallbackTimer);
@@ -691,7 +695,7 @@ export default function DashboardScreen({ navigation, route }) {
         const data = allRes.data;
         if (data.status === 'success') {
           if (data.stats) {
-            newStats = data.stats;
+            newStats = await mergePendingMutationsIntoStats(data.stats);
             setStats(newStats);
             setLoading(false);
           }
@@ -723,7 +727,7 @@ export default function DashboardScreen({ navigation, route }) {
         ]);
 
         if (statsRes.status === 'fulfilled') {
-          newStats = statsRes.value.data;
+          newStats = await mergePendingMutationsIntoStats(statsRes.value.data);
           setStats(newStats);
           setLoading(false);
         }

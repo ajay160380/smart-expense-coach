@@ -224,7 +224,7 @@ function MainTabNavigator() {
       backBehavior="history"
       screenOptions={({ route }) => {
         const routeName = getFocusedRouteNameFromRoute(route);
-        const shouldHideTab = Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
+        const shouldHideTab = route.name === 'Add' || Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
 
         return {
           headerShown: false,

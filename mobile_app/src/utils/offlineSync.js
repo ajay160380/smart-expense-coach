@@ -355,3 +355,43 @@ export async function processMutationQueue() {
   }
 }
 
+export async function mergePendingMutationsIntoStats(serverStats) {
+  if (!serverStats) return serverStats;
+  try {
+    const queue = await getMutationQueue();
+    if (!queue.length) return serverStats;
+    const merged = {
+      ...serverStats,
+      recent_expenses: Array.isArray(serverStats.recent_expenses) ? [...serverStats.recent_expenses] : [],
+    };
+    const deletedIds = new Set(queue.filter(m => m.type === 'DELETE').map(m => String(m.id)));
+    if (deletedIds.size > 0) {
+      merged.recent_expenses = merged.recent_expenses.filter(e => !deletedIds.has(String(e.id)));
+    }
+    const existingIds = new Set(merged.recent_expenses.map(e => String(e.client_txn_id || e.id)));
+    for (const m of queue) {
+      if (m.type === 'ADD' && m.payload && !existingIds.has(String(m.id))) {
+        const amt = parseFloat(m.payload.amount) || 0;
+        merged.total_spent = (parseFloat(merged.total_spent) || 0) + amt;
+        merged.remaining = Math.max(0, (parseFloat(merged.budget) || 0) - merged.total_spent);
+        merged.transaction_count = (parseInt(merged.transaction_count, 10) || 0) + 1;
+        if ((parseFloat(merged.budget) || 0) > 0) {
+          merged.budget_percent = Math.min(100, Math.round((merged.total_spent / parseFloat(merged.budget)) * 100));
+        }
+        merged.recent_expenses.unshift({
+          id: m.id,
+          client_txn_id: m.id,
+          amount: amt,
+          category: m.payload.category || 'other',
+          description: m.payload.description || '',
+          date: m.payload.date || getLocalDateString(),
+          is_pending_sync: true,
+        });
+      }
+    }
+    return merged;
+  } catch (e) {
+    return serverStats;
+  }
+}
+

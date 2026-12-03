@@ -361,11 +361,15 @@ export default function AddExpenseScreen({ route, navigation }) {
               />
             </View>
 
-            <View style={styles.presetRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.presetRow}
+            >
               {[50, 100, 200, 500, 1000].map((val) => (
                 <TouchableOpacity
                   key={val}
-                  style={[styles.presetChip, { backgroundColor: selectedCat.color + '20' }]}
+                  style={[styles.presetChip, { backgroundColor: selectedCat.color + '20', borderWidth: 1, borderColor: selectedCat.color + '35' }]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     const current = parseFloat(amount) || 0;
@@ -375,7 +379,18 @@ export default function AddExpenseScreen({ route, navigation }) {
                   <Text style={[styles.presetText, { color: selectedCat.color }]}>+₹{val}</Text>
                 </TouchableOpacity>
               ))}
-            </View>
+              {Boolean(amount) && (
+                <TouchableOpacity
+                  style={[styles.presetChip, { backgroundColor: isDark ? colors.bgElevated : '#F1F5F9', borderWidth: 1, borderColor: isDark ? colors.border : '#CBD5E1' }]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setAmount('');
+                  }}
+                >
+                  <Text style={[styles.presetText, { color: isDark ? colors.textSecondary : '#475569' }]}>Clear</Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
           </Animated.View>
         </SafeAreaView>
       </View>
@@ -412,20 +427,13 @@ export default function AddExpenseScreen({ route, navigation }) {
             <View style={styles.fieldGroup}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={[styles.label, isDark && { color: colors.textSecondary }, { marginBottom: 0 }]}>DESCRIPTION</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <TouchableOpacity onPress={handlePickReceipt} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    <Text style={{ color: receiptImage ? '#10B981' : colors.primary, fontSize: 12, fontWeight: '700' }}>
-                      {receiptImage ? '🧾 Receipt Added' : '📷 Attach Bill'}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={handleTagLocation} disabled={locationLoading} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    {locationLoading ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : (
-                      <Text style={{ color: colors.primary, fontSize: 12, fontWeight: 'bold' }}>📍 Tag Location</Text>
-                    )}
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity onPress={handleTagLocation} disabled={locationLoading} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  {locationLoading ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <Text style={{ color: colors.primary, fontSize: 12, fontWeight: 'bold' }}>📍 Tag Location</Text>
+                  )}
+                </TouchableOpacity>
               </View>
               <TextInput
                 style={[
@@ -440,6 +448,33 @@ export default function AddExpenseScreen({ route, navigation }) {
                 maxLength={255}
                 selectionColor={selectedCat.color}
               />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+                {[
+                  { label: '☕ Chai', cat: 'food', text: 'Chai & Snacks' },
+                  { label: '🍔 Lunch', cat: 'food', text: 'Lunch' },
+                  { label: '🚕 Auto', cat: 'transport', text: 'Auto / Cab' },
+                  { label: '⛽ Petrol', cat: 'transport', text: 'Petrol' },
+                  { label: '🛒 Groceries', cat: 'shopping', text: 'Groceries' },
+                  { label: '📱 Recharge', cat: 'utilities', text: 'Mobile Recharge' },
+                  { label: '💊 Meds', cat: 'health', text: 'Medicine' },
+                ].map((q) => (
+                  <TouchableOpacity
+                    key={q.label}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setDescription(q.text);
+                      setCategory(q.cat);
+                    }}
+                    style={[
+                      styles.dateChip,
+                      isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border },
+                      { marginRight: 7, paddingVertical: 6, paddingHorizontal: 11 }
+                    ]}
+                  >
+                    <Text style={[styles.dateChipText, isDark && { color: colors.textSecondary }]}>{q.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
 
             {/* ── Date ── */}
@@ -565,8 +600,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#F7F7FB',
   },
   topHalf: {
-    paddingTop: Platform.OS === 'android' ? 30 : 0,
-    paddingBottom: 60,
+    paddingTop: Platform.OS === 'android' ? 28 : 0,
+    paddingBottom: 46,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -575,7 +610,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginBottom: 30,
+    marginBottom: 14,
   },
   backBtn: {
     width: 40,
@@ -606,42 +641,42 @@ const styles = StyleSheet.create({
   },
   amountInput: {
     color: '#1F2937',
-    fontSize: 68,
+    fontSize: 56,
     fontWeight: '900',
-    minWidth: 150,
+    minWidth: 140,
     textAlign: 'center',
   },
   presetRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    alignItems: 'center',
     gap: 8,
-    marginTop: 20,
+    marginTop: 14,
     paddingHorizontal: 20,
   },
   presetChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: 20,
   },
   presetText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '700',
   },
   bottomSheet: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    marginTop: -40,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -30,
     ...SHADOW.card,
     position: 'relative',
   },
   scrollContent: {
-    padding: 24,
-    paddingTop: 32,
+    padding: 20,
+    paddingTop: 24,
   },
   fieldGroup: {
-    marginBottom: 24,
+    marginBottom: 18,
   },
   label: {
     fontSize: 12,
