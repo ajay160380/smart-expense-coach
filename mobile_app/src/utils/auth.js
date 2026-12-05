@@ -21,6 +21,7 @@ const LOGIN_TIME_KEY = 'loginTime';
 const SESSION_TIMEOUT_MS = 30 * 24 * 60 * 60 * 1000; // Matches backend 30-day inactivity limit
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+let lastSessionRefreshTs = 0;
 
 // ═══════════════════════════════════════════════
 // TOKEN MANAGEMENT (AUTH-002: Secure Store)
@@ -72,11 +73,16 @@ export async function getToken() {
 
     if (!token) return null;
 
-    // Check session expiry
+    // Check sliding 30-day inactivity expiry & refresh active session timestamp (throttled 1h)
+    const now = Date.now();
     const loginTime = await AsyncStorage.getItem(LOGIN_TIME_KEY);
-    if (loginTime && Date.now() - parseInt(loginTime) > SESSION_TIMEOUT_MS) {
+    if (loginTime && now - parseInt(loginTime, 10) > SESSION_TIMEOUT_MS) {
       await clearAuthData();
       return null;
+    }
+    if (now - lastSessionRefreshTs > 3600 * 1000) {
+      lastSessionRefreshTs = now;
+      AsyncStorage.setItem(LOGIN_TIME_KEY, String(now)).catch(() => {});
     }
 
     if (token && Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {

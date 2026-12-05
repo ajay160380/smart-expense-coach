@@ -59,10 +59,24 @@ const getLocalDate = (daysOffset = 0) => {
 const TODAY = getLocalDate(0);
 const YESTERDAY = getLocalDate(-1);
 
+const inferCategoryFromText = (text) => {
+  const t = String(text || '').toLowerCase();
+  if (!t) return null;
+  if (/(chai|coffee|tea|lunch|dinner|breakfast|food|swiggy|zomato|pizza|burger|biryani|snack|restaurant|cafe|khana|momos|paneer)/.test(t)) return 'food';
+  if (/(uber|ola|rapido|auto|cab|taxi|metro|bus|train|flight|petrol|diesel|fuel|parking|toll)/.test(t)) return 'transport';
+  if (/(amazon|flipkart|myntra|ajio|zepto|blinkit|instamart|grocer|mall|cloth|shoe|shirt|shop|mart|dmart)/.test(t)) return 'shopping';
+  if (/(med|pharmacy|apollo|doctor|clinic|hospital|tablet|health|gym|protein)/.test(t)) return 'health';
+  if (/(movie|pvr|inox|netflix|spotify|prime|hotstar|game|party|concert|club|fun)/.test(t)) return 'entertainment';
+  if (/(book|course|udemy|college|school|tuition|exam|fee|pen|notebook)/.test(t)) return 'education';
+  if (/(recharge|jio|airtel|vi|wifi|broadband|electricity|bijli|bill|water|gas|cylinder|rent|emi)/.test(t)) return 'utilities';
+  return null;
+};
+
 export default function AddExpenseScreen({ route, navigation }) {
   const { isDark, colors } = useTheme();
   const isEdit = route?.params?.expense ? true : false;
   const expense = route?.params?.expense || {};
+  const manualCategoryRef = useRef(false);
 
   const [amount, setAmount] = useState(
     expense.amount 
@@ -82,6 +96,7 @@ export default function AddExpenseScreen({ route, navigation }) {
   useFocusEffect(
     useCallback(() => {
       if (!isEdit) {
+        manualCategoryRef.current = false;
         setAmount(route?.params?.prefillAmount ? route.params.prefillAmount.toString() : '');
         setCategory(route?.params?.prefillCategory || 'food');
         setDescription(route?.params?.prefillDescription || '');
@@ -336,29 +351,45 @@ export default function AddExpenseScreen({ route, navigation }) {
                 <Ionicons name="trash-outline" size={20} color="#EF4444" />
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity
-                onPress={handlePickReceipt}
-                style={[
-                  styles.headerReceiptBtn,
-                  isDark && { backgroundColor: colors.surface, borderColor: colors.border },
-                  receiptImage && { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B981' }
-                ]}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                activeOpacity={0.7}
-              >
-                <Ionicons
-                  name={receiptImage ? "checkmark-circle" : "camera-outline"}
-                  size={16}
-                  color={receiptImage ? "#10B981" : (isDark ? colors.textPrimary : COLORS.textPrimary)}
-                />
-                <Text style={[
-                  styles.headerReceiptText,
-                  isDark && { color: colors.textPrimary },
-                  receiptImage && { color: '#10B981', fontWeight: '700' }
-                ]}>
-                  {receiptImage ? "Receipt ✓" : "+ Bill"}
-                </Text>
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    navigation.navigate('Home', { screen: 'VoiceExpense' });
+                  }}
+                  style={[
+                    styles.headerReceiptBtn,
+                    isDark && { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                  hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="mic-outline" size={16} color={selectedCat.color} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handlePickReceipt}
+                  style={[
+                    styles.headerReceiptBtn,
+                    isDark && { backgroundColor: colors.surface, borderColor: colors.border },
+                    receiptImage && { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B981' }
+                  ]}
+                  hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={receiptImage ? "checkmark-circle" : "camera-outline"}
+                    size={16}
+                    color={receiptImage ? "#10B981" : (isDark ? colors.textPrimary : COLORS.textPrimary)}
+                  />
+                  <Text style={[
+                    styles.headerReceiptText,
+                    isDark && { color: colors.textPrimary },
+                    receiptImage && { color: '#10B981', fontWeight: '700' }
+                  ]}>
+                    {receiptImage ? "Receipt ✓" : "+ Bill"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             )}
           </View>
 
@@ -428,7 +459,10 @@ export default function AddExpenseScreen({ route, navigation }) {
                       isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border },
                       category === cat.key && { backgroundColor: cat.color + '20', borderColor: cat.color, borderWidth: 1.5, shadowColor: cat.color, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 }
                     ]}
-                    onPress={() => setCategory(cat.key)}
+                    onPress={() => {
+                      manualCategoryRef.current = true;
+                      setCategory(cat.key);
+                    }}
                   >
                     <Text style={styles.catEmoji}>{cat.icon}</Text>
                     <Text style={[styles.catLabel, isDark && { color: colors.textSecondary }, category === cat.key && { color: cat.color, fontWeight: '700' }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -460,7 +494,13 @@ export default function AddExpenseScreen({ route, navigation }) {
                 placeholder="What did you buy?"
                 placeholderTextColor={isDark ? colors.textSecondary : COLORS.textMuted}
                 value={description}
-                onChangeText={setDescription}
+                onChangeText={(txt) => {
+                  setDescription(txt);
+                  if (!manualCategoryRef.current && !isEdit) {
+                    const guessed = inferCategoryFromText(txt);
+                    if (guessed) setCategory(guessed);
+                  }
+                }}
                 maxLength={255}
                 selectionColor={selectedCat.color}
               />
@@ -596,7 +636,7 @@ export default function AddExpenseScreen({ route, navigation }) {
               </View>
             ) : (
               <GradientButton
-                title="Save Expense"
+                title={parseFloat(amount) > 0 ? `Save ₹${parseFloat(amount).toLocaleString('en-IN')} • ${selectedCat.label}` : 'Save Expense'}
                 onPress={handleAddExpense}
                 loading={loading}
                 colors={['#2563EB', '#1D4ED8']}
