@@ -1,5 +1,5 @@
 require('dotenv').config({ path: '../.env' });
-const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const { Pool } = require('pg');
 const express = require('express');
@@ -273,12 +273,18 @@ async function startBot(sessionName = null) {
         let waVersion;
         try {
             const fetched = await Promise.race([
-                fetchLatestBaileysVersion(),
+                (typeof fetchLatestWaWebVersion === 'function' ? fetchLatestWaWebVersion({}) : fetchLatestBaileysVersion()),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('WA version fetch timeout')), 6000))
             ]);
-            if (fetched?.version) {
+            if (fetched?.version && fetched.isLatest !== false) {
                 waVersion = fetched.version;
-                console.log(`📡 Using WA Web version: ${waVersion.join('.')}`);
+                console.log(`📡 Using live WA Web version: ${waVersion.join('.')}`);
+            } else if (typeof fetchLatestBaileysVersion === 'function') {
+                const fb = await fetchLatestBaileysVersion();
+                if (fb?.version) {
+                    waVersion = fb.version;
+                    console.log(`📡 Using fallback WA Web version: ${waVersion.join('.')}`);
+                }
             }
         } catch (vErr) {
             console.warn('⚠️ Could not fetch latest WA version, using default:', vErr.message);
