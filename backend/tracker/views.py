@@ -5542,9 +5542,14 @@ def bot_qr_proxy(request: HttpRequest) -> HttpResponse:
         return HttpResponse("Forbidden: Staff access required", status=403)
     import requests as req_lib
     bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
+    bot_secret = getattr(settings, "INTERNAL_BOT_SECRET", "")
     try:
-        resp = req_lib.get(f"{bot_base}/qr", timeout=5)
-        return HttpResponse(resp.text, content_type="text/html")
+        resp = req_lib.get(
+            f"{bot_base}/qr",
+            headers={"X-Internal-Secret": bot_secret} if bot_secret else {},
+            timeout=5,
+        )
+        return HttpResponse(resp.text, content_type="text/html", status=resp.status_code)
     except Exception:
         return HttpResponse(
             "<html><body style='font-family:sans-serif;text-align:center;padding:50px;background:#1a1a2e;color:#eee;'>"

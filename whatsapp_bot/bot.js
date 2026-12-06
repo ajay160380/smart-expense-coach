@@ -31,7 +31,6 @@ const BOT_LISTEN_HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_API_URL = process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://expense-coach-prxm.onrender.com';
 
 let cachedWorkingBaseUrl = null;
-const deadCandidates = new Set();
 
 // Prioritize ultra-fast local loopback (2ms) / Docker service URL over slow public URLs
 const DJANGO_URL_CANDIDATES = [...new Set([
@@ -58,12 +57,9 @@ async function callDjangoApi(endpoint, options = {}) {
         ...(options.headers || {})
     };
 
-    const activeCandidates = DJANGO_URL_CANDIDATES.filter(u => !deadCandidates.has(u));
-    const effectiveList = activeCandidates.length > 0 ? activeCandidates : DJANGO_URL_CANDIDATES;
-
-    const candidates = cachedWorkingBaseUrl && !deadCandidates.has(cachedWorkingBaseUrl)
-        ? [cachedWorkingBaseUrl, ...effectiveList.filter(u => u !== cachedWorkingBaseUrl)]
-        : effectiveList;
+    const candidates = cachedWorkingBaseUrl
+        ? [cachedWorkingBaseUrl, ...DJANGO_URL_CANDIDATES.filter(u => u !== cachedWorkingBaseUrl)]
+        : DJANGO_URL_CANDIDATES;
 
     for (const baseUrl of candidates) {
         let timeout = null;
@@ -95,9 +91,6 @@ async function callDjangoApi(endpoint, options = {}) {
             return data;
         } catch (err) {
             lastError = err;
-            if (err.message && (err.message.includes('ECONNREFUSED') || err.message.includes('ENOTFOUND'))) {
-                deadCandidates.add(baseUrl);
-            }
             if (cachedWorkingBaseUrl === baseUrl) {
                 cachedWorkingBaseUrl = null;
             }
@@ -366,8 +359,10 @@ async function startBot(sessionName = null) {
         });
 
         sock.ev.on('messages.upsert', async (m) => {
-            if (m.type && m.type !== 'notify') return;
+            const nowSec = Math.floor(Date.now() / 1000);
             for (const msg of (m.messages || [])) {
+                const msgTs = Number(msg?.messageTimestamp || 0);
+                if (m.type && m.type !== 'notify' && (nowSec - msgTs > 120)) continue;
                 await handleIncomingMessage(sock, msg).catch(err => {
                     console.error('❌ Unhandled message handler error:', err.message);
                 });
@@ -747,6 +742,31 @@ app.post('/api/send-message', async (req, res) => {
 app.get('/qr', (req, res) => {
     if (!isAuthorizedInternalRequest(req)) {
         return res.status(403).send("Forbidden: Internal QR access only.");
+    }
+    if (!latestQR && !isBotConnected) {
+        return res.send(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>WhatsApp Bot - Connecting</title>
+                <meta http-equiv="refresh" content="3">
+                <style>
+                    body { font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #1a1a2e; color: #eee; margin: 0; }
+                    .card { background: #16213e; padding: 40px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); text-align: center; }
+                    h1 { color: #f59e0b; margin-bottom: 10px; }
+                    p { color: #aaa; font-size: 16px; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div style="font-size:48px;margin-bottom:16px;">⏳</div>
+                    <h1>Connecting to WhatsApp...</h1>
+                    <p>Session: ${currentSessionName || 'baileys_session'}</p>
+                    <p style="color:#666;font-size:13px;">Auto-refreshing every 3 seconds.</p>
+                </div>
+            </body>
+            </html>
+        `);
     }
     if (!latestQR) {
         res.send(`
