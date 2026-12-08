@@ -363,7 +363,9 @@
     const rollover = Boolean((document.getElementById('set-rollover-toggle') || {}).checked);
     const basis = window._settingsBasis || 'budget';
     const baseAmt = (basis === 'income' && iVal > 0) ? iVal : bVal;
-    const daily = baseAmt > 0 ? Math.round(baseAmt / 30) : 0;
+    const nowDt = new Date();
+    const daysInMonth = new Date(nowDt.getFullYear(), nowDt.getMonth() + 1, 0).getDate() || 30;
+    const daily = baseAmt > 0 ? Math.round(baseAmt / daysInMonth) : 0;
     const el = document.getElementById('set-daily-preview');
     if (el) {
       el.innerHTML = daily > 0
@@ -448,7 +450,9 @@
     const sample = document.getElementById('set-tone-sample-msg');
     if (sample) {
       const bVal = parseFloat((document.getElementById('set-budget-input') || {}).value) || (window._settingsProfile && window._settingsProfile.budget) || 20000;
-      const dailySample = fmt(Math.max(1, Math.round(bVal / 30)));
+      const nowDt = new Date();
+      const daysInMonth = new Date(nowDt.getFullYear(), nowDt.getMonth() + 1, 0).getDate() || 30;
+      const dailySample = fmt(Math.max(1, Math.round(bVal / daysInMonth)));
       sample.textContent = window._settingsTone === 'roast'
         ? `"Uth jao! Aaj sirf ${dailySample} udane ki permission hai — Zomato ko thoda rest do! 🍕🔥"`
         : `"Good morning! Aaj ka safe budget ${dailySample} hai — mindful spend karein! 🎯"`;
