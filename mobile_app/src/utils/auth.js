@@ -29,15 +29,19 @@ let lastSessionRefreshTs = 0;
 
 export async function saveAuthData(token, userId, username) {
   try {
-    // 1. Store sensitive auth token in hardware-backed SecureStore
+    const tokenStr = String(token);
+    // 1. Store sensitive auth token in hardware-backed SecureStore (with AsyncStorage fallback)
     if (Platform.OS !== 'web') {
-      await SecureStore.setItemAsync(TOKEN_KEY, String(token));
-    } else {
-      await AsyncStorage.setItem(TOKEN_KEY, String(token));
+      try {
+        await SecureStore.setItemAsync(TOKEN_KEY, tokenStr);
+      } catch (secErr) {
+        console.warn('SecureStore save failed, using AsyncStorage fallback:', secErr);
+      }
     }
 
-    // 2. Keep non-sensitive display preferences in AsyncStorage
+    // 2. Keep display preferences + redundant token backup in AsyncStorage
     await AsyncStorage.multiSet([
+      [TOKEN_KEY, tokenStr],
       [USER_ID_KEY, String(userId)],
       [USERNAME_KEY, String(username || 'User')],
       [LOGIN_TIME_KEY, String(Date.now())],
@@ -45,7 +49,7 @@ export async function saveAuthData(token, userId, username) {
 
     // 3. Keep native Kotlin auto-capture engine synced with active user token
     if (Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
-      AutoCaptureModule.saveAuthToken(String(token));
+      AutoCaptureModule.saveAuthToken(tokenStr);
     }
     return true;
   } catch (e) {
@@ -58,13 +62,16 @@ export async function getToken() {
   try {
     let token = null;
     if (Platform.OS !== 'web') {
-      token = await SecureStore.getItemAsync(TOKEN_KEY);
-      // Migration fallback from older AsyncStorage install
+      try {
+        token = await SecureStore.getItemAsync(TOKEN_KEY);
+      } catch (secErr) {
+        console.warn('SecureStore read failed, falling back to AsyncStorage:', secErr);
+      }
+      // Fallback to AsyncStorage if SecureStore is empty or failed
       if (!token) {
         token = await AsyncStorage.getItem(TOKEN_KEY);
         if (token) {
-          await SecureStore.setItemAsync(TOKEN_KEY, token);
-          await AsyncStorage.removeItem(TOKEN_KEY);
+          SecureStore.setItemAsync(TOKEN_KEY, token).catch(() => {});
         }
       }
     } else {

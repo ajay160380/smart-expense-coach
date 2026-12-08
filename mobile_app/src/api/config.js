@@ -122,7 +122,10 @@ api.interceptors.response.use(
 
       // ── 401: Token expired / invalid (AUTH-002: handled once without duplicate alerts) ──
       if (status === 401) {
-        if (!isHandling401) {
+        const sentAuthHeader = Boolean(
+          config?.headers?.Authorization || config?.headers?.authorization
+        );
+        if (sentAuthHeader && !isHandling401) {
           isHandling401 = true;
           await clearAuthData();
           if (onUnauthorized) {
