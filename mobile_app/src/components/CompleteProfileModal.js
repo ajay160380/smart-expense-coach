@@ -6,7 +6,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Modal,
   View,
@@ -19,6 +19,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Alert,
+  Keyboard,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -41,9 +42,26 @@ export default function CompleteProfileModal({
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const wasVisibleRef = useRef(false);
 
   useEffect(() => {
-    if (visible && userData) {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => setKeyboardHeight(e?.endCoordinates?.height || 0)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardHeight(0)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (visible && !wasVisibleRef.current && userData) {
       setName(userData.name || userData.username || '');
       setPhone('');
       setOtp('');
@@ -51,6 +69,7 @@ export default function CompleteProfileModal({
       setErrorMessage('');
       setResendTimer(0);
     }
+    wasVisibleRef.current = visible;
   }, [visible, userData]);
 
   useEffect(() => {
@@ -155,11 +174,12 @@ export default function CompleteProfileModal({
       transparent
       animationType="slide"
       onRequestClose={onCancel}
+      statusBarTranslucent
     >
       <View style={styles.overlay}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoid}
+          style={[styles.keyboardAvoid, Platform.OS === 'android' && keyboardHeight > 0 ? { marginBottom: keyboardHeight } : null]}
         >
           <View style={styles.sheetContainer}>
             {/* Handle Bar */}
@@ -170,7 +190,11 @@ export default function CompleteProfileModal({
               <Ionicons name="close" size={20} color="#6B7280" />
             </TouchableOpacity>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.scrollContent}
+            >
               {/* Badge */}
               <View style={styles.badgeWrap}>
                 <View style={styles.verifiedBadge}>
@@ -238,7 +262,6 @@ export default function CompleteProfileModal({
                       keyboardType="phone-pad"
                       maxLength={10}
                       editable={!loading}
-                      autoFocus
                     />
                   </View>
 
@@ -284,7 +307,6 @@ export default function CompleteProfileModal({
                     }}
                     keyboardType="number-pad"
                     maxLength={6}
-                    autoFocus
                     editable={!loading}
                   />
 

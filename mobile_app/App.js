@@ -17,7 +17,7 @@ if (__DEV__) {
   console.info = () => {};
 }
 import React, { useEffect, useState } from 'react';
-import { NavigationContainer, createNavigationContainerRef, getFocusedRouteNameFromRoute, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef, getFocusedRouteNameFromRoute, getStateFromPath as defaultGetStateFromPath, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules } from 'react-native';
@@ -311,6 +311,12 @@ const linking = {
     'com.ajay160380.paisamitra://',
     'com.googleusercontent.apps.600331588079-97q2pl2l6impkean30df3qig5t6rl7et://',
   ],
+  getStateFromPath(path, options) {
+    if (!path || /oauth|auth|redirect/i.test(path)) {
+      return undefined;
+    }
+    return defaultGetStateFromPath(path, options);
+  },
   config: {
     screens: {
       MainTabs: {
