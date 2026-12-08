@@ -155,6 +155,16 @@ async function setupChannel() {
   }
 }
 
+let schedulingPromise = null;
+
+function getLocalDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 /**
  * Schedules 1-2 auto notifications per day in pure English at dynamic,
  * randomized times across morning, afternoon, day, and night.
@@ -162,6 +172,10 @@ async function setupChannel() {
  * @param {Object} userContext { name?: string, safeDailySpend?: number }
  */
 export async function scheduleRandomNotifications(userContext = {}, force = false) {
+  if (schedulingPromise && !force) {
+    return schedulingPromise;
+  }
+  schedulingPromise = (async () => {
   try {
     await setupChannel();
 
@@ -175,7 +189,7 @@ export async function scheduleRandomNotifications(userContext = {}, force = fals
     }
 
     // Check if already scheduled today: DO NOT cancel existing pending reminders on repeat app opens!
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalDateStr();
     const lastScheduledDate = await AsyncStorage.getItem(LAST_SCHEDULE_KEY);
     const existingScheduled = await Notifications.getAllScheduledNotificationsAsync();
 
@@ -291,7 +305,11 @@ export async function scheduleRandomNotifications(userContext = {}, force = fals
     }
   } catch (error) {
     console.log('[AutoNotif] Schedule Error (silent fallback):', error);
+  } finally {
+    schedulingPromise = null;
   }
+  })();
+  return schedulingPromise;
 }
 
 /**

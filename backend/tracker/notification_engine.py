@@ -436,21 +436,21 @@ def evaluate_expense_alerts(user, expense) -> list[dict]:
                 alert_msg = build_live_alert_message(desc, amt, rem, tone=tone)
                 title = "Live Budget Update 🔥" if tone == 'roast' else "Rozana Budget Update 🎯"
 
-                if profile.fcm_token:
-                    try:
-                        from .fcm_utils import send_push_notification
-                        send_push_notification(profile.fcm_token, title, alert_msg, data={"type": "live_budget_alert"})
-                    except Exception:
-                        pass
-
                 unique_live_key = f"live_alert_{expense.id}"[:50]
-                DailyNotificationLog.objects.get_or_create(
+                _, created = DailyNotificationLog.objects.get_or_create(
                     user=user,
                     notification_type=unique_live_key,
                     target_date=today_local,
                     defaults={"details": {"expense_id": expense.id, "amount": amt, "remaining": rem, "message": alert_msg, "tone": tone}}
                 )
-                fired.append({"type": "live_alert", "title": title, "message": alert_msg, "tone": tone})
+                if created:
+                    if profile.fcm_token:
+                        try:
+                            from .fcm_utils import send_push_notification
+                            send_push_notification(profile.fcm_token, title, alert_msg, data={"type": "live_budget_alert"})
+                        except Exception:
+                            pass
+                    fired.append({"type": "live_alert", "title": title, "message": alert_msg, "tone": tone})
 
     # 2. Repeat Merchant / Category Nudge (2+ same merchant, or 3+ same category when merchant unnamed)
     if profile.repeat_nudges:

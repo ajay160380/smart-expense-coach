@@ -37,7 +37,7 @@ import { Accelerometer } from 'expo-sensors';
 import { setUnauthorizedHandler, BASE_URL } from './src/api/config';
 import { getToken } from './src/utils/auth';
 import messaging from './src/utils/messaging';
-import { saveNotification } from './src/utils/notifications';
+import { saveNotification, shouldPresentNotification } from './src/utils/notifications';
 import { scheduleRandomNotifications } from './src/utils/localNotifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -736,6 +736,8 @@ export default function App() {
 
     try {
       unsubscribe = messaging().onMessage(async remoteMessage => {
+        const shouldShow = await shouldPresentNotification(remoteMessage);
+        if (!shouldShow) return;
         await saveNotification(remoteMessage);
         try {
           await Notifications.scheduleNotificationAsync({

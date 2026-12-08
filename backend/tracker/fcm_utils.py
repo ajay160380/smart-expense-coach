@@ -72,6 +72,18 @@ def send_push_notification(fcm_token, title, body, data=None):
     if not fcm_token:
         print("No FCM token provided")
         return False
+
+    try:
+        import hashlib
+        from django.core.cache import cache
+        dedup_raw = f"{fcm_token}|{title}|{body}"
+        dedup_key = f"fcm_dedup_{hashlib.sha256(dedup_raw.encode('utf-8')).hexdigest()[:32]}"
+        if cache.get(dedup_key):
+            print('Skipping duplicate FCM push within 5m window:', title)
+            return True
+        cache.set(dedup_key, 1, timeout=300)
+    except Exception:
+        pass
         
     try:
         # Create the message
