@@ -125,7 +125,20 @@
     const fullName = ((p.first_name || '') + ' ' + (p.last_name || '')).trim() || uname;
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-    setTxt('set-avatar-letter', (fullName.charAt(0) || uname.charAt(0) || 'U').toUpperCase());
+    const avatarEl = document.getElementById('set-avatar-letter');
+    if (avatarEl) {
+      const pic = p.profile_picture_b64 || p.profile_picture;
+      if (pic && (pic.startsWith('data:image/') || pic.startsWith('http') || pic.startsWith('/'))) {
+        avatarEl.textContent = '';
+        const img = document.createElement('img');
+        img.src = pic;
+        img.alt = 'Profile';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = (fullName.charAt(0) || uname.charAt(0) || 'U').toUpperCase();
+      }
+    }
     setTxt('set-full-name', fullName);
     setTxt('set-handle', '@' + uname);
     if (p.joined) setTxt('set-joined', 'Member since ' + p.joined);
