@@ -8521,8 +8521,10 @@ def api_send_otp(request):
         t.start()
         wa_dispatched = True
 
-    # 4. Dispatch Email OTP in background thread (non-blocking)
+    # 4. Dispatch Email OTP and verify actual delivery (non-blocking relative to WA thread)
     email_dispatched = False
+    email_result = {'ok': False, 'info': {}}
+    et = None
     if email_target:
         import threading
 
@@ -8539,14 +8541,26 @@ def api_send_otp(request):
                     title="Account Verification",
                     subtitle="Please use the one-time code below to verify your account on Expense Tracker:"
                 )
-                send_transactional_email(target_email, subject, body, html_body=html_body)
+                ok, info = send_transactional_email(target_email, subject, body, html_body=html_body)
+                email_result['ok'] = bool(ok)
+                email_result['info'] = info or {}
+                if not ok:
+                    logger.warning("Email OTP delivery failed for target=%s info=%s", masked_target, info)
             except Exception as e:
                 logger.warning("Could not dispatch Email OTP: %s", e)
 
         et = threading.Thread(target=send_email_thread, args=(email_target, otp_code))
         et.daemon = True
         et.start()
-        email_dispatched = True
+        et.join(timeout=8)
+        email_dispatched = email_result['ok']
+
+    if not wa_dispatched and not email_dispatched:
+        return Response({
+            'error': 'Failed to send verification OTP to your email. Please try again later.',
+            'whatsapp_sent': False,
+            'email_sent': False,
+        }, status=502)
 
     channels = []
     if wa_dispatched and phone_target:
@@ -9069,8 +9083,9 @@ def api_send_delete_account_otp(request):
         t.start()
         wa_dispatched = True
 
-    # 5. Dispatch Email OTP in background thread (using HTTPS Resend API for Render compatibility)
+    # 5. Dispatch Email OTP and verify delivery (using HTTPS Brevo/Resend API for Render compatibility)
     email_dispatched = False
+    email_result = {'ok': False, 'info': {}}
     if email_target:
         import threading
         def send_delete_email(target_email, code, uname):
@@ -9100,13 +9115,23 @@ def api_send_delete_account_otp(request):
                     <p style="color: #94a3b8; font-size: 12px; margin: 0;">Code is valid for 10 minutes. If you did not request this, please change your password immediately.</p>
                 </div>
                 """
-                send_transactional_email(target_email, subject, plain_msg, html_body=html_msg)
+                ok, info = send_transactional_email(target_email, subject, plain_msg, html_body=html_msg)
+                email_result['ok'] = bool(ok)
+                email_result['info'] = info or {}
+                if not ok:
+                    logger.warning("Email delete OTP delivery failed for uid=%s info=%s", user.id, info)
             except Exception as e:
                 logger.warning("Could not dispatch Email delete OTP: %s", e)
         t_em = threading.Thread(target=send_delete_email, args=(email_target, otp_code, user.username))
         t_em.daemon = True
         t_em.start()
-        email_dispatched = True
+        t_em.join(timeout=8)
+        email_dispatched = email_result['ok']
+
+    if not wa_dispatched and not email_dispatched:
+        return Response({
+            'error': 'Could not deliver deletion OTP via Email or WhatsApp. Please try again later.',
+        }, status=502)
 
     channels = []
     if wa_dispatched and phone_target:
