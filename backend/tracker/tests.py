@@ -616,6 +616,15 @@ class AuditHardeningAndParityTests(TestCase):
         )
         self.assertIn(res.status_code, (401, 403))
 
+    def test_dashboard_settings_modals_delete_otp_and_dynamic_tone(self):
+        self.client.force_login(self.user)
+        res = self.client.get('/dashboard/')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'da-send-otp-btn')
+        self.assertContains(res, 'da-password-input')
+        self.assertNotContains(res, "otp: 'DELETE'")
+        self.assertContains(res, 'const dailySample = fmt(')
+
 
 # Import baseline characterization test suite
 from tracker.tests_characterization import BaselineCharacterizationTests
