@@ -86,6 +86,19 @@
         <label class="form-label" for="da-confirm-input">Type <strong style="color: var(--red);">DELETE</strong> to confirm</label>
         <input class="form-input" id="da-confirm-input" type="text" placeholder="DELETE" autocomplete="off" style="font-family: var(--mono); font-weight: 700;" required>
       </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" id="da-mode-otp-btn" onclick="setDeleteVerifyMode('otp')" class="set-seg-btn active" style="flex:1;">Verify via OTP</button>
+        <button type="button" id="da-mode-pwd-btn" onclick="setDeleteVerifyMode('password')" class="set-seg-btn" style="flex:1;">Verify via Password</button>
+      </div>
+      <div id="da-otp-wrap" class="form-group">
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" id="da-send-otp-btn" onclick="sendDeleteAccountOtp()" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.08); color:var(--red); font-weight:700; font-size:12.5px; cursor:pointer;">Send 6-Digit Deletion OTP</button>
+        </div>
+        <input class="form-input" id="da-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" style="font-family: var(--mono); font-weight: 700; text-align:center; letter-spacing:4px;">
+      </div>
+      <div id="da-pwd-wrap" class="form-group" style="display:none;">
+        <input class="form-input" id="da-password-input" type="password" placeholder="Enter your account password" autocomplete="current-password">
+      </div>
       <button type="submit" class="submit-btn" id="da-delete-btn" style="background: linear-gradient(135deg, #EF4444, #DC2626);">Permanently Delete My Account</button>
     </form>
   </div>
@@ -421,9 +434,11 @@
     if (rBtn) rBtn.classList.toggle('active', window._settingsTone === 'roast');
     const sample = document.getElementById('set-tone-sample-msg');
     if (sample) {
+      const bVal = parseFloat((document.getElementById('set-budget-input') || {}).value) || (window._settingsProfile && window._settingsProfile.budget) || 20000;
+      const dailySample = fmt(Math.max(1, Math.round(bVal / 30)));
       sample.textContent = window._settingsTone === 'roast'
-        ? '"Uth jao! Aaj sirf ₹667 udane ki permission hai — Zomato ko thoda rest do! 🍕🔥"'
-        : '"Good morning! Aaj ka safe budget ₹667 hai — mindful spend karein! 🎯"';
+        ? `"Uth jao! Aaj sirf ${dailySample} udane ki permission hai — Zomato ko thoda rest do! 🍕🔥"`
+        : `"Good morning! Aaj ka safe budget ${dailySample} hai — mindful spend karein! 🎯"`;
     }
     if (!skipSave) saveNotificationSettings();
   }
@@ -644,17 +659,64 @@
     }
   }
 
+  window._deleteVerifyMode = 'otp';
+
+  function setDeleteVerifyMode(mode) {
+    window._deleteVerifyMode = mode === 'password' ? 'password' : 'otp';
+    const otpBtn = document.getElementById('da-mode-otp-btn');
+    const pwdBtn = document.getElementById('da-mode-pwd-btn');
+    const otpWrap = document.getElementById('da-otp-wrap');
+    const pwdWrap = document.getElementById('da-pwd-wrap');
+    if (otpBtn) otpBtn.classList.toggle('active', window._deleteVerifyMode === 'otp');
+    if (pwdBtn) pwdBtn.classList.toggle('active', window._deleteVerifyMode === 'password');
+    if (otpWrap) otpWrap.style.display = window._deleteVerifyMode === 'otp' ? 'block' : 'none';
+    if (pwdWrap) pwdWrap.style.display = window._deleteVerifyMode === 'password' ? 'block' : 'none';
+  }
+
+  async function sendDeleteAccountOtp() {
+    const btn = document.getElementById('da-send-otp-btn');
+    const errBox = document.getElementById('da-error-box');
+    if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+    try {
+      const res = await fetch('/api/auth/send-delete-account-otp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() }
+      });
+      const data = await res.json();
+      if (res.ok && data.status === 'success') {
+        showToast(data.message || 'Deletion OTP sent!', 'success');
+        if (btn) btn.textContent = 'Resend Deletion OTP';
+      } else {
+        if (errBox) { errBox.textContent = data.error || 'Could not send OTP. Try Password verification.'; errBox.style.display = 'block'; }
+        if (btn) btn.textContent = 'Send 6-Digit Deletion OTP';
+      }
+    } catch (e) {
+      if (errBox) { errBox.textContent = 'Network error sending OTP.'; errBox.style.display = 'block'; }
+      if (btn) btn.textContent = 'Send 6-Digit Deletion OTP';
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function openDeleteAccountModal() {
     const inp = document.getElementById('da-confirm-input');
+    const otpInp = document.getElementById('da-otp-input');
+    const pwdInp = document.getElementById('da-password-input');
     const err = document.getElementById('da-error-box');
     if (inp) inp.value = '';
+    if (otpInp) otpInp.value = '';
+    if (pwdInp) pwdInp.value = '';
     if (err) { err.style.display = 'none'; err.textContent = ''; }
+    setDeleteVerifyMode('otp');
     openModal('deleteAccountModal');
   }
 
   async function confirmDeleteAccountAction(e) {
     e.preventDefault();
     const inp = document.getElementById('da-confirm-input');
+    const otpInp = document.getElementById('da-otp-input');
+    const pwdInp = document.getElementById('da-password-input');
     const errBox = document.getElementById('da-error-box');
     const btn = document.getElementById('da-delete-btn');
     const val = (inp ? inp.value : '').trim().toUpperCase();
@@ -662,13 +724,27 @@
       if (errBox) { errBox.textContent = 'Please type "DELETE" exactly to confirm.'; errBox.style.display = 'block'; }
       return;
     }
+    const mode = window._deleteVerifyMode || 'otp';
+    const otpVal = (otpInp ? otpInp.value : '').trim();
+    const pwdVal = pwdInp ? pwdInp.value : '';
+    if (mode === 'otp' && otpVal.length !== 6) {
+      if (errBox) { errBox.textContent = 'Please enter the 6-digit deletion OTP.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (mode === 'password' && !pwdVal) {
+      if (errBox) { errBox.textContent = 'Please enter your account password.'; errBox.style.display = 'block'; }
+      return;
+    }
 
     if (btn) { btn.disabled = true; btn.textContent = 'Deleting Account...'; }
     try {
+      const payload = mode === 'otp'
+        ? { confirmation: 'DELETE', otp: otpVal }
+        : { confirmation: 'DELETE', password: pwdVal };
       const res = await fetch('/api/auth/delete-account/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
-        body: JSON.stringify({ confirmation: 'DELETE', otp: 'DELETE' })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (res.ok && data.status === 'success') {
