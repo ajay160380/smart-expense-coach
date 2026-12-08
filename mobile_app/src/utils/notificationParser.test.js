@@ -100,4 +100,23 @@ describeFn('Notification Parser (Phase 9.3)', () => {
     );
     assert.strictEqual(parsed, null);
   });
+
+  testFn('parses Paytm UPI debit notification cleanly', () => {
+    const parsed = parseNotification(
+      'net.one97.paytm',
+      'Money Sent via UPI',
+      'Paid Rs. 320.00 to Zomato from HDFC Bank'
+    );
+    assert.ok(parsed);
+    assert.strictEqual(parsed.amount, 320);
+  });
+
+  testFn('skips due/reminder notifications without actual debit', () => {
+    const parsed = parseNotification(
+      'com.dreamplug.androidapp',
+      'Credit Card Bill Reminder',
+      'Your credit card bill of Rs 4,500 is due tomorrow. Pay now to avoid late fees.'
+    );
+    assert.strictEqual(parsed, null);
+  });
 });

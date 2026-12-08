@@ -24,6 +24,7 @@ const OTP_REGEX = /\b(otp|one[-\s]time\s*password|verification\s*code|do\s*not\s
 const CREDIT_REGEX = /\b(credited|received|cashback|refund|refunded|deposited|salary)\b/i;
 const FAILED_REGEX = /\b(failed|declined|unsuccessful|reversed|cancelled|rejected)\b/i;
 const PROMO_REGEX = /\b(cashback\s*of\s*up\s*to|congratulations|flat\s*rs|use\s*code|discount|exclusive\s*deal|win\s*up\s*to)\b/i;
+const REMINDER_REGEX = /\b(bill\s*reminder|payment\s*reminder|is\s*due|due\s*(?:on|today|tomorrow|soon)|pay\s*now|avoid\s*late\s*fee|upcoming\s*bill|auto[-\s]?pay\s*scheduled)\b/i;
 
 // Regex to capture debit amounts with commas and ₹ / Rs / INR symbols
 const AMOUNT_REGEX = /(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)|(?:debited|paid|spent)\s+(?:by\s+)?(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i;
@@ -67,8 +68,8 @@ export function parseNotification(packageName, title = '', text = '', timestamp 
     return null;
   }
 
-  // 4. Skip Promotional banners
-  if (PROMO_REGEX.test(combined)) {
+  // 4. Skip Promotional banners & bill reminders
+  if (PROMO_REGEX.test(combined) || REMINDER_REGEX.test(combined)) {
     return null;
   }
 
