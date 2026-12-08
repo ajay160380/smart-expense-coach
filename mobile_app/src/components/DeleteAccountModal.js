@@ -64,11 +64,16 @@ export default function DeleteAccountModal({
     setSendingOtp(true);
     setErrorMessage('');
     try {
-      const token = await getToken();
+      let token = await getToken();
+      if (!token) token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        setErrorMessage('Session expired. Please log out and log in again.');
+        return;
+      }
       const res = await api.post(
         '/api/auth/send-delete-account-otp/',
         {},
-        { headers: token ? { Authorization: `Token ${token}` } : {}, timeout: 15000 }
+        { headers: { Authorization: `Token ${token}` }, timeout: 15000 }
       );
       setOtpSent(true);
       Alert.alert(
@@ -101,14 +106,19 @@ export default function DeleteAccountModal({
 
     try {
       // 1. Get active token BEFORE clearing local auth
-      const token = await getToken();
+      let token = await getToken();
+      if (!token) token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        setErrorMessage('Session expired. Please log out and log in again.');
+        return;
+      }
 
       // 2. Call backend deletion API with verified OTP or Password
       await api.post(
         '/api/auth/delete-account/',
         verifyMode === 'otp' ? { otp: otpCode.trim() } : { password: accountPassword },
         {
-          headers: token ? { Authorization: `Token ${token}` } : {},
+          headers: { Authorization: `Token ${token}` },
           timeout: 15000,
         }
       );
