@@ -37,7 +37,6 @@ export default function DeleteAccountModal({
   navigation,
 }) {
   const { isDark } = useTheme();
-  const [confirmText, setConfirmText] = useState('');
   const [verifyMode, setVerifyMode] = useState('otp'); // 'otp' | 'password'
   const [otpCode, setOtpCode] = useState('');
   const [accountPassword, setAccountPassword] = useState('');
@@ -45,32 +44,20 @@ export default function DeleteAccountModal({
   const [sendingOtp, setSendingOtp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const inputRef = useRef(null);
 
   const isConfirmed =
-    confirmText.trim().toUpperCase() === 'DELETE' &&
-    (verifyMode === 'otp' ? otpCode.trim().length === 6 : accountPassword.length >= 1);
+    verifyMode === 'otp' ? otpCode.trim().length === 6 : accountPassword.length >= 1;
 
   useEffect(() => {
     if (visible) {
-      setConfirmText('');
       setOtpCode('');
       setAccountPassword('');
       setOtpSent(false);
       setSendingOtp(false);
       setErrorMessage('');
       setLoading(false);
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 150);
     }
   }, [visible]);
-
-  const handleAutofill = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setConfirmText('DELETE');
-    if (errorMessage) setErrorMessage('');
-  };
 
   const handleSendDeleteOtp = async () => {
     if (sendingOtp || loading) return;
@@ -97,11 +84,6 @@ export default function DeleteAccountModal({
   };
 
   const handleConfirmDelete = async () => {
-    if (confirmText.trim().toUpperCase() !== 'DELETE') {
-      setErrorMessage('Please type "DELETE" exactly to confirm.');
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      return;
-    }
     if (verifyMode === 'otp' && otpCode.trim().length !== 6) {
       setErrorMessage('Please enter the 6-digit deletion OTP.');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -124,10 +106,7 @@ export default function DeleteAccountModal({
       // 2. Call backend deletion API with verified OTP or Password
       await api.post(
         '/api/auth/delete-account/',
-        {
-          confirmation: 'DELETE',
-          ...(verifyMode === 'otp' ? { otp: otpCode.trim() } : { password: accountPassword }),
-        },
+        verifyMode === 'otp' ? { otp: otpCode.trim() } : { password: accountPassword },
         {
           headers: token ? { Authorization: `Token ${token}` } : {},
           timeout: 15000,
@@ -212,28 +191,6 @@ export default function DeleteAccountModal({
             This action is permanent and cannot be undone. All your expenses, budgets, savings goals, and history will be completely erased.
           </Text>
 
-          {/* Instruction Card */}
-          <View style={[styles.instructionBox, isDark && styles.instructionBoxDark]}>
-            <View style={styles.instructionHeader}>
-              <Ionicons name="alert-circle" size={16} color="#DC2626" style={{ marginRight: 6 }} />
-              <Text style={[styles.instructionTitle, isDark && styles.textLight]}>
-                CONFIRM DELETION
-              </Text>
-            </View>
-            <Text style={[styles.instructionText, isDark && styles.textMuted]}>
-              To confirm, please type <Text style={styles.boldKeyword}>DELETE</Text> in the box below:
-            </Text>
-            <TouchableOpacity
-              style={styles.autofillChip}
-              onPress={handleAutofill}
-              activeOpacity={0.7}
-              disabled={loading}
-            >
-              <Ionicons name="flash" size={12} color="#DC2626" style={{ marginRight: 4 }} />
-              <Text style={styles.autofillChipText}>1-Tap Fill "DELETE"</Text>
-            </TouchableOpacity>
-          </View>
-
           {/* Error Banner */}
           {Boolean(errorMessage) && (
             <View style={styles.errorBox}>
@@ -241,28 +198,6 @@ export default function DeleteAccountModal({
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           )}
-
-          {/* Text Input for "DELETE" */}
-          <View style={styles.inputContainer}>
-            <TextInput
-              ref={inputRef}
-              style={[
-                styles.textInput,
-                isDark && styles.textInputDark,
-                isConfirmed && styles.textInputConfirmed,
-              ]}
-              placeholder="Type DELETE"
-              placeholderTextColor={isDark ? '#475569' : '#CBD5E1'}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              value={confirmText}
-              onChangeText={(val) => {
-                setConfirmText(val);
-                if (errorMessage) setErrorMessage('');
-              }}
-              editable={!loading}
-            />
-          </View>
 
           {/* Identity Verification Method (OTP or Password) */}
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
@@ -376,7 +311,9 @@ export default function DeleteAccountModal({
                 <View style={styles.loadingRow}>
                   <Ionicons name="trash-outline" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
                   <Text style={styles.deleteButtonText}>
-                    {isConfirmed ? 'Permanently Delete My Account' : 'Type DELETE to confirm'}
+                    {isConfirmed
+                      ? 'Permanently Delete My Account'
+                      : (verifyMode === 'otp' ? 'Enter 6-Digit OTP to Delete' : 'Enter Password to Delete')}
                   </Text>
                 </View>
               )}

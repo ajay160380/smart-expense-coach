@@ -82,10 +82,6 @@
     <div id="da-error-box" style="display:none; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.12); color: var(--red); font-size: 12.5px; font-weight: 700; margin-bottom: 12px;"></div>
     <form onsubmit="confirmDeleteAccountAction(event)">
       {% csrf_token %}
-      <div class="form-group">
-        <label class="form-label" for="da-confirm-input">Type <strong style="color: var(--red);">DELETE</strong> to confirm</label>
-        <input class="form-input" id="da-confirm-input" type="text" placeholder="DELETE" autocomplete="off" style="font-family: var(--mono); font-weight: 700;" required>
-      </div>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <button type="button" id="da-mode-otp-btn" onclick="setDeleteVerifyMode('otp')" class="set-seg-btn active" style="flex:1;">Verify via OTP</button>
         <button type="button" id="da-mode-pwd-btn" onclick="setDeleteVerifyMode('password')" class="set-seg-btn" style="flex:1;">Verify via Password</button>
@@ -717,11 +713,9 @@
   }
 
   function openDeleteAccountModal() {
-    const inp = document.getElementById('da-confirm-input');
     const otpInp = document.getElementById('da-otp-input');
     const pwdInp = document.getElementById('da-password-input');
     const err = document.getElementById('da-error-box');
-    if (inp) inp.value = '';
     if (otpInp) otpInp.value = '';
     if (pwdInp) pwdInp.value = '';
     if (err) { err.style.display = 'none'; err.textContent = ''; }
@@ -731,16 +725,10 @@
 
   async function confirmDeleteAccountAction(e) {
     e.preventDefault();
-    const inp = document.getElementById('da-confirm-input');
     const otpInp = document.getElementById('da-otp-input');
     const pwdInp = document.getElementById('da-password-input');
     const errBox = document.getElementById('da-error-box');
     const btn = document.getElementById('da-delete-btn');
-    const val = (inp ? inp.value : '').trim().toUpperCase();
-    if (val !== 'DELETE') {
-      if (errBox) { errBox.textContent = 'Please type "DELETE" exactly to confirm.'; errBox.style.display = 'block'; }
-      return;
-    }
     const mode = window._deleteVerifyMode || 'otp';
     const otpVal = (otpInp ? otpInp.value : '').trim();
     const pwdVal = pwdInp ? pwdInp.value : '';
@@ -756,8 +744,8 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Deleting Account...'; }
     try {
       const payload = mode === 'otp'
-        ? { confirmation: 'DELETE', otp: otpVal }
-        : { confirmation: 'DELETE', password: pwdVal };
+        ? { otp: otpVal }
+        : { password: pwdVal };
       const res = await fetch('/api/auth/delete-account/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
