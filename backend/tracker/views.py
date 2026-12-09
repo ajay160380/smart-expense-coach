@@ -34,7 +34,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db import transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import (
     Avg, Count, Max, Min, Sum, Q, F,
     ExpressionWrapper, DecimalField, FloatField,
@@ -1564,10 +1564,10 @@ class RegisterAPIView(APIView):
             with transaction.atomic():
                 serializer.save()
                 OTPVerification.objects.filter(pk=matched_record.pk).delete()
-        except IntegrityError as exc:
+        except (IntegrityError, OperationalError):
             logger.exception("Concurrent/duplicate registration error for phone=%s", phone_number)
             return Response(
-                {"error": "An account with this phone number, email, or username already exists."},
+                {"error": "An account with this phone number, email, or username already exists.", "code": "PHONE_ALREADY_EXISTS"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
