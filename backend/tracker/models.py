@@ -81,6 +81,9 @@ class UserLoginActivity(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
+        indexes = [
+            models.Index(fields=['user', '-timestamp']),
+        ]
 
     def __str__(self):
         return f"{self.user.username} logged in at {self.timestamp}"
@@ -109,6 +112,9 @@ class OTPVerification(models.Model):
     
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['identifier', 'action', '-created_at']),
+        ]
 
     def __str__(self):
         return f"OTP for {self.identifier} ({self.action}, Verified: {self.is_verified})"
@@ -182,6 +188,11 @@ class Subscription(models.Model):
     category = models.CharField(max_length=100, default='entertainment')
     next_billing_date = models.DateField(db_index=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'next_billing_date']),
+        ]
+
     def __str__(self):
         return f"{self.name} - ₹{self.amount} (User: {self.user.username})"
 
@@ -198,6 +209,9 @@ class SavingsGoal(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', '-created_at']),
+        ]
 
     def __str__(self):
         return f"{self.name} - ₹{self.saved_amount}/₹{self.target_amount} ({self.user.username})"

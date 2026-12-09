@@ -1,6 +1,41 @@
+import logging
+import time
+from django.db import connection
 from django.http import HttpResponseRedirect
 from rest_framework.authtoken.models import Token
 from django.contrib.auth.models import AnonymousUser
+
+slow_logger = logging.getLogger("tracker.performance")
+
+
+class SlowRequestMiddleware:
+    """Logs any request taking >500ms along with its path and SQL query count."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        query_counter = [0]
+
+        def count_query(execute, sql, params, many, context):
+            query_counter[0] += 1
+            return execute(sql, params, many, context)
+
+        start = time.perf_counter()
+        with connection.execute_wrapper(count_query):
+            response = self.get_response(request)
+        duration_ms = (time.perf_counter() - start) * 1000.0
+
+        if duration_ms > 500.0:
+            slow_logger.warning(
+                "SLOW REQUEST method=%s path=%s status=%s duration_ms=%.1f queries=%d",
+                request.method,
+                request.path,
+                getattr(response, "status_code", 0),
+                duration_ms,
+                query_counter[0],
+            )
+        return response
 
 class APKDownloadRedirectMiddleware:
     """

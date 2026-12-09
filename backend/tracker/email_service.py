@@ -52,7 +52,7 @@ def send_transactional_email(to_email, subject, body, html_body=None):
                     'Accept': 'application/json',
                 },
                 json=payload,
-                timeout=12,
+                timeout=5,
             )
             if resp.status_code in (200, 201):
                 data = resp.json()
@@ -86,7 +86,7 @@ def send_transactional_email(to_email, subject, body, html_body=None):
                     'Content-Type': 'application/json',
                 },
                 json=payload,
-                timeout=12,
+                timeout=5,
             )
             if resp.status_code in (200, 201):
                 data = resp.json()

@@ -1,0 +1,23 @@
+"""Authentication, registration, OTP, password reset, and Google OAuth views."""
+from ._monolith import (
+    RegisterAPIView,
+    CustomAuthToken,
+    register,
+    user_login,
+    user_logout,
+    forgot_password,
+    api_google_login,
+    api_logout,
+    api_delete_account,
+    api_send_delete_account_otp,
+    api_send_otp,
+    api_login_otp,
+    api_complete_google_profile,
+    api_verify_otp,
+    api_reset_password,
+    api_send_email_verification,
+    api_verify_email_otp,
+    api_debug_email,
+    _hash_otp,
+    _verify_otp_record,
+)

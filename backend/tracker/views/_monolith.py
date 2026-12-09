@@ -48,19 +48,21 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST, require_GET
-from groq import Groq
+def Groq(*args, **kwargs):
+    from groq import Groq as _Groq
+    return _Groq(*args, **kwargs)
 from django.http import JsonResponse
 import json
 from django.conf import settings
 import random
 import hmac
-from .models import (
+from tracker.models import (
     Expense, Subscription, UserProfile, SavingsGoal, SplitGroup,
     SplitExpense, SplitMember, SplitSettlement, WhatsAppSession,
     OTPVerification, Note, SubscriptionCharge, WhatsAppProcessedMessage, ContactMessage,
     DailyNotificationLog, UserMerchantCategory
 )
-from .forms import ExpenseForm, SubscriptionForm, CustomRegistrationForm
+from tracker.forms import ExpenseForm, SubscriptionForm, CustomRegistrationForm
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -68,7 +70,7 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.throttling import ScopedRateThrottle
-from .serializers import RegisterSerializer
+from tracker.serializers import RegisterSerializer
 from django.db.models import Sum
 
 
@@ -324,7 +326,7 @@ def is_super_admin(user) -> bool:
     if user.is_staff or user.is_superuser:
         return True
     try:
-        from .models import UserProfile
+        from tracker.models import UserProfile
         profile = getattr(user, 'profile', None) or UserProfile.objects.filter(user=user).first()
         if profile and profile.phone_number:
             digits = re.sub(r"\D", "", str(profile.phone_number))
@@ -1971,7 +1973,7 @@ def add_expense(request: HttpRequest) -> HttpResponse:
 
     update_user_gamification(request.user, validated["date"])
     try:
-        from .notification_engine import evaluate_expense_alerts
+        from tracker.notification_engine import evaluate_expense_alerts
         fired = evaluate_expense_alerts(request.user, expense)
         if fired:
             request.session['pending_web_alerts'] = fired
@@ -2008,7 +2010,7 @@ def edit_expense(request: HttpRequest, pk: int) -> HttpResponse:
 
         if old_cat != expense.category:
             try:
-                from .auto_expense_service import clean_merchant_name
+                from tracker.auto_expense_service import clean_merchant_name
                 mk = clean_merchant_name(expense.description or "")
                 if mk and len(mk) >= 2:
                     UserMerchantCategory.objects.update_or_create(
@@ -3226,7 +3228,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
             web_alerts = []
             try:
-                from .notification_engine import evaluate_expense_alerts
+                from tracker.notification_engine import evaluate_expense_alerts
                 web_alerts = evaluate_expense_alerts(target_user, expense)
             except Exception:
                 pass
@@ -3980,7 +3982,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
             web_alerts = []
             try:
-                from .notification_engine import evaluate_expense_alerts
+                from tracker.notification_engine import evaluate_expense_alerts
                 for ce in created_expenses:
                     web_alerts.extend(evaluate_expense_alerts(target_user, ce))
             except Exception:
@@ -4841,7 +4843,7 @@ def api_auto_expense(request):
         if not amount:
             return Response({'error': 'Amount is required.'}, status=400)
 
-        from .auto_expense_service import process_auto_expense
+        from tracker.auto_expense_service import process_auto_expense
         success, result, status_code = process_auto_expense(
             user=user,
             amount=amount,
@@ -5015,7 +5017,7 @@ def api_web_alerts_feed(request: HttpRequest) -> JsonResponse:
     pending = request.session.pop('pending_web_alerts', [])
     if not isinstance(pending, list):
         pending = []
-    from .notification_engine import check_web_due_notifications
+    from tracker.notification_engine import check_web_due_notifications
     data = check_web_due_notifications(request.user)
     combined = pending + data.get("due_alerts", [])
     return JsonResponse({
@@ -5037,7 +5039,7 @@ def api_test_web_alert(request: HttpRequest) -> JsonResponse:
     kind = str(body.get("kind", "live")).strip().lower()
     if kind not in ("morning", "night", "live", "nudge"):
         kind = "live"
-    from .notification_engine import send_test_notification
+    from tracker.notification_engine import send_test_notification
     res = send_test_notification(request.user, kind)
     return JsonResponse(res)
 
@@ -5793,7 +5795,7 @@ def api_quick_add(request: HttpRequest) -> JsonResponse:
                 "date": existing.date.isoformat(),
             }, status=200)
 
-    from .auto_expense_service import determine_merchant_category, clean_merchant_name
+    from tracker.auto_expense_service import determine_merchant_category, clean_merchant_name
 
     desc = validated.get("description", "") or ""
     merchant_raw = data.get("merchant") or desc
@@ -5854,7 +5856,7 @@ def api_quick_add(request: HttpRequest) -> JsonResponse:
     invalidate_user_caches(request.user)
     alerts = []
     try:
-        from .notification_engine import evaluate_expense_alerts
+        from tracker.notification_engine import evaluate_expense_alerts
         alerts = evaluate_expense_alerts(request.user, expense)
     except Exception as e_alert:
         logger.debug("api_quick_add alert warning: %s", e_alert)
@@ -5902,7 +5904,7 @@ def api_edit_expense(request: HttpRequest, pk: int) -> JsonResponse:
         expense.icon = CAT_ICONS.get(category, "📦")
 
         # Self-Learning Engine: Learn user's preferred category for this merchant
-        from .auto_expense_service import clean_merchant_name
+        from tracker.auto_expense_service import clean_merchant_name
         merchant_key = clean_merchant_name(expense.description or "")
         if merchant_key and len(merchant_key) >= 2 and old_cat != category:
             UserMerchantCategory.objects.update_or_create(
@@ -5991,7 +5993,7 @@ def api_import_statement(request: HttpRequest) -> JsonResponse:
     if not raw_text or not raw_text.strip():
         return JsonResponse({"error": "No statement text or file provided."}, status=400)
 
-    from .auto_expense_service import determine_merchant_category, clean_merchant_name
+    from tracker.auto_expense_service import determine_merchant_category, clean_merchant_name
 
     imported_expenses = []
     skipped_duplicates = 0
@@ -6337,7 +6339,7 @@ def contact_view(request: HttpRequest) -> HttpResponse:
         )
 
         try:
-            from .email_service import send_transactional_email
+            from tracker.email_service import send_transactional_email
             support_email = getattr(settings, 'SUPPORT_EMAIL', 'support@paisamitra.com')
             email_body = f"Support Message #{msg_obj.id}\nFrom: {name} <{email}>\nSubject: {subject}\n\nMessage:\n{message}"
             send_transactional_email(support_email, f"[Support Ticket #{msg_obj.id}] {subject}", email_body)
@@ -6765,11 +6767,11 @@ def api_daily_tip(request: HttpRequest) -> JsonResponse:
             h = int(client_hour)
             tip_type = "night" if (h >= 18 or h < 5) else "morning"
         except ValueError:
-            from .notification_engine import _get_user_local_dt
+            from tracker.notification_engine import _get_user_local_dt
             now_local, _ = _get_user_local_dt(profile)
             tip_type = "night" if (now_local.hour >= 18 or now_local.hour < 5) else "morning"
     else:
-        from .notification_engine import _get_user_local_dt
+        from tracker.notification_engine import _get_user_local_dt
         now_local, _ = _get_user_local_dt(profile)
         tip_type = "night" if (now_local.hour >= 18 or now_local.hour < 5) else "morning"
 
@@ -6910,7 +6912,7 @@ def api_admin_trigger_night_tips(request: HttpRequest) -> JsonResponse:
             res = req_lib.post(f"{bot_base}/api/send-message", json={
                 "phone_number": target_number,
                 "message": msg
-            }, headers=bot_headers, timeout=10)
+            }, headers=bot_headers, timeout=5)
             if res.status_code == 200:
                 ck = f"night_tip_sent_{profile.user.id}_{date.today().isoformat()}"
                 cache.set(ck, True, 86400)
@@ -7151,7 +7153,7 @@ def api_add_split_expense(request: HttpRequest, pk: int) -> JsonResponse:
 
     # ─── NAYA: Automated Push Notifications ───
     try:
-        from .fcm_utils import send_push_notification
+        from tracker.fcm_utils import send_push_notification
         # Notify other members who have a linked UserProfile and fcm_token
         for mem in group.members.exclude(name__iexact=paid_by_input):
             if mem.phone:
@@ -8069,7 +8071,7 @@ def api_google_login(request):
                 }
                 if code_verifier:
                     post_data['code_verifier'] = code_verifier
-                tok_resp = req_lib.post('https://oauth2.googleapis.com/token', data=post_data, timeout=10)
+                tok_resp = req_lib.post('https://oauth2.googleapis.com/token', data=post_data, timeout=5)
                 if tok_resp.status_code == 200:
                     tok_json = tok_resp.json()
                     id_token = tok_json.get('id_token') or id_token
@@ -8091,7 +8093,7 @@ def api_google_login(request):
     # 1. Try id_token first if provided (verify signature/expiry & audience via Google tokeninfo)
     if id_token:
         try:
-            resp = req_lib.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": id_token}, timeout=10)
+            resp = req_lib.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": id_token}, timeout=5)
             if resp.status_code == 200:
                 tok_data = resp.json()
                 aud = str(tok_data.get('aud', '')).strip()
@@ -8109,7 +8111,7 @@ def api_google_login(request):
             resp = req_lib.get(
                 "https://www.googleapis.com/oauth2/v3/userinfo",
                 headers={'Authorization': f'Bearer {access_token}'},
-                timeout=10
+                timeout=5
             )
             if resp.status_code == 200:
                 uinfo = resp.json()
@@ -8233,7 +8235,7 @@ from tracker.services.identity import (
 )
 import secrets
 from django.conf import settings
-from .models import AppAnalyticsEvent, AppErrorLog
+from tracker.models import AppAnalyticsEvent, AppErrorLog
 
 def generate_expense_tracker_email_html(otp_code, title="Account Verification", subtitle="Use the one-time code below to securely verify your account on Expense Tracker:"):
     return f"""<!DOCTYPE html>
@@ -8544,7 +8546,7 @@ def api_send_otp(request):
                     f"{bot_base}/api/send-message",
                     json=payload,
                     headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
-                    timeout=8
+                    timeout=5
                 )
                 wa_result['ok'] = resp.status_code in (200, 201)
                 if not wa_result['ok']:
@@ -8564,7 +8566,7 @@ def api_send_otp(request):
 
         def send_email_thread(target_email, code):
             try:
-                from .email_service import send_transactional_email
+                from tracker.email_service import send_transactional_email
                 subject = f"Expense Tracker OTP: {code}"
                 body = (
                     f"Your Expense Tracker verification OTP is: {code}\n\n"
@@ -8588,10 +8590,10 @@ def api_send_otp(request):
         et.start()
 
     if t is not None:
-        t.join(timeout=8)
+        t.join(timeout=5)
         wa_dispatched = wa_result['ok']
     if et is not None:
-        et.join(timeout=8)
+        et.join(timeout=5)
         email_dispatched = email_result['ok']
 
     import sys
@@ -9076,7 +9078,7 @@ def api_send_delete_account_otp(request):
                     f"{bot_base}/api/send-message",
                     json=payload,
                     headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
-                    timeout=8
+                    timeout=5
                 )
                 wa_result['ok'] = resp.status_code in (200, 201)
                 if not wa_result['ok']:
@@ -9094,7 +9096,7 @@ def api_send_delete_account_otp(request):
         import threading
         def send_delete_email(target_email, code, uname):
             try:
-                from .email_service import send_transactional_email
+                from tracker.email_service import send_transactional_email
                 subject = "⚠️ Confirm Account Deletion - Expense Tracker"
                 plain_msg = (
                     f"Hello {uname},\n\n"
@@ -9131,10 +9133,10 @@ def api_send_delete_account_otp(request):
         t_em.start()
 
     if t is not None:
-        t.join(timeout=8)
+        t.join(timeout=5)
         wa_dispatched = wa_result['ok']
     if t_em is not None:
-        t_em.join(timeout=8)
+        t_em.join(timeout=5)
         email_dispatched = email_result['ok']
 
     import sys
@@ -9330,7 +9332,7 @@ def api_send_email_verification(request):
         title="Email Verification",
         subtitle=f"Hi {user.username}, use this one-time code to confirm your email address on Expense Tracker:"
     )
-    from .email_service import send_transactional_email
+    from tracker.email_service import send_transactional_email
     email_sent, info = send_transactional_email(email_norm, subject, body, html_body=html_body)
     if not email_sent:
         err = str(info.get('error') or '')
@@ -9362,7 +9364,7 @@ def api_debug_email(request):
     to_email = request.GET.get('to') or (request.data.get('to') if hasattr(request, 'data') else None) or request.user.email
     if not to_email:
         return Response({'error': 'Recipient email is required.'}, status=400)
-    from .email_service import send_transactional_email
+    from tracker.email_service import send_transactional_email
     success, res = send_transactional_email(
         to_email,
         "Expense Tracker Live Diagnostic Email",
@@ -9536,7 +9538,7 @@ def custom_404_view(request, exception=None):
 from django.shortcuts import render
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import UserLoginActivity, Feedback
+from tracker.models import UserLoginActivity, Feedback
 from django.http import FileResponse
 import csv
 import io
@@ -9580,7 +9582,7 @@ def api_admin_users(request):
         return JsonResponse({"error": "Access Denied: Admin permissions required."}, status=403)
     
     from django.contrib.auth.models import User
-    from .models import Feedback
+    from tracker.models import Feedback
     all_users = (
         User.objects
         .values('id', 'username', 'email', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
@@ -9948,7 +9950,7 @@ def get_app_version(request):
 @permission_classes([IsAdminUser])
 def api_trigger_backup(request):
     """Allows staff or authenticated admin to trigger a live database snapshot backup."""
-    from .management.commands.backup_db import perform_db_backup
+    from tracker.management.commands.backup_db import perform_db_backup
     try:
         backup_info = perform_db_backup()
         return Response({
@@ -10016,7 +10018,7 @@ def api_report_auth_bug(request):
     wa_text = "\n".join(summary_lines)
 
     try:
-        from .models import Feedback
+        from tracker.models import Feedback
         Feedback.objects.create(
             user=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
             text=f"[{screen}] Contact: {contact} | Error: {error_msg}" + (f" | Note: {note}" if note else ""),

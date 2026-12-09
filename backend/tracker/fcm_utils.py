@@ -1,5 +1,3 @@
-import firebase_admin
-from firebase_admin import credentials, messaging
 import os
 import json
 import threading
@@ -10,6 +8,8 @@ _firebase_init_lock = threading.Lock()
 
 # Initialize Firebase app only once (thread-safe under gthread)
 def initialize_firebase():
+    import firebase_admin
+    from firebase_admin import credentials
     if firebase_admin._apps:
         return
     with _firebase_init_lock:
@@ -37,6 +37,7 @@ def initialize_firebase():
                 print("Warning: Could not initialize Firebase Admin.", e)
 
 def get_android_config(title, body, channel_id='expense_tracker_alerts_v3'):
+    from firebase_admin import messaging
     return messaging.AndroidConfig(
         priority='high',
         notification=messaging.AndroidNotification(
@@ -52,6 +53,7 @@ def get_android_config(title, body, channel_id='expense_tracker_alerts_v3'):
     )
 
 def get_apns_config(title, body):
+    from firebase_admin import messaging
     return messaging.APNSConfig(
         headers={'apns-priority': '10'},
         payload=messaging.APNSPayload(
@@ -67,6 +69,7 @@ def send_push_notification(fcm_token, title, body, data=None):
     """
     Send a push notification to a specific device token with high priority, sound, and popup channel.
     """
+    from firebase_admin import messaging
     initialize_firebase()
     
     if not fcm_token:

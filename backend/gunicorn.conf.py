@@ -7,9 +7,8 @@ import multiprocessing
 
 bind = f"0.0.0.0:{os.environ.get('PORT', '8000')}"
 
-# Multi-threaded worker setup: 2 workers x 4 threads = 8 concurrent request slots
-# This eliminates head-of-line blocking on Render free tier
-workers = int(os.environ.get('WEB_CONCURRENCY', '2'))
+# Single worker + 4 threads keeps RSS safely within Render 512MB free-tier limit
+workers = int(os.environ.get('WEB_CONCURRENCY', '1'))
 threads = int(os.environ.get('GUNICORN_THREADS', '4'))
 worker_class = "gthread"
 
