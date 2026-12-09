@@ -924,6 +924,7 @@ export default function App() {
             {showSplash && (
               <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
                 <MoneySplashScreen
+                  ready={!isLoading}
                   onFinish={() => setShowSplash(false)}
                 />
               </View>

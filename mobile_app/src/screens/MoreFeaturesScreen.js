@@ -45,7 +45,8 @@ import { useTheme } from '../theme/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
 import WidgetSelectionModal from '../components/WidgetSelectionModal';
 import DeleteAccountModal from '../components/DeleteAccountModal';
-import { checkAppVersion, downloadAndInstallLatestApk, subscribeToUpdateStatus, runManualUpdateCheck, CURRENT_APP_VERSION } from '../utils/versionCheck';
+import { checkAppVersion, downloadAndInstallLatestApk, subscribeToUpdateStatus, CURRENT_APP_VERSION } from '../utils/versionCheck';
+import UpdateCheckModal from '../components/UpdateCheckModal';
 
 export default function MoreFeaturesScreen({ navigation }) {
   const { isDark, colors, toggleTheme } = useTheme();
@@ -58,7 +59,7 @@ export default function MoreFeaturesScreen({ navigation }) {
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
   const [cachedStats, setCachedStats] = useState(null);
   const [updateInfo, setUpdateInfo] = useState(null);
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [statementText, setStatementText] = useState('');
   const [importingStatement, setImportingStatement] = useState(false);
@@ -607,22 +608,12 @@ export default function MoreFeaturesScreen({ navigation }) {
             icon="cloud-download-outline"
             iconColor={updateInfo?.hasUpdate ? '#10B981' : '#06B6D4'}
             title={updateInfo?.hasUpdate ? "New APK Available! 🚀" : "App Version & Updates"}
-            desc={checkingUpdate ? 'Checking for updates...' : (updateInfo?.hasUpdate ? `Tap to install v${updateInfo.latestVersion}` : `v${CURRENT_APP_VERSION} • Tap to check for updates`)}
-            badge={checkingUpdate ? '...' : (updateInfo?.hasUpdate ? 'UPDATE' : `v${CURRENT_APP_VERSION}`)}
+            desc={updateInfo?.hasUpdate ? `Tap to install v${updateInfo.latestVersion}` : `v${CURRENT_APP_VERSION} • Tap to check for updates`}
+            badge={updateInfo?.hasUpdate ? 'UPDATE' : `v${CURRENT_APP_VERSION}`}
             badgeColor={updateInfo?.hasUpdate ? '#EF4444' : '#06B6D4'}
-            onPress={async () => {
-              if (checkingUpdate) return;
+            onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (updateInfo?.hasUpdate) {
-                downloadAndInstallLatestApk(updateInfo.apkUrl);
-                return;
-              }
-              setCheckingUpdate(true);
-              try {
-                await runManualUpdateCheck();
-              } finally {
-                setCheckingUpdate(false);
-              }
+              setUpdateModalVisible(true);
             }}
             isLast={!isAdmin}
           />
@@ -901,6 +892,12 @@ export default function MoreFeaturesScreen({ navigation }) {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <UpdateCheckModal
+        visible={updateModalVisible}
+        onClose={() => setUpdateModalVisible(false)}
+        initialApkInfo={updateInfo}
+      />
 
       <WidgetSelectionModal
         visible={widgetModalVisible}

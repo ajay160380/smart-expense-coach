@@ -15,12 +15,13 @@ import {
   Easing,
   Image,
   DeviceEventEmitter,
+  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 
-const MoneySplashScreen = memo(({ onFinish }) => {
+const MoneySplashScreen = memo(({ ready = true, onFinish }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const exitScale = useRef(new Animated.Value(1)).current;
   const logoScale = useRef(new Animated.Value(0.82)).current;
@@ -29,6 +30,14 @@ const MoneySplashScreen = memo(({ onFinish }) => {
   const glowOpacity = useRef(new Animated.Value(0)).current;
   const textFade = useRef(new Animated.Value(0)).current;
   const textY = useRef(new Animated.Value(12)).current;
+  const finishedRef = useRef(false);
+
+  const finishSplash = () => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    DeviceEventEmitter.emit('splash_reveal');
+    if (onFinish) onFinish();
+  };
 
   useEffect(() => {
     // 1. Entrance animation (Logo Pop + Glow Aura + Text Fade)
@@ -79,7 +88,13 @@ const MoneySplashScreen = memo(({ onFinish }) => {
       DeviceEventEmitter.emit('splash_reveal');
     }, 80);
 
-    // 3. Ultra-fast snappy display followed by smooth cross-dissolve into Dashboard
+    return () => {
+      clearTimeout(revealTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     const dissolveTimer = setTimeout(() => {
       Animated.parallel([
         Animated.timing(fadeAnim, {
@@ -94,23 +109,15 @@ const MoneySplashScreen = memo(({ onFinish }) => {
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
-      ]).start(() => {
-        DeviceEventEmitter.emit('splash_reveal');
-        if (onFinish) onFinish();
-      });
-    }, 100);
+      ]).start(finishSplash);
+    }, 80);
 
-    const fallback = setTimeout(() => {
-      DeviceEventEmitter.emit('splash_reveal');
-      if (onFinish) onFinish();
-    }, 300);
-
+    const fallback = setTimeout(finishSplash, 300);
     return () => {
-      clearTimeout(revealTimer);
       clearTimeout(dissolveTimer);
       clearTimeout(fallback);
     };
-  }, []);
+  }, [ready]);
 
   return (
     <Animated.View
@@ -184,6 +191,9 @@ const MoneySplashScreen = memo(({ onFinish }) => {
             <View style={styles.liveDot} />
             <Text style={styles.taglineText}>Smart AI Expense Coach</Text>
           </View>
+          {!ready && (
+            <ActivityIndicator size="small" color="#60A5FA" style={{ marginTop: 18 }} />
+          )}
         </Animated.View>
       </View>
     </Animated.View>

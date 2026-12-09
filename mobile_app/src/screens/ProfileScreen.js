@@ -37,7 +37,8 @@ import * as Updates from 'expo-updates';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CURRENT_APP_VERSION, runManualUpdateCheck } from '../utils/versionCheck';
+import { CURRENT_APP_VERSION } from '../utils/versionCheck';
+import UpdateCheckModal from '../components/UpdateCheckModal';
 
 import api, { BASE_URL } from '../api/config';
 import { clearAuthData, getToken } from '../utils/auth';
@@ -63,7 +64,7 @@ export default function ProfileScreen({ navigation }) {
   const [editLastName, setEditLastName] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [submittingProfile, setSubmittingProfile] = useState(false);
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [shakeLevel, setShakeLevel] = useState('disabled');
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
   const [cachedStats, setCachedStats] = useState(null);
@@ -738,18 +739,10 @@ export default function ProfileScreen({ navigation }) {
               icon="cloud-download"
               iconColor="#10B981"
               title="Check for Updates"
-              subtitle={checkingUpdate ? 'Checking for updates...' : 'EAS Live OTA sync'}
-              badge={checkingUpdate ? '...' : `v${CURRENT_APP_VERSION}`}
+              subtitle="EAS Live OTA sync"
+              badge={`v${CURRENT_APP_VERSION}`}
               badgeColor="#10B981"
-              onPress={async () => {
-                if (checkingUpdate) return;
-                setCheckingUpdate(true);
-                try {
-                  await runManualUpdateCheck();
-                } finally {
-                  setCheckingUpdate(false);
-                }
-              }}
+              onPress={() => setUpdateModalVisible(true)}
               isLast
             />
           </View>
@@ -904,6 +897,10 @@ export default function ProfileScreen({ navigation }) {
       </Modal>
 
       {/* ── Edit Profile Modal ── */}
+      <UpdateCheckModal
+        visible={updateModalVisible}
+        onClose={() => setUpdateModalVisible(false)}
+      />
       <Modal visible={editProfileVisible} transparent animationType="slide" onRequestClose={() => setEditProfileVisible(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
