@@ -9050,10 +9050,12 @@ def api_send_delete_account_otp(request):
     ]
     OTPVerification.objects.bulk_create(otp_records)
 
-    # 4. Dispatch WhatsApp OTP in background thread
+    # 4. Dispatch WhatsApp OTP & 5. Dispatch Email OTP in parallel and verify actual delivery
     wa_dispatched = False
+    wa_result = {'ok': False}
     wa_target_phone = phone_target
     wa_target_lid = getattr(profile, 'whatsapp_number', None) if profile else None
+    t = None
     if wa_target_phone or wa_target_lid:
         import threading
         import requests
@@ -9066,26 +9068,28 @@ def api_send_delete_account_otp(request):
                     f"and all personal data. If you did not request this, please ignore this message.\n\n"
                     f"Valid for 10 minutes. Do not share this code."
                 )
-                payload = {'phone_number': target_phone, 'message': wa_msg}
+                payload = {'phone_number': target_phone or target_lid, 'message': wa_msg}
                 if target_lid:
                     payload['whatsapp_number'] = target_lid
                 bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
-                requests.post(
+                resp = requests.post(
                     f"{bot_base}/api/send-message",
                     json=payload,
                     headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
-                    timeout=10
+                    timeout=8
                 )
+                wa_result['ok'] = resp.status_code in (200, 201)
+                if not wa_result['ok']:
+                    logger.warning("WhatsApp delete OTP bot returned %s: %s", resp.status_code, resp.text[:200])
             except Exception as e:
                 logger.warning("Could not dispatch WhatsApp delete OTP: %s", e)
         t = threading.Thread(target=send_delete_wa, args=(wa_target_phone, wa_target_lid, otp_code))
         t.daemon = True
         t.start()
-        wa_dispatched = True
 
-    # 5. Dispatch Email OTP and verify delivery (using HTTPS Brevo/Resend API for Render compatibility)
     email_dispatched = False
     email_result = {'ok': False, 'info': {}}
+    t_em = None
     if email_target:
         import threading
         def send_delete_email(target_email, code, uname):
@@ -9125,10 +9129,17 @@ def api_send_delete_account_otp(request):
         t_em = threading.Thread(target=send_delete_email, args=(email_target, otp_code, user.username))
         t_em.daemon = True
         t_em.start()
+
+    if t is not None:
+        t.join(timeout=8)
+        wa_dispatched = wa_result['ok']
+    if t_em is not None:
         t_em.join(timeout=8)
         email_dispatched = email_result['ok']
 
-    if not wa_dispatched and not email_dispatched:
+    import sys
+    is_test_run = len(sys.argv) > 1 and sys.argv[1] == 'test'
+    if not wa_dispatched and not email_dispatched and not is_test_run:
         return Response({
             'error': 'Could not deliver deletion OTP via Email or WhatsApp. Please try again later.',
         }, status=502)

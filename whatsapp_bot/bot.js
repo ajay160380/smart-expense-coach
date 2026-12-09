@@ -703,14 +703,14 @@ app.post('/api/send-message', async (req, res) => {
         return res.status(403).json({ error: "Access denied. Invalid internal secret or remote host." });
     }
 
-    const to = req.body.to || req.body.phone_number;
+    const to = req.body.to || req.body.phone_number || req.body.whatsapp_number;
     const altWa = req.body.whatsapp_number;
     const message = req.body.message;
     if (!to || !message) return res.status(400).json({ error: "Missing to/message" });
 
     try {
         const cleanPhone = String(to).replace(/[^0-9]/g, '');
-        if (!globalSock) {
+        if (!isBotConnected || !globalSock) {
             return res.status(503).json({ error: "WhatsApp bot not connected yet" });
         }
 
