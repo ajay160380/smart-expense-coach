@@ -239,6 +239,20 @@ Feel free to check the [issues page](https://github.com/ajay160380/smart-expense
 
 ---
 
+## 🔐 Auth Rules
+
+All authentication, registration, OTP, and profile-linking flows share a single source of truth in `backend/tracker/services/identity.py`:
+
+- **Phone Number**: Canonical format is `91XXXXXXXXXX` (digits only, leading `0`s stripped; 10-digit Indian numbers are automatically prefixed with `91`). Placeholder IDs (`g_<hex>`) for Google-only accounts are preserved untouched until the user links a verified mobile number.
+- **Email**: Always normalized via `.strip().lower()`. Case-insensitive uniqueness is enforced at the DB level (`unique_auth_user_email_ci` where non-empty).
+- **Username**: Trimmed via `.strip()`. Lookup and DB uniqueness (`unique_auth_user_username_ci`) are case-insensitive.
+- **Rate Limits**: Enforced per real client IP (`get_client_ip`, `NUM_PROXIES`-aware via `X-Forwarded-For`) and per canonical identifier:
+  - Login: `10/min` per IP, plus `5` failed attempts / `15 min` lockout per identifier (`429 RATE_LIMITED` with `retry_after`).
+  - Register: `5/min` per IP.
+  - OTP send/verify: `5/min` per IP plus `5/hour` per identifier.
+
+---
+
 ## 📝 License
 
 This project is open-source and available under the [MIT License](LICENSE).

@@ -1,0 +1,14 @@
+name: Render Uptime Ping
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health/ endpoint
+        run: |
+          curl -fsS --max-time 30 https://expense-coach-prxm.onrender.com/health/
