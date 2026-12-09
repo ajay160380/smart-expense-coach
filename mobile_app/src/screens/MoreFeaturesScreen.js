@@ -45,7 +45,7 @@ import { useTheme } from '../theme/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
 import WidgetSelectionModal from '../components/WidgetSelectionModal';
 import DeleteAccountModal from '../components/DeleteAccountModal';
-import { checkAppVersion, downloadAndInstallLatestApk, subscribeToUpdateStatus, CURRENT_APP_VERSION } from '../utils/versionCheck';
+import { checkAppVersion, downloadAndInstallLatestApk, subscribeToUpdateStatus, runManualUpdateCheck, CURRENT_APP_VERSION } from '../utils/versionCheck';
 
 export default function MoreFeaturesScreen({ navigation }) {
   const { isDark, colors, toggleTheme } = useTheme();
@@ -58,6 +58,7 @@ export default function MoreFeaturesScreen({ navigation }) {
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
   const [cachedStats, setCachedStats] = useState(null);
   const [updateInfo, setUpdateInfo] = useState(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [statementText, setStatementText] = useState('');
   const [importingStatement, setImportingStatement] = useState(false);
@@ -606,48 +607,21 @@ export default function MoreFeaturesScreen({ navigation }) {
             icon="cloud-download-outline"
             iconColor={updateInfo?.hasUpdate ? '#10B981' : '#06B6D4'}
             title={updateInfo?.hasUpdate ? "New APK Available! 🚀" : "App Version & Updates"}
-            desc={updateInfo?.hasUpdate ? `Tap to install v${updateInfo.latestVersion}` : `v${CURRENT_APP_VERSION} • Tap to check for updates`}
-            badge={updateInfo?.hasUpdate ? 'UPDATE' : `v${CURRENT_APP_VERSION}`}
+            desc={checkingUpdate ? 'Checking for updates...' : (updateInfo?.hasUpdate ? `Tap to install v${updateInfo.latestVersion}` : `v${CURRENT_APP_VERSION} • Tap to check for updates`)}
+            badge={checkingUpdate ? '...' : (updateInfo?.hasUpdate ? 'UPDATE' : `v${CURRENT_APP_VERSION}`)}
             badgeColor={updateInfo?.hasUpdate ? '#EF4444' : '#06B6D4'}
             onPress={async () => {
+              if (checkingUpdate) return;
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-              // 1. Always check for live OTA update first
-              try {
-                if (!__DEV__ && Updates.checkForUpdateAsync) {
-                  const ota = await Updates.checkForUpdateAsync();
-                  if (ota.isAvailable) {
-                    Alert.alert('Update Available 🚀', 'Downloading latest features and fixes...');
-                    await Updates.fetchUpdateAsync();
-                    Alert.alert(
-                      'Update Applied! 🎉',
-                      'Latest update downloaded. Restart app now to apply?',
-                      [
-                        { text: 'Later', style: 'cancel' },
-                        { text: 'Restart Now', onPress: () => Updates.reloadAsync() },
-                      ]
-                    );
-                    return;
-                  }
-                }
-              } catch (otaErr) {
-                console.log('OTA check error:', otaErr);
-              }
-
-              // 2. If no OTA, check for APK build
               if (updateInfo?.hasUpdate) {
                 downloadAndInstallLatestApk(updateInfo.apkUrl);
                 return;
               }
-
-              const res = await checkAppVersion(false);
-              if (res?.hasUpdate) {
-                downloadAndInstallLatestApk(res.apkUrl);
-              } else {
-                Alert.alert(
-                  'App Up to Date! 🎉',
-                  `You are running the latest version (v${CURRENT_APP_VERSION}) with all live patches.`
-                );
+              setCheckingUpdate(true);
+              try {
+                await runManualUpdateCheck();
+              } finally {
+                setCheckingUpdate(false);
               }
             }}
             isLast={!isAdmin}
