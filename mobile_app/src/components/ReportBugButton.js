@@ -65,12 +65,12 @@ export default function ReportBugButton({
       );
       setModalVisible(false);
       setNote('');
-      Alert.alert('Report Sent ✅', 'Aapki problem ki detail support WhatsApp par bhej di gayi hai.');
+      Alert.alert('Report Sent ✅', 'Your issue details have been sent to support on WhatsApp.');
     } catch (err) {
       setModalVisible(false);
       Alert.alert(
         'Open WhatsApp',
-        'Direct send fail hua — WhatsApp par message bhejne ke liye OK dabaye.',
+        'Direct send failed. Tap Open WhatsApp to send your report directly.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Open WhatsApp', onPress: openWhatsAppFallback },
@@ -122,7 +122,7 @@ export default function ReportBugButton({
 
             <TextInput
               style={styles.input}
-              placeholder="Kya dikkat aa rahi hai? (optional)"
+              placeholder="Describe the issue you're facing (optional)"
               placeholderTextColor="#94A3B8"
               value={note}
               onChangeText={setNote}
