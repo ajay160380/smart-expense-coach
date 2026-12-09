@@ -51,8 +51,8 @@ export default function AdminPanelScreen({ navigation }) {
       }
     } catch (error) {
       console.error('Admin fetch error:', error);
-      Alert.alert('Error', 'Access Denied or Server Error');
-      navigation.goBack();
+      const errMsg = error.response?.data?.error || error.message || 'Access Denied or Server Error';
+      Alert.alert('Admin Panel Error', errMsg);
     } finally {
       setLoading(false);
       setRefreshing(false);

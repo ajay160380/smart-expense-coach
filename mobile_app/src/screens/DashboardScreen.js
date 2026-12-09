@@ -549,10 +549,10 @@ export default function DashboardScreen({ navigation, route }) {
     // Sync with backend asynchronously
     try {
       await api.post('/api/profile/', payload);
-      fetchDashboardData(false);
+      fetchDashboardData(false, true);
     } catch (error) {
       console.error('Budget save error:', error);
-      fetchDashboardData(false);
+      fetchDashboardData(false, true);
     }
   };
 
@@ -586,7 +586,7 @@ export default function DashboardScreen({ navigation, route }) {
               };
             });
             await deleteExpenseOfflineFirst(expenseId);
-            fetchDashboardData(false);
+            fetchDashboardData(false, true);
           }
         }
       ]
@@ -595,6 +595,7 @@ export default function DashboardScreen({ navigation, route }) {
 
   const isFetchingDashboardRef = useRef(false);
   const lastFetchDashboardTimeRef = useRef(0);
+  const hasLoadedOnceRef = useRef(false);
 
   const hydrateFromCache = async () => {
     try {
@@ -617,7 +618,7 @@ export default function DashboardScreen({ navigation, route }) {
   const fetchDashboardData = async (isInitialOrForce = false, bypassThrottle = false) => {
     const now = Date.now();
     if (isFetchingDashboardRef.current) return;
-    if (!isInitialOrForce && !bypassThrottle && now - lastFetchDashboardTimeRef.current < 2500) return;
+    if (!isInitialOrForce && !bypassThrottle && now - lastFetchDashboardTimeRef.current < 15000) return;
     isFetchingDashboardRef.current = true;
     lastFetchDashboardTimeRef.current = now;
     try {
@@ -800,17 +801,20 @@ export default function DashboardScreen({ navigation, route }) {
 
   useFocusEffect(
     useCallback(() => {
-      fetchDashboardData(loading); // pass true only when loading is still true (initial open)
+      const isInitial = !hasLoadedOnceRef.current;
+      hasLoadedOnceRef.current = true;
+      fetchDashboardData(isInitial);
     }, [])
   );
 
   // ── PHASE 9 AUTO-CAPTURE REALTIME SYNC ──
   useAutoCapture(() => {
-    fetchDashboardData();
+    fetchDashboardData(false, true);
   });
 
   const onRefresh = () => {
-    fetchDashboardData();
+    setRefreshing(true);
+    fetchDashboardData(false, true);
   };
 
   const handleLogout = () => {

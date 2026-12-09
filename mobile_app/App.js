@@ -114,6 +114,7 @@ function HomeStackScreen() {
       <HomeStack.Screen name="Analytics" component={AnalyticsScreen} />
       <HomeStack.Screen name="MoneyBreakdown" component={MoneyBreakdownScreen} />
       <HomeStack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+      <HomeStack.Screen name="AdminPanel" component={AdminPanelScreen} />
       <HomeStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <HomeStack.Screen name="Terms" component={TermsScreen} />
       <HomeStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -228,6 +229,7 @@ function MainTabNavigator() {
 
         return {
           headerShown: false,
+          lazy: true,
           tabBarStyle: shouldHideTab
             ? { display: 'none' }
             : {
@@ -589,7 +591,7 @@ export default function App() {
   useEffect(() => {
     let isUpdating = false;
 
-    const performAutoOTAUpdate = async () => {
+    const performAutoOTAUpdate = async (includeVersionCheck = false) => {
       if (isUpdating || __DEV__) return;
       try {
         if (!Updates.isEnabled || !Updates.checkForUpdateAsync) return;
@@ -608,25 +610,26 @@ export default function App() {
         isUpdating = false;
       }
 
-      // Check for latest APK version (highlights in Menu tab if new APK exists)
-      try {
-        await checkAppVersion(true);
-      } catch (e) {}
+      if (includeVersionCheck) {
+        try {
+          await checkAppVersion(true);
+        } catch (e) {}
+      }
     };
 
     // 1. Check in background after 4 seconds (doesn't block critical app launch)
     const initialTimer = setTimeout(() => {
-      performAutoOTAUpdate();
+      performAutoOTAUpdate(true);
       processMutationQueue().catch(() => {});
     }, 4000);
 
-    // 2. Check periodically every 30 seconds while the app is running
+    // 2. Check periodically every 5 minutes while the app is active (avoid polling every 30s)
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') {
-        performAutoOTAUpdate();
+        performAutoOTAUpdate(false);
         processMutationQueue().catch(() => {});
       }
-    }, 30000);
+    }, 5 * 60 * 1000);
 
     // 3. Check every time the user brings the app to the foreground
     const sub = AppState.addEventListener('change', (nextState) => {

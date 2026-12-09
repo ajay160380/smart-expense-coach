@@ -9970,3 +9970,64 @@ def api_list_backups(request):
     return Response({'backups': backups, 'total': len(backups)})
 
 
+@api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def api_report_auth_bug(request):
+    """Receives Login/Register bug reports and forwards them to owner's WhatsApp."""
+    ip = _get_client_ip(request)
+    rate_key = f"auth_bug_report_{ip}"
+    count = cache.get(rate_key, 0)
+    if count >= 5:
+        return Response({'error': 'Too many reports. Please try again in a few minutes.'}, status=429)
+    cache.set(rate_key, count + 1, timeout=600)
+
+    screen = str(request.data.get('screen') or 'Auth').strip()[:60]
+    error_msg = str(request.data.get('error_message') or 'No error message captured').strip()[:500]
+    contact = str(request.data.get('contact') or 'N/A').strip()[:120]
+    note = str(request.data.get('note') or '').strip()[:400]
+    platform_name = str(request.data.get('platform') or 'mobile').strip()[:30]
+    app_version = str(request.data.get('app_version') or '').strip()[:30]
+
+    summary_lines = [
+        f"🐞 *Auth Bug Report ({screen})*",
+        f"• *Platform:* {platform_name} {app_version}".strip(),
+        f"• *User/Contact:* {contact}",
+        f"• *Error:* {error_msg}",
+    ]
+    if note:
+        summary_lines.append(f"• *Note:* {note}")
+    wa_text = "\n".join(summary_lines)
+
+    try:
+        from .models import Feedback
+        Feedback.objects.create(
+            user=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
+            text=f"[{screen}] Contact: {contact} | Error: {error_msg}" + (f" | Note: {note}" if note else ""),
+            source=f"auth_bug_{platform_name}",
+        )
+    except Exception:
+        pass
+
+    owner_phone = (os.environ.get("SUPPORT_WHATSAPP_NUMBER") or "917905398965").strip()
+    import threading
+    import requests as http_requests
+
+    def _send_wa_bug():
+        try:
+            bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
+            http_requests.post(
+                f"{bot_base}/api/send-message",
+                json={'phone_number': owner_phone, 'message': wa_text},
+                headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
+                timeout=8,
+            )
+        except Exception as e:
+            logger.warning("Could not forward auth bug report to WhatsApp: %s", e)
+
+    t = threading.Thread(target=_send_wa_bug, daemon=True)
+    t.start()
+
+    return Response({'status': 'success', 'message': 'Bug report sent to support on WhatsApp.'})
+
+

@@ -28,6 +28,7 @@ import api from '../api/config';
 import { saveAuthData } from '../utils/auth';
 import analytics from '../utils/analytics';
 import { formatApiError } from '../utils/errors';
+import ReportBugButton from './ReportBugButton';
 
 export default function CompleteProfileModal({
   visible,
@@ -146,7 +147,11 @@ export default function CompleteProfileModal({
       const { token, user_id, username } = res.data;
       await saveAuthData(token || userData?.token, user_id || userData?.user_id, username || userData?.username);
       analytics.track('google_onboarding_completed', { user_id: user_id || userData?.user_id });
-      await AsyncStorage.setItem('pending_onboarding_tour', 'true');
+      try {
+        await AsyncStorage.setItem('pending_onboarding_tour', 'true');
+      } catch (storageErr) {
+        console.warn('Onboarding tour flag save skipped:', storageErr);
+      }
 
       Alert.alert('Profile Complete! 🎉', 'Your mobile number and Google email are verified.');
       if (onComplete) {
@@ -289,6 +294,12 @@ export default function CompleteProfileModal({
                       )}
                     </LinearGradient>
                   </TouchableOpacity>
+                  <ReportBugButton
+                    screen="GoogleOnboarding"
+                    errorMessage={errorMessage}
+                    contact={phone || userData?.email || ''}
+                    style={{ marginTop: 12 }}
+                  />
                 </View>
               ) : (
                 /* STEP 2: Enter OTP */
@@ -349,6 +360,12 @@ export default function CompleteProfileModal({
                       )}
                     </LinearGradient>
                   </TouchableOpacity>
+                  <ReportBugButton
+                    screen="GoogleOnboarding"
+                    errorMessage={errorMessage}
+                    contact={phone || userData?.email || ''}
+                    style={{ marginTop: 12 }}
+                  />
                 </View>
               )}
             </ScrollView>

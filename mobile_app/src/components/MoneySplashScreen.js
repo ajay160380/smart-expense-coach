@@ -77,20 +77,20 @@ const MoneySplashScreen = memo(({ onFinish }) => {
     // 2. Notify dashboard to start the "deem -> light-up" sequence
     const revealTimer = setTimeout(() => {
       DeviceEventEmitter.emit('splash_reveal');
-    }, 200);
+    }, 80);
 
     // 3. Ultra-fast snappy display followed by smooth cross-dissolve into Dashboard
     const dissolveTimer = setTimeout(() => {
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 0,
-          duration: 250,
+          duration: 150,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
         Animated.timing(exitScale, {
           toValue: 1.04,
-          duration: 250,
+          duration: 150,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
@@ -98,12 +98,12 @@ const MoneySplashScreen = memo(({ onFinish }) => {
         DeviceEventEmitter.emit('splash_reveal');
         if (onFinish) onFinish();
       });
-    }, 300);
+    }, 100);
 
     const fallback = setTimeout(() => {
       DeviceEventEmitter.emit('splash_reveal');
       if (onFinish) onFinish();
-    }, 650);
+    }, 300);
 
     return () => {
       clearTimeout(revealTimer);

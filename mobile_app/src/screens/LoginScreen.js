@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 import Logo from '../components/Logo';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import CompleteProfileModal from '../components/CompleteProfileModal';
+import ReportBugButton from '../components/ReportBugButton';
 import { useGoogleAuth } from '../utils/googleAuth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -475,6 +476,7 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.linkText}>Create one</Text>
             </TouchableOpacity>
           </View>
+          <ReportBugButton screen="Login" contact={username} style={{ marginTop: 10, marginBottom: 8 }} />
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
