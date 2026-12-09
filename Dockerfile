@@ -34,7 +34,7 @@ RUN cd whatsapp_bot && npm install
 
 # Copy the rest of the application
 COPY --chown=user . .
-RUN chmod +x start.sh && cd backend && DJANGO_SECRET_KEY=build-only-placeholder python3 manage.py collectstatic --noinput
+RUN chmod +x start.sh && cd backend && DEBUG=True DJANGO_SECRET_KEY=build-only-placeholder python3 manage.py collectstatic --noinput
 
 # Expose port (Render sets PORT env var)
 EXPOSE 7860
