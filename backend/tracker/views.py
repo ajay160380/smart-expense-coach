@@ -1,4 +1,11 @@
-from django_ratelimit.decorators import ratelimit
+from tracker.services.ratelimit import (
+    get_client_ip,
+    rate_limit_by_ip,
+    ProxyAwareScopedRateThrottle,
+    check_identifier_lockout,
+    record_failed_login,
+    clear_failed_login,
+)
 """
 ╔══════════════════════════════════════════════════════════════════════════════════╗
 ║          EXPENSE TRACKER — EXPENSE TRACKER  |  views.py  |  Production v3.2        ║
@@ -305,17 +312,6 @@ from tracker.services.identity import (
 )
 import secrets
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
-
-def get_client_ip(request: HttpRequest) -> str:
-    """Extract client IP address safely, respecting configured trusted reverse proxies."""
-    num_proxies = getattr(settings, 'NUM_PROXIES', 1)
-    xff = request.META.get('HTTP_X_FORWARDED_FOR')
-    if xff:
-        parts = [p.strip() for p in xff.split(',') if p.strip()]
-        if len(parts) >= num_proxies:
-            return parts[-num_proxies]
-        return parts[0]
-    return request.META.get('REMOTE_ADDR', '127.0.0.1')
 
 _get_client_ip = get_client_ip
 
@@ -1514,6 +1510,9 @@ def get_monthly_ai_report(user_id: int, month_data: dict) -> str:
 # ─── NAYA: API Based Registration (Phone Link ke saath) ───
 class RegisterAPIView(APIView):
     authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ProxyAwareScopedRateThrottle]
+    throttle_scope = 'register'
 
     def post(self, request):
         raw_phone = request.data.get('phone_number')
@@ -1542,7 +1541,10 @@ class RegisterAPIView(APIView):
                 break
 
         if not matched_record:
-            return Response({"error": "Invalid or expired OTP. Please request a new one."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "Invalid or expired OTP. Please request a new one.", "code": "OTP_INVALID"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         data = request.data.copy()
         data['phone_number'] = phone_number
@@ -1551,7 +1553,12 @@ class RegisterAPIView(APIView):
 
         serializer = RegisterSerializer(data=data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            err_payload = dict(serializer.errors)
+            if 'phone_number' in serializer.errors:
+                err_payload['code'] = 'PHONE_ALREADY_EXISTS'
+            elif 'email' in serializer.errors:
+                err_payload['code'] = 'EMAIL_ALREADY_EXISTS'
+            return Response(err_payload, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             with transaction.atomic():
@@ -1572,7 +1579,7 @@ class RegisterAPIView(APIView):
 
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 
-@ratelimit(key='ip', rate='3/m', block=True)
+@rate_limit_by_ip('web_register', limit=5, window_seconds=60)
 def register(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -1629,14 +1636,21 @@ def register(request: HttpRequest) -> HttpResponse:
     return render(request, "tracker/register.html", {"form": form})
 
 
-@ratelimit(key='ip', rate='5/m', block=True)
+@rate_limit_by_ip('web_login', limit=10, window_seconds=60)
 def user_login(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("dashboard")
 
     if request.method == "POST":
+        raw_ident = request.POST.get("username", "")
+        locked, retry_after = check_identifier_lockout(raw_ident)
+        if locked:
+            messages.error(request, f"Too many failed login attempts. Please try again in {retry_after} seconds.")
+            return render(request, "tracker/login.html", {"form": AuthenticationForm()}, status=429)
+
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
+            clear_failed_login(raw_ident)
             user = form.get_user()
             login(request, user)
             if not request.POST.get("remember_me"):
@@ -1651,6 +1665,7 @@ def user_login(request: HttpRequest) -> HttpResponse:
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(next_url)
             return redirect("dashboard")
+        record_failed_login(raw_ident)
         messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
@@ -4738,7 +4753,7 @@ def api_month_end_forecast(request: HttpRequest) -> JsonResponse:
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_daily_budget(request):
     """
     PHASE 9.1 & 9.2:
@@ -4803,7 +4818,7 @@ def api_daily_budget(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_auto_expense(request):
     """
     PHASE 9.3:
@@ -4867,7 +4882,7 @@ def api_auto_expense(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_auto_expense_review(request):
     """
     PHASE 9.3: Review, Confirm, Edit Category, or Undo (Delete) an auto-captured expense.
@@ -4928,7 +4943,7 @@ def api_auto_expense_review(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_notification_settings(request):
     """
     PHASE 9.8:
@@ -5029,7 +5044,7 @@ def api_test_web_alert(request: HttpRequest) -> JsonResponse:
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_money_breakdown(request):
     """
     PHASE 9.6: "Where Did My Money Go" breakdown endpoint.
@@ -7941,9 +7956,9 @@ from rest_framework.permissions import AllowAny
 class CustomAuthToken(ObtainAuthToken):
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = 'auth'
-    
+    throttle_classes = [ProxyAwareScopedRateThrottle]
+    throttle_scope = 'login'
+
     def post(self, request, *args, **kwargs):
         raw_ident = request.data.get('username') or request.data.get('email') or request.data.get('phone_number')
         identifier = normalize_username(raw_ident)
@@ -7952,14 +7967,30 @@ class CustomAuthToken(ObtainAuthToken):
         if not identifier or not password:
             return Response({'error': 'Please provide identifier (phone/email/username) and password.'}, status=400)
 
+        locked, retry_after = check_identifier_lockout(identifier)
+        if locked:
+            resp = Response(
+                {
+                    'error': f'Too many failed login attempts. Please try again in {retry_after} seconds.',
+                    'code': 'RATE_LIMITED',
+                    'retry_after': retry_after,
+                },
+                status=429,
+            )
+            resp['Retry-After'] = str(retry_after)
+            return resp
+
         authenticated_user, auth_err = authenticate_identifier(identifier, password, request=request)
         if auth_err == 'ACCOUNT_NOT_FOUND':
+            record_failed_login(identifier)
             return Response({
                 'error': 'No account found with this username, email or mobile number.',
                 'code': 'ACCOUNT_NOT_FOUND'
             }, status=404)
         if not authenticated_user:
-            return Response({'error': 'Incorrect password. Please check your password.'}, status=401)
+            record_failed_login(identifier)
+            return Response({'error': 'Incorrect password. Please check your password.', 'code': 'INVALID_PASSWORD'}, status=401)
+        clear_failed_login(identifier)
             
         token, created = Token.objects.get_or_create(user=authenticated_user)
         touch_token_activity(token)
@@ -8348,7 +8379,7 @@ def _verify_otp_record(record: OTPVerification, code: str, action: str = None) -
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_send_otp(request):
     request.throttle_scope = 'otp'
     raw_identifier = request.data.get('identifier') or request.data.get('phone_number') or request.data.get('email')
@@ -8433,7 +8464,7 @@ def api_send_otp(request):
     hourly_key = f"otp_hourly_{recent_check}"
     hourly_sent = cache.get(hourly_key, 0)
     if hourly_sent >= 5:
-        return Response({'error': 'Too many OTP requests for this account. Please try again after 1 hour.'}, status=429)
+        return Response({'error': 'Too many OTP requests for this account. Please try again after 1 hour.', 'code': 'RATE_LIMITED', 'retry_after': 3600}, status=429)
 
     ident_otps = OTPVerification.objects.filter(
         identifier=recent_check,
@@ -8441,14 +8472,14 @@ def api_send_otp(request):
         created_at__gte=timezone.now() - timedelta(minutes=5)
     ).count()
     if ident_otps >= 5:
-        return Response({'error': 'Too many OTP requests for this account. Please wait a few minutes.'}, status=429)
+        return Response({'error': 'Too many OTP requests for this account. Please wait a few minutes.', 'code': 'RATE_LIMITED', 'retry_after': 300}, status=429)
 
     ip_otps = OTPVerification.objects.filter(
         ip_address=ip,
         created_at__gte=timezone.now() - timedelta(minutes=5)
     ).count()
     if ip_otps >= 10:
-        return Response({'error': 'Too many OTP requests from your network. Please wait a few minutes.'}, status=429)
+        return Response({'error': 'Too many OTP requests from your network. Please wait a few minutes.', 'code': 'RATE_LIMITED', 'retry_after': 300}, status=429)
 
     # Increment hourly counter
     cache.set(hourly_key, hourly_sent + 1, timeout=3600)
@@ -8591,7 +8622,7 @@ def api_send_otp(request):
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_verify_otp(request):
     request.throttle_scope = 'otp'
     raw_identifier = request.data.get('identifier')
@@ -8616,10 +8647,10 @@ def api_verify_otp(request):
     ).order_by('-created_at')
 
     if not records.exists():
-        return Response({'error': 'Invalid or expired OTP.'}, status=400)
+        return Response({'error': 'Invalid or expired OTP.', 'code': 'OTP_INVALID'}, status=400)
 
     if all(r.attempts >= r.max_attempts for r in records):
-        return Response({'error': 'Maximum verification attempts exceeded. Please request a new OTP.'}, status=400)
+        return Response({'error': 'Maximum verification attempts exceeded. Please request a new OTP.', 'code': 'OTP_MAX_ATTEMPTS'}, status=400)
 
     matched_record = None
     for r in records:
@@ -8636,8 +8667,8 @@ def api_verify_otp(request):
 
     if not matched_record:
         if any(r.attempts >= r.max_attempts for r in records):
-            return Response({'error': 'Maximum verification attempts exceeded. Please request a new OTP.'}, status=400)
-        return Response({'error': 'Invalid or expired OTP.'}, status=400)
+            return Response({'error': 'Maximum verification attempts exceeded. Please request a new OTP.', 'code': 'OTP_MAX_ATTEMPTS'}, status=400)
+        return Response({'error': 'Invalid or expired OTP.', 'code': 'OTP_INVALID'}, status=400)
 
     return Response({'message': 'OTP verified successfully.'})
 
@@ -8645,7 +8676,7 @@ def api_verify_otp(request):
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_login_otp(request):
     request.throttle_scope = 'otp'
     raw_identifier = request.data.get('identifier') or request.data.get('username') or request.data.get('email') or request.data.get('phone_number')
@@ -8681,7 +8712,7 @@ def api_login_otp(request):
     ).order_by('-created_at')
 
     if not records.exists():
-        return Response({'error': 'Invalid or expired OTP code. Please try again.'}, status=400)
+        return Response({'error': 'Invalid or expired OTP code. Please try again.', 'code': 'OTP_INVALID'}, status=400)
 
     matched = False
     matched_record = None
@@ -8892,7 +8923,7 @@ def api_complete_google_profile(request):
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([ScopedRateThrottle])
+@throttle_classes([ProxyAwareScopedRateThrottle])
 def api_reset_password(request):
     request.throttle_scope = 'auth'
     raw_identifier = request.data.get('identifier')
@@ -8930,7 +8961,7 @@ def api_reset_password(request):
             break
 
     if not valid_record:
-        return Response({'error': 'OTP not verified or invalid.'}, status=400)
+        return Response({'error': 'OTP not verified or invalid.', 'code': 'OTP_INVALID'}, status=400)
 
     # Find user (single source of truth)
     user = find_user_by_identifier(raw_identifier)

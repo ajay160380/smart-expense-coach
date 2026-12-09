@@ -8,15 +8,16 @@ def custom_exception_handler(exc, context):
     if response is not None:
         if isinstance(exc, Throttled):
             wait = getattr(exc, 'wait', None)
-            wait_str = f" Try again in {int(wait)} seconds." if wait else " Please slow down."
+            retry_after = max(1, int(wait)) if wait else 60
+            wait_str = f" Try again in {retry_after} seconds."
             response.data = {
                 'error': f'Rate limit exceeded.{wait_str}',
+                'code': 'RATE_LIMITED',
                 'detail': str(exc),
                 'status_code': 429,
-                'retry_after': wait
+                'retry_after': retry_after,
             }
-            if wait:
-                response['Retry-After'] = str(int(wait))
+            response['Retry-After'] = str(retry_after)
         elif isinstance(response.data, dict) and 'detail' in response.data and 'error' not in response.data:
             response.data['error'] = response.data['detail']
 
