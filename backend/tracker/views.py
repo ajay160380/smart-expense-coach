@@ -295,6 +295,14 @@ from rest_framework.authtoken.models import Token
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.decorators import throttle_classes
 from tracker.authentication import touch_token_activity, validate_and_touch_token
+from tracker.services.identity import (
+    normalize_phone,
+    phone_lookup_variants,
+    normalize_email,
+    normalize_username,
+    find_user_by_identifier,
+    authenticate_identifier,
+)
 import secrets
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 
@@ -1506,26 +1514,20 @@ def get_monthly_ai_report(user_id: int, month_data: dict) -> str:
 # ─── NAYA: API Based Registration (Phone Link ke saath) ───
 class RegisterAPIView(APIView):
     authentication_classes = []
-    
+
     def post(self, request):
-        phone_number = request.data.get('phone_number')
-        if phone_number and len(str(phone_number)) == 10 and str(phone_number).isdigit():
-            phone_number = f"91{phone_number}"
-            
+        raw_phone = request.data.get('phone_number')
+        phone_number = normalize_phone(raw_phone)
         otp = request.data.get('otp')
-        email = str(request.data.get('email', '')).strip()
-        
+        email = normalize_email(request.data.get('email', ''))
+
         if not phone_number or not otp:
             return Response({"error": "Phone number and OTP are required."}, status=status.HTTP_400_BAD_REQUEST)
-            
-        # Verify OTP against phone_number OR email
-        identifiers = [phone_number]
-        if str(phone_number).startswith('91') and len(str(phone_number)) == 12:
-            identifiers.append(str(phone_number)[2:])
-        elif len(str(phone_number)) == 10:
-            identifiers.append(f"91{phone_number}")
+
+        # Verify OTP against canonical phone_number, legacy variants, or email
+        identifiers = phone_lookup_variants(phone_number)
         if email:
-            identifiers.append(email.strip().lower())
+            identifiers.append(email)
 
         records = OTPVerification.objects.filter(
             identifier__in=list(set(identifiers)),
@@ -1543,21 +1545,29 @@ class RegisterAPIView(APIView):
             return Response({"error": "Invalid or expired OTP. Please request a new one."}, status=status.HTTP_400_BAD_REQUEST)
 
         data = request.data.copy()
-        if 'phone_number' in data:
-            data['phone_number'] = phone_number
+        data['phone_number'] = phone_number
+        if 'email' in data:
+            data['email'] = email
 
         serializer = RegisterSerializer(data=data)
-        if serializer.is_valid():
-            serializer.save()
-            try:
-                matched_record.delete()  # Cleanup OTP after successful registration
-            except Exception:
-                pass
-            return Response({
-                "status": "success", 
-                "message": "Registration done! You can now track your expenses using your WhatsApp number."
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            with transaction.atomic():
+                serializer.save()
+                OTPVerification.objects.filter(pk=matched_record.pk).delete()
+        except IntegrityError as exc:
+            logger.exception("Concurrent/duplicate registration error for phone=%s", phone_number)
+            return Response(
+                {"error": "An account with this phone number, email, or username already exists."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response({
+            "status": "success",
+            "message": "Registration done! You can now track your expenses using your WhatsApp number."
+        }, status=status.HTTP_201_CREATED)
 
 
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
@@ -1571,17 +1581,14 @@ def register(request: HttpRequest) -> HttpResponse:
         form = CustomRegistrationForm(request.POST)
         otp = request.POST.get('otp')
         phone_number = request.POST.get('phone_number')
-        
+
         if not otp:
             messages.error(request, "OTP is required. Please verify your phone number first.")
             return render(request, "tracker/register.html", {"form": form})
-            
-        check_phone = phone_number
-        identifiers = [check_phone] if check_phone else []
-        if check_phone and len(str(check_phone)) == 10 and str(check_phone).isdigit():
-            identifiers.append(f"91{check_phone}")
-        elif check_phone and str(check_phone).startswith('91') and len(str(check_phone)) == 12:
-            identifiers.append(str(check_phone)[2:])
+
+        identifiers = phone_lookup_variants(phone_number)
+        if request.POST.get('email'):
+            identifiers.append(normalize_email(request.POST.get('email')))
 
         records = OTPVerification.objects.filter(
             identifier__in=list(set(identifiers)),
@@ -1600,18 +1607,21 @@ def register(request: HttpRequest) -> HttpResponse:
             return render(request, "tracker/register.html", {"form": form})
 
         if form.is_valid():
-            user = form.save()
             try:
-                matched_record.delete()
-            except Exception:
-                pass
-            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                with transaction.atomic():
+                    user = form.save()
+                    OTPVerification.objects.filter(pk=matched_record.pk).delete()
+            except IntegrityError:
+                logger.exception("Concurrent/duplicate web registration error")
+                messages.error(request, "An account with these details already exists.")
+                return render(request, "tracker/register.html", {"form": form})
+
+            login(request, user, backend='tracker.backends.PhoneAuthBackend')
             request.session['show_wa_banner'] = True
             logger.info("New user registered uid=%s username=%s", user.id, user.username)
             messages.success(request, "Account created! Send a message on WhatsApp 🎉")
             return redirect("dashboard")
         else:
-            print("FORM ERRORS:", form.errors)
             messages.error(request, "Some details are incorrect, please check again.")
     else:
         form = CustomRegistrationForm()
@@ -7914,6 +7924,14 @@ from rest_framework.authtoken.models import Token
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.decorators import throttle_classes
 from tracker.authentication import touch_token_activity, validate_and_touch_token
+from tracker.services.identity import (
+    normalize_phone,
+    phone_lookup_variants,
+    normalize_email,
+    normalize_username,
+    find_user_by_identifier,
+    authenticate_identifier,
+)
 import secrets
 from rest_framework.response import Response
 from django.contrib.auth import authenticate
@@ -7927,36 +7945,19 @@ class CustomAuthToken(ObtainAuthToken):
     throttle_scope = 'auth'
     
     def post(self, request, *args, **kwargs):
-        identifier = request.data.get('username') or request.data.get('email') or request.data.get('phone_number')
-        if identifier and len(str(identifier)) == 10 and str(identifier).isdigit():
-            identifier = f"91{identifier}"
+        raw_ident = request.data.get('username') or request.data.get('email') or request.data.get('phone_number')
+        identifier = normalize_username(raw_ident)
         password = request.data.get('password')
-        
+
         if not identifier or not password:
             return Response({'error': 'Please provide identifier (phone/email/username) and password.'}, status=400)
-            
-        user = None
-        user_qs = User.objects.filter(username__iexact=identifier)
-        if user_qs.exists():
-            user = user_qs.first()
-        else:
-            user_qs = User.objects.filter(email__iexact=identifier)
-            if user_qs.exists():
-                user = user_qs.first()
-            else:
-                profile_qs = UserProfile.objects.filter(phone_number=identifier)
-                if profile_qs.exists():
-                    user = profile_qs.first().user
-                    
-        if not user:
-            # Timing-safe dummy calculation
-            User().set_password('timing_safety_dummy_password')
+
+        authenticated_user, auth_err = authenticate_identifier(identifier, password, request=request)
+        if auth_err == 'ACCOUNT_NOT_FOUND':
             return Response({
                 'error': 'No account found with this username, email or mobile number.',
                 'code': 'ACCOUNT_NOT_FOUND'
             }, status=404)
-            
-        authenticated_user = authenticate(request=request, username=user.username, password=password)
         if not authenticated_user:
             return Response({'error': 'Incorrect password. Please check your password.'}, status=401)
             
@@ -8089,15 +8090,22 @@ def api_google_login(request):
     if not google_data or not google_data.get('email'):
         return Response({'error': 'Unable to verify Google credentials. Please try signing in again.'}, status=401)
         
-    email = str(google_data.get('email', '')).strip().lower()
+    email = normalize_email(google_data.get('email', ''))
     name = str(google_data.get('name', '')).strip()
     given_name = str(google_data.get('given_name', '')).strip()
     family_name = str(google_data.get('family_name', '')).strip()
-    
+
     mode = str(request.data.get('mode', 'login')).strip().lower()
-    
+
     try:
-        user = User.objects.filter(email__iexact=email).first()
+        from django.core.exceptions import MultipleObjectsReturned
+        try:
+            user = User.objects.exclude(email='').get(email__iexact=email)
+        except User.DoesNotExist:
+            user = None
+        except MultipleObjectsReturned:
+            logger.exception("Multiple users matched Google email=%r", email)
+            user = User.objects.exclude(email='').filter(email__iexact=email).order_by('id').first()
         is_new = False
         
         with transaction.atomic():
@@ -8146,7 +8154,7 @@ def api_google_login(request):
         try:
             UserLoginActivity.objects.create(user=user, ip_address=_get_client_ip(request))
         except Exception:
-            pass
+            logger.exception("Failed to record Google login activity for uid=%s", user.id)
 
         # Also establish Django session for web browser logins
         try:
@@ -8184,6 +8192,14 @@ from rest_framework.authtoken.models import Token
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.decorators import throttle_classes
 from tracker.authentication import touch_token_activity, validate_and_touch_token
+from tracker.services.identity import (
+    normalize_phone,
+    phone_lookup_variants,
+    normalize_email,
+    normalize_username,
+    find_user_by_identifier,
+    authenticate_identifier,
+)
 import secrets
 from django.conf import settings
 from .models import AppAnalyticsEvent, AppErrorLog
@@ -8345,55 +8361,33 @@ def api_send_otp(request):
 
     # 1. Identify Email Target
     email_target = None
-    candidates_email = [email_param, raw_identifier]
-    for e in candidates_email:
+    for e in [email_param, raw_identifier]:
         if e and '@' in str(e):
-            email_target = str(e).strip().lower()
+            email_target = normalize_email(e)
             break
 
-    # 2. Identify Phone Target (only if pure digits or formatted phone)
+    # 2. Identify Phone Target (canonical 91XXXXXXXXXX)
     phone_target = None
-    candidates_phone = [phone_param, raw_identifier]
-    for c in candidates_phone:
+    for c in [phone_param, raw_identifier]:
         if c and '@' not in str(c):
-            s = str(c).strip()
-            digits = ''.join(ch for ch in s if ch.isdigit())
-            if digits and (s.startswith('+') or s.isdigit() or (len(digits) in [10, 12] and digits == s)):
-                if len(digits) == 10:
-                    phone_target = f"91{digits}"
-                    break
-                elif len(digits) >= 11:
-                    phone_target = digits
-                    break
+            cand = normalize_phone(c)
+            if cand and not cand.startswith('g_') and len(cand) >= 10:
+                phone_target = cand
+                break
 
     # Validation and Resolution based on action
     if action == 'register':
         if not phone_target and not email_target:
             return Response({'error': 'Please enter a valid 10-digit mobile number or email address.'}, status=400)
         if phone_target:
-            p_alt = phone_target[2:] if phone_target.startswith('91') and len(phone_target) == 12 else phone_target
-            if UserProfile.objects.filter(phone_number__in=[phone_target, p_alt]).exists():
+            if UserProfile.objects.filter(phone_number__in=phone_lookup_variants(phone_target)).exists():
                 return Response({'error': 'An account with this phone number already exists.', 'code': 'PHONE_ALREADY_EXISTS'}, status=400)
         if email_target:
             if User.objects.filter(email__iexact=email_target).exists():
                 return Response({'error': 'An account with this email already exists.', 'code': 'EMAIL_ALREADY_EXISTS'}, status=400)
 
     elif action in ['login', 'reset']:
-        user = None
-        if email_target:
-            user = User.objects.filter(email__iexact=email_target).first()
-        if not user and phone_target:
-            p_alt = phone_target[2:] if phone_target.startswith('91') and len(phone_target) == 12 else phone_target
-            profile = UserProfile.objects.filter(phone_number__in=[phone_target, p_alt]).first()
-            if profile:
-                user = profile.user
-            else:
-                user = User.objects.filter(username__in=[phone_target, p_alt]).first()
-        if not user and raw_identifier:
-            s_raw = str(raw_identifier).strip()
-            user = User.objects.filter(username__iexact=s_raw).first()
-            if not user and '@' in s_raw:
-                user = User.objects.filter(email__iexact=s_raw.lower()).first()
+        user = find_user_by_identifier(raw_identifier or email_param or phone_param)
 
         if not user:
             return Response({
@@ -8403,15 +8397,13 @@ def api_send_otp(request):
 
         # Populate targets from existing user profile
         if user.email and not email_target:
-            email_target = user.email.strip().lower()
+            email_target = normalize_email(user.email)
         if hasattr(user, 'profile') and user.profile.phone_number and not phone_target:
             p = str(user.profile.phone_number)
             if not p.startswith('g_'):
-                digits = ''.join(ch for ch in p if ch.isdigit())
-                if len(digits) == 10:
-                    phone_target = f"91{digits}"
-                elif len(digits) >= 11:
-                    phone_target = digits
+                cand = normalize_phone(p)
+                if cand and len(cand) >= 10:
+                    phone_target = cand
 
         if not phone_target and not email_target:
             return Response({
@@ -8422,8 +8414,7 @@ def api_send_otp(request):
     elif action == 'link_phone':
         if not phone_target:
             return Response({'error': 'A valid 10-digit mobile number is required.'}, status=400)
-        p_alt = phone_target[2:] if phone_target.startswith('91') and len(phone_target) == 12 else phone_target
-        existing_profile = UserProfile.objects.filter(phone_number__in=[phone_target, p_alt]).first()
+        existing_profile = UserProfile.objects.filter(phone_number__in=phone_lookup_variants(phone_target)).first()
         if existing_profile and not str(existing_profile.phone_number).startswith('g_'):
             return Response({
                 'error': 'This mobile number is already registered with another account.',
@@ -8607,14 +8598,12 @@ def api_verify_otp(request):
     action = request.data.get('action') or 'register'
     identifiers = []
     if raw_identifier:
-        s = str(raw_identifier).strip()
+        s = normalize_username(raw_identifier)
         identifiers.append(s)
-        digits = ''.join(ch for ch in s if ch.isdigit())
-        if digits:
-            identifiers.append(digits)
-            identifiers.append(f"91{digits}")
-            if digits.startswith('91') and len(digits) == 12:
-                identifiers.append(digits[2:])
+        if '@' in s:
+            identifiers.append(normalize_email(s))
+        else:
+            identifiers.extend(phone_lookup_variants(s))
     otp_code = request.data.get('otp')
 
     if not identifiers or not otp_code:
@@ -8665,47 +8654,25 @@ def api_login_otp(request):
     if not raw_identifier or not otp:
         return Response({'error': 'Identifier (email/phone/username) and 6-digit OTP are required.'}, status=400)
         
-    identifier = str(raw_identifier).strip()
-    clean_digits = ''.join(ch for ch in identifier if ch.isdigit())
-    phone_candidate = f"91{clean_digits}" if len(clean_digits) == 10 else clean_digits
-    
-    user = None
-    user = User.objects.filter(username__iexact=identifier).first()
-    if not user and '@' in identifier:
-        user = User.objects.filter(email__iexact=identifier.lower()).first()
-    if not user and phone_candidate:
-        p_alt = phone_candidate[2:] if phone_candidate.startswith('91') and len(phone_candidate) == 12 else phone_candidate
-        prof = UserProfile.objects.filter(phone_number__in=[phone_candidate, p_alt]).first()
-        if prof:
-            user = prof.user
-    if not user:
-        user = User.objects.filter(email__iexact=identifier).first()
-        
+    identifier = normalize_username(raw_identifier)
+    phone_candidate = normalize_phone(identifier) if '@' not in identifier else ''
+    user = find_user_by_identifier(identifier)
+
     if not user:
         return Response({
             'error': 'No account found with this username, email or mobile number.',
             'code': 'ACCOUNT_NOT_FOUND'
         }, status=404)
-        
+
     valid_idents = [identifier, user.username]
-    if clean_digits:
-        valid_idents.append(clean_digits)
-        valid_idents.append(f"91{clean_digits}")
-        if clean_digits.startswith('91') and len(clean_digits) == 12:
-            valid_idents.append(clean_digits[2:])
-    if phone_candidate:
-        valid_idents.append(phone_candidate)
-        if phone_candidate.startswith('91') and len(phone_candidate) == 12:
-            valid_idents.append(phone_candidate[2:])
+    if phone_candidate and not phone_candidate.startswith('g_'):
+        valid_idents.extend(phone_lookup_variants(phone_candidate))
     if user.email:
-        valid_idents.append(user.email.strip().lower())
+        valid_idents.append(normalize_email(user.email))
     if hasattr(user, 'profile') and user.profile.phone_number:
-        p = user.profile.phone_number
-        valid_idents.append(p)
-        if p.startswith('91') and len(p) == 12:
-            valid_idents.append(p[2:])
-        else:
-            valid_idents.append(f"91{p}")
+        p = str(user.profile.phone_number)
+        if not p.startswith('g_'):
+            valid_idents.extend(phone_lookup_variants(p))
 
     records = OTPVerification.objects.filter(
         identifier__in=list(set(valid_idents)),
@@ -8837,18 +8804,12 @@ def api_complete_google_profile(request):
     if not raw_phone or not otp_code:
         return Response({'error': 'Mobile number and 6-digit OTP are required.'}, status=400)
         
-    clean_digits = ''.join(ch for ch in str(raw_phone) if ch.isdigit())
-    if len(clean_digits) == 10:
-        phone_target = f"91{clean_digits}"
-    elif len(clean_digits) >= 11:
-        phone_target = clean_digits
-    else:
+    phone_target = normalize_phone(raw_phone)
+    if not phone_target or phone_target.startswith('g_') or len(phone_target) < 10:
         return Response({'error': 'Please enter a valid 10-digit mobile number.'}, status=400)
-        
-    p_alt = phone_target[2:] if phone_target.startswith('91') and len(phone_target) == 12 else phone_target
-    
+
     # Check if another user already has this phone number
-    existing_profile = UserProfile.objects.filter(phone_number__in=[phone_target, p_alt]).exclude(user=user).first()
+    existing_profile = UserProfile.objects.filter(phone_number__in=phone_lookup_variants(phone_target)).exclude(user=user).first()
     if existing_profile and not str(existing_profile.phone_number).startswith('g_'):
         return Response({
             'error': 'This mobile number is already registered with another account.',
@@ -8934,25 +8895,22 @@ def api_complete_google_profile(request):
 @throttle_classes([ScopedRateThrottle])
 def api_reset_password(request):
     request.throttle_scope = 'auth'
-    identifier = request.data.get('identifier')
-    if identifier and len(str(identifier)) == 10 and str(identifier).isdigit():
-        identifier = f"91{identifier}"
+    raw_identifier = request.data.get('identifier')
+    identifier = normalize_phone(raw_identifier) if raw_identifier and '@' not in str(raw_identifier) and any(ch.isdigit() for ch in str(raw_identifier)) and not User.objects.filter(username__iexact=normalize_username(raw_identifier)).exists() else normalize_username(raw_identifier)
     otp_code = request.data.get('otp')
     new_password = request.data.get('new_password')
-    
-    if not identifier or not otp_code or not new_password:
+
+    if not raw_identifier or not otp_code or not new_password:
         return Response({'error': 'Identifier, OTP, and New Password are required.'}, status=400)
-    
+
     if len(new_password) < 6:
         return Response({'error': 'Password must be at least 6 characters.'}, status=400)
-        
+
     valid_record = None
-    ident_candidates = [str(identifier).strip(), str(identifier).strip().lower()]
-    p_digits = re.sub(r'\D', '', str(identifier))
-    if len(p_digits) == 10:
-        ident_candidates.extend([p_digits, f"91{p_digits}"])
-    elif len(p_digits) == 12 and p_digits.startswith('91'):
-        ident_candidates.extend([p_digits, p_digits[2:]])
+    clean_raw = normalize_username(raw_identifier)
+    ident_candidates = [clean_raw, normalize_email(clean_raw)]
+    if '@' not in clean_raw:
+        ident_candidates.extend(phone_lookup_variants(clean_raw))
 
     records = OTPVerification.objects.filter(
         identifier__in=list(set(ident_candidates)),
@@ -8974,14 +8932,8 @@ def api_reset_password(request):
     if not valid_record:
         return Response({'error': 'OTP not verified or invalid.'}, status=400)
 
-    # Find user (case-insensitive)
-    clean_ident = str(identifier).strip()
-    user = (
-        User.objects.filter(username__iexact=clean_ident).first()
-        or User.objects.filter(email__iexact=clean_ident).first()
-        or (UserProfile.objects.filter(phone_number=identifier).select_related('user').first().user
-            if UserProfile.objects.filter(phone_number=identifier).exists() else None)
-    )
+    # Find user (single source of truth)
+    user = find_user_by_identifier(raw_identifier)
                 
     if not user:
         return Response({'error': 'User not found.'}, status=404)
@@ -8995,7 +8947,7 @@ def api_reset_password(request):
     touch_token_activity(new_token)
 
     # Delete all OTP records for this identifier after successful reset
-    OTPVerification.objects.filter(identifier=identifier).delete()
+    OTPVerification.objects.filter(identifier__in=list(set(ident_candidates))).delete()
     
     return Response({'message': 'Password reset successfully. You can now login.'})
 
@@ -9030,18 +8982,16 @@ def api_send_delete_account_otp(request):
     phone_target = None
     if profile:
         raw_phone = profile.phone_number or profile.whatsapp_number or ''
-        digits = ''.join(ch for ch in str(raw_phone) if ch.isdigit())
-        if digits:
-            if not digits.startswith('91') and len(digits) == 10:
-                digits = f'91{digits}'
-            phone_target = digits
+        cand = normalize_phone(raw_phone)
+        if cand and not cand.startswith('g_') and len(cand) >= 10:
+            phone_target = cand
 
-    email_target = user.email if user.email and '@' in user.email else None
+    email_target = normalize_email(user.email) if user.email and '@' in user.email else None
 
     if not phone_target and not email_target:
-        digits_u = ''.join(ch for ch in user.username if ch.isdigit())
-        if len(digits_u) == 10:
-            phone_target = f'91{digits_u}'
+        cand_u = normalize_phone(user.username)
+        if cand_u and len(cand_u) == 12 and cand_u.startswith('91'):
+            phone_target = cand_u
 
     otp_code = f"{secrets.randbelow(900000) + 100000}"
     action = 'delete_account'
