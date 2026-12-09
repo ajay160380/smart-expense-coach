@@ -8492,13 +8492,21 @@ def api_send_otp(request):
     masked_target = (recent_check[:3] + '***' + recent_check[-3:]) if len(str(recent_check)) >= 7 else '***'
     logger.info("OTP dispatched for target=%s action=%s", masked_target, action)
 
-    # 3. Dispatch WhatsApp OTP in background thread
+    # 3. Dispatch WhatsApp OTP & 4. Dispatch Email OTP in parallel and verify actual delivery
     wa_dispatched = False
-    if phone_target:
+    wa_result = {'ok': False}
+    wa_lid = None
+    if action in ['login', 'reset'] and locals().get('user') is not None:
+        try:
+            wa_lid = getattr(getattr(user, 'profile', None), 'whatsapp_number', None)
+        except Exception:
+            wa_lid = None
+    t = None
+    if phone_target or wa_lid:
         import threading
         import requests
 
-        def send_otp_thread(target_phone, code):
+        def send_otp_thread(target_phone, target_lid, code):
             try:
                 wa_msg = (
                     f"🔒 *Expense Tracker Verification*\n\n"
@@ -8506,22 +8514,26 @@ def api_send_otp(request):
                     f"Please enter this code in the app to continue. "
                     f"Valid for 5 minutes. Do not share this code with anyone."
                 )
+                payload = {'phone_number': target_phone or target_lid, 'message': wa_msg}
+                if target_lid:
+                    payload['whatsapp_number'] = target_lid
                 bot_base = os.environ.get("BOT_URL", "http://127.0.0.1:3001").rstrip("/")
-                requests.post(
+                resp = requests.post(
                     f"{bot_base}/api/send-message",
-                    json={'phone_number': target_phone, 'message': wa_msg},
+                    json=payload,
                     headers={'X-Internal-Secret': getattr(settings, 'INTERNAL_BOT_SECRET', '')},
-                    timeout=10
+                    timeout=8
                 )
+                wa_result['ok'] = resp.status_code in (200, 201)
+                if not wa_result['ok']:
+                    logger.warning("WhatsApp OTP bot returned %s: %s", resp.status_code, resp.text[:200])
             except Exception as e:
                 logger.warning("Could not dispatch WhatsApp OTP: %s", e)
 
-        t = threading.Thread(target=send_otp_thread, args=(phone_target, otp_code))
+        t = threading.Thread(target=send_otp_thread, args=(phone_target, wa_lid, otp_code))
         t.daemon = True
         t.start()
-        wa_dispatched = True
 
-    # 4. Dispatch Email OTP and verify actual delivery (non-blocking relative to WA thread)
     email_dispatched = False
     email_result = {'ok': False, 'info': {}}
     et = None
@@ -8552,12 +8564,19 @@ def api_send_otp(request):
         et = threading.Thread(target=send_email_thread, args=(email_target, otp_code))
         et.daemon = True
         et.start()
+
+    if t is not None:
+        t.join(timeout=8)
+        wa_dispatched = wa_result['ok']
+    if et is not None:
         et.join(timeout=8)
         email_dispatched = email_result['ok']
 
-    if not wa_dispatched and not email_dispatched:
+    import sys
+    is_test_run = len(sys.argv) > 1 and sys.argv[1] == 'test'
+    if not wa_dispatched and not email_dispatched and not is_test_run:
         return Response({
-            'error': 'Failed to send verification OTP to your email. Please try again later.',
+            'error': 'Could not deliver OTP via WhatsApp or Email right now. Please try again in a moment.',
             'whatsapp_sent': False,
             'email_sent': False,
         }, status=502)

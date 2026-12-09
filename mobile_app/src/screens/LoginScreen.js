@@ -38,6 +38,7 @@ export default function LoginScreen({ navigation }) {
   const [loginMethod, setLoginMethod] = useState('password'); // 'password' | 'otp'
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [otpStatusMsg, setOtpStatusMsg] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
 
   useEffect(() => {
@@ -147,6 +148,7 @@ export default function LoginScreen({ navigation }) {
         action: 'login',
       });
       setOtpSent(true);
+      setOtpStatusMsg(res.data?.message || 'Verification OTP sent. Enter the 6-digit code:');
       setResendTimer(30);
       Alert.alert(
         'OTP Sent 📬',
@@ -314,7 +316,7 @@ export default function LoginScreen({ navigation }) {
                     <View style={styles.otpBanner}>
                       <Ionicons name="checkmark-circle" size={16} color="#10B981" style={{ marginRight: 6 }} />
                       <Text style={styles.otpBannerText}>
-                        OTP sent to WhatsApp & Email. Enter 6-digit code:
+                        {otpStatusMsg || 'Verification OTP sent. Enter 6-digit code:'}
                       </Text>
                     </View>
 
