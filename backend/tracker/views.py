@@ -9570,18 +9570,23 @@ def api_admin_users(request):
     
     from django.contrib.auth.models import User
     from .models import Feedback
-    all_users = User.objects.all().select_related('profile').order_by('-date_joined')
-    data = []
-    for u in all_users:
-        data.append({
-            "id": u.id,
-            "username": u.username,
-            "email": u.email,
-            "date_joined": u.date_joined.strftime("%Y-%m-%d %H:%M:%S"),
-            "is_superuser": u.is_superuser,
-            "is_staff": u.is_staff,
-            "is_active": u.is_active,
-        })
+    all_users = (
+        User.objects
+        .values('id', 'username', 'email', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
+        .order_by('-date_joined')[:200]
+    )
+    data = [
+        {
+            "id": u["id"],
+            "username": u["username"],
+            "email": u["email"],
+            "date_joined": u["date_joined"].strftime("%Y-%m-%d %H:%M:%S") if u["date_joined"] else "",
+            "is_superuser": u["is_superuser"],
+            "is_staff": u["is_staff"],
+            "is_active": u["is_active"],
+        }
+        for u in all_users
+    ]
         
     feedbacks = Feedback.objects.select_related('user').order_by('-created_at')[:50]
     feedback_data = []

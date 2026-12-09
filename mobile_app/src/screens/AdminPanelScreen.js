@@ -37,22 +37,24 @@ export default function AdminPanelScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState('users');
   const [searchQuery, setSearchQuery] = useState('');
+  const [errorText, setErrorText] = useState('');
 
   const fetchUsers = async () => {
+    setErrorText('');
     try {
-      const res = await api.get('/api/admin/users/');
-      if (res.data.status === 'success') {
+      const res = await api.get('/api/admin/users/', { timeout: 12000 });
+      if (res.data?.status === 'success') {
         setUsers(res.data.users || []);
         if (res.data.feedbacks) {
           setFeedbacks(res.data.feedbacks);
         }
       } else {
-        Alert.alert('Error', res.data.error || 'Failed to fetch data');
+        setErrorText(res.data?.error || 'Failed to fetch data');
       }
     } catch (error) {
       console.error('Admin fetch error:', error);
       const errMsg = error.response?.data?.error || error.message || 'Access Denied or Server Error';
-      Alert.alert('Admin Panel Error', errMsg);
+      setErrorText(errMsg);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -121,9 +123,56 @@ export default function AdminPanelScreen({ navigation }) {
 
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.bg }]}>
-        <ActivityIndicator color={colors.primary} size="large" />
-      </View>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[styles.backBtn, { backgroundColor: isDark ? colors.surfaceAlt : '#F1F5F9', borderColor: colors.border }]}
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Admin Panel</Text>
+          <View style={{ width: 40 }} />
+        </View>
+        <View style={[styles.center, { backgroundColor: colors.bg }]}>
+          <ActivityIndicator color={colors.primary} size="large" />
+          <Text style={{ marginTop: 12, color: colors.textMuted, fontSize: 13 }}>Loading users &amp; feedback...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (errorText && users.length === 0 && feedbacks.length === 0) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[styles.backBtn, { backgroundColor: isDark ? colors.surfaceAlt : '#F1F5F9', borderColor: colors.border }]}
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Admin Panel</Text>
+          <View style={{ width: 40 }} />
+        </View>
+        <View style={[styles.center, { backgroundColor: colors.bg, padding: 24 }]}>
+          <Ionicons name="alert-circle-outline" size={44} color="#EF4444" />
+          <Text style={{ marginTop: 10, color: colors.textPrimary, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>
+            Could not load Admin Panel
+          </Text>
+          <Text style={{ marginTop: 6, color: colors.textMuted, fontSize: 13, textAlign: 'center' }}>
+            {errorText}
+          </Text>
+          <TouchableOpacity
+            onPress={() => { setLoading(true); fetchUsers(); }}
+            style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
+          >
+            <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     );
   }
 
