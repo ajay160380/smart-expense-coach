@@ -374,9 +374,6 @@ export default function AIChatScreen({ navigation }) {
 
         if (uri) {
           let token = await getToken();
-          if (!token) {
-            token = await AsyncStorage.getItem('userToken');
-          }
 
           const response = await FileSystem.uploadAsync(
             `${BASE_URL}/api/voice-expense/`,
@@ -836,7 +833,6 @@ export default function AIChatScreen({ navigation }) {
                     setIsTranscribing(true);
                     setVoiceStatusText('Scanning receipt with AI...');
                     let token = await getToken();
-                    if (!token) token = await AsyncStorage.getItem('userToken');
                     const up = await FileSystem.uploadAsync(
                       `${BASE_URL}/api/voice-expense/`,
                       res.assets[0].uri,

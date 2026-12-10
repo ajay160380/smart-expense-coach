@@ -64,8 +64,7 @@ export default function DeleteAccountModal({
     setSendingOtp(true);
     setErrorMessage('');
     try {
-      let token = await getToken();
-      if (!token) token = await AsyncStorage.getItem('userToken');
+      const token = await getToken();
       if (!token) {
         setErrorMessage('Session expired. Please log out and log in again.');
         return;
@@ -106,8 +105,7 @@ export default function DeleteAccountModal({
 
     try {
       // 1. Get active token BEFORE clearing local auth
-      let token = await getToken();
-      if (!token) token = await AsyncStorage.getItem('userToken');
+      const token = await getToken();
       if (!token) {
         setErrorMessage('Session expired. Please log out and log in again.');
         return;

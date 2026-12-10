@@ -16,7 +16,7 @@
         "ORG_GRADLE_PROJECT_expo.useLegacyPackaging": "true"
       },
       "android": {
-        "buildType": "apk"
+        "buildType": "app-bundle"
       }
     },
     "play-store": {

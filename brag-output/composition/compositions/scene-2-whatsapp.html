@@ -1,0 +1,269 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Outfit:wght@700;800;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+
+    #s2-root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+    }
+
+    .s2-stage {
+      width: 1920px;
+      height: 1080px;
+      display: grid;
+      grid-template-columns: 980px 620px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 110px;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-size: 28px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #25d366;
+    }
+
+    .scene2-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: #f8fafc;
+    }
+
+    .green-word {
+      color: #4ade80;
+    }
+
+    .scene2-sub {
+      font-size: 32px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-width: 760px;
+      font-weight: 500;
+    }
+
+    .lang-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .lang-chip {
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #a5b4fc;
+      font-family: "Outfit", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 620px;
+    }
+
+    .phone-shell {
+      width: 600px;
+      height: 820px;
+      border-radius: 50px;
+      background: #0b1222;
+      border: 10px solid #334155;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .phone-topbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 26px 26px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .wa-brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .wa-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .wa-online {
+      font-size: 20px;
+      font-weight: 600;
+      color: #4ade80;
+    }
+
+    .chat-stream {
+      flex: 1;
+      padding: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #0b1222;
+    }
+
+    .bubble {
+      max-width: 92%;
+      padding: 16px 24px;
+      border-radius: 20px;
+      font-size: 28px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .bubble-sent {
+      align-self: flex-end;
+      background: #005c4b;
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .bubble-bot {
+      align-self: flex-start;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-bottom-left-radius: 6px;
+    }
+
+    .bubble-tag {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      color: #4ade80;
+      margin-bottom: 4px;
+    }
+
+    .bubble-tag-roast {
+      color: #fbbf24;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="s2-root" data-composition-id="scene-2-whatsapp" data-width="1920" data-height="1080">
+    <div class="s2-stage">
+      <div class="hero-left">
+        <div id="s2-badge" class="status-pill">
+          <span class="status-dot"></span>
+          <span>AI Financial Coach Online</span>
+        </div>
+        <h2 id="s2-title" class="scene2-title">
+          Expense Tracking on <span class="green-word">WhatsApp.</span><br />Zero Apps.
+        </h2>
+        <p id="s2-sub" class="scene2-sub">
+          Just text or speak naturally. AI categorizes it and drops honest roasts.
+        </p>
+        <div id="s2-langs" class="lang-row">
+          <span class="lang-chip">English</span>
+          <span class="lang-chip">Hindi</span>
+          <span class="lang-chip">Hinglish</span>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div id="s2-phone" class="phone-shell">
+          <div class="phone-topbar">
+            <img src="../assets/images/app-icon.png" alt="Expense Tracker" class="wa-brand-icon" />
+            <div>
+              <div class="wa-title">Expense Tracker AI</div>
+              <div class="wa-online" data-layout-ignore="true">Online • Instant Sync</div>
+            </div>
+          </div>
+          <div class="chat-stream">
+            <div id="msg-1" class="bubble bubble-sent">Bhai 250 ka petrol dalwaya</div>
+            <div id="msg-2" class="bubble bubble-bot">
+              <span class="bubble-tag" data-layout-ignore="true">AUTO-LOGGED</span>
+              Logged ₹250 under Fuel 🚗
+            </div>
+            <div id="msg-3" class="bubble bubble-sent">500 ki coffee pi li</div>
+            <div id="msg-4" class="bubble bubble-bot">
+              <span class="bubble-tag bubble-tag-roast" data-layout-ignore="true">AI ROAST</span>
+              ₹500 coffee? Budget crying rn. ☕
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s2-stage", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 0);
+    tl.fromTo("#s2-badge", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+    tl.fromTo("#s2-title", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s2-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 0.22);
+    tl.fromTo("#s2-langs", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.35);
+    tl.fromTo("#s2-phone", { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#msg-1", { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.3)" }, 0.23);
+    tl.fromTo("#msg-2", { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.3)" }, 0.78);
+    tl.fromTo("#msg-3", { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.3)" }, 1.65);
+    tl.fromTo("#msg-4", { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.3)" }, 2.34);
+    tl.to(".s2-stage", { opacity: 0, y: -20, duration: 0.24, ease: "power2.in" }, 5.36);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-2-whatsapp"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+
+</html>

@@ -11,6 +11,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { GlassCard, GradientButton, EmptyState } from '../components/SharedComponents';
+import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 
 
 
@@ -37,13 +38,16 @@ export default function SubscriptionsScreen({ navigation }) {
   const [subCategory, setSubCategory] = useState('entertainment');
   const [subDate, setSubDate] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchSubs = async () => {
+    setLoadError(false);
     try {
       const res = await api.get('/api/subscriptions/');
       setData(res.data);
     } catch (error) {
       console.error('Subscriptions fetch error:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -120,7 +124,23 @@ export default function SubscriptionsScreen({ navigation }) {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.center}><ActivityIndicator color={COLORS.cyan} size="large" /></View>
+        <ScreenLoadingSkeleton rows={4} />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError && !data) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.center}>
+          <ScreenErrorState
+            title="Could not load subscriptions"
+            onRetry={() => {
+              setLoading(true);
+              fetchSubs();
+            }}
+          />
+        </View>
       </SafeAreaView>
     );
   }

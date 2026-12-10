@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+      #s1-root {
+        width: 1920px;
+        height: 1080px;
+        position: relative;
+      }
+      .s1-stage {
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 96px 140px;
+        text-align: center;
+      }
+      .hook-kicker {
+        font-family: "Outfit", sans-serif;
+        font-size: 92px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        margin-bottom: 18px;
+      }
+      .hook-sub {
+        font-family: "Outfit", sans-serif;
+        font-size: 104px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        color: #f8fafc;
+        margin-bottom: 58px;
+      }
+      .accent-chai {
+        color: #4ade80;
+      }
+      .hook-turn-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+        padding: 26px 48px;
+        border-radius: 100px;
+        background: #1e293b;
+        border: 2px solid #25d366;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .hook-turn-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #25d366;
+        flex-shrink: 0;
+      }
+      .hook-turn-text {
+        font-family: "Outfit", sans-serif;
+        font-size: 44px;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="s1-root" data-composition-id="scene-1-hook" data-width="1920" data-height="1080">
+      <div class="s1-stage">
+        <h1 id="s1-line1" class="hook-kicker">Nobody opens an app</h1>
+        <p id="s1-line2" class="hook-sub">
+          for a <span class="accent-chai">₹50 chai</span>.
+        </p>
+        <div id="s1-card" class="hook-turn-card">
+          <span class="hook-turn-dot"></span>
+          <span class="hook-turn-text">Wallet moved into WhatsApp.</span>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#s1-line1", { opacity: 1, y: 0 }, 0);
+      tl.fromTo("#s1-line2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.25);
+      tl.fromTo("#s1-card", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.4)" }, 1.48);
+      tl.to(".s1-stage", { opacity: 0, y: -20, duration: 0.24, ease: "power2.in" }, 3.76);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-1-hook"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

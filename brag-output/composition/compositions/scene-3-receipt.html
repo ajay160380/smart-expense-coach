@@ -1,0 +1,245 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Inter", sans-serif;
+      }
+      #s3-root {
+        width: 1920px;
+        height: 1080px;
+        position: relative;
+      }
+      .s3-stage {
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 72px 110px;
+        gap: 50px;
+      }
+      .scene3-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .scene3-title {
+        font-family: "Outfit", sans-serif;
+        font-size: 70px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+      }
+      .scene3-title span {
+        color: #a5b4fc;
+      }
+      .upi-pill {
+        padding: 16px 30px;
+        border-radius: 100px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        font-family: "Outfit", sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: #4ade80;
+        white-space: nowrap;
+      }
+      .scan-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        gap: 56px;
+        align-items: center;
+      }
+      .receipt-card {
+        position: relative;
+        overflow: hidden;
+        background: #f8fafc;
+        color: #0f172a;
+        border-radius: 28px;
+        padding: 40px 44px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+      }
+      .scan-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 54px;
+        background: linear-gradient(180deg, transparent, rgba(37, 211, 102, 0.24), rgba(56, 189, 248, 0.28), transparent);
+        z-index: 1;
+        pointer-events: none;
+      }
+      .receipt-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px dashed #cbd5e1;
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+      }
+      .receipt-store {
+        font-family: "Outfit", sans-serif;
+        font-size: 34px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .receipt-badge {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 600;
+        color: #334155;
+      }
+      .receipt-row {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        font-size: 28px;
+        font-weight: 500;
+        color: #1e293b;
+        padding: 10px 0;
+      }
+      .receipt-total {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 2px solid #0f172a;
+        font-family: "Outfit", sans-serif;
+        font-size: 38px;
+        font-weight: 900;
+        color: #0f172a;
+      }
+      .json-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 28px;
+        padding: 40px 44px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+      }
+      .json-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .json-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 28px;
+        font-weight: 600;
+        color: #7dd3fc;
+      }
+      .xp-badge {
+        padding: 12px 26px;
+        border-radius: 100px;
+        background: #25d366;
+        color: #052e16;
+        font-family: "Outfit", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .json-box {
+        background: #0b1222;
+        border: 1px solid #334155;
+        border-radius: 20px;
+        padding: 28px 32px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 28px;
+        line-height: 1.72;
+        color: #e2e8f0;
+      }
+      .j-key {
+        color: #7dd3fc;
+      }
+      .j-str {
+        color: #86efac;
+      }
+      .j-num {
+        color: #fcd34d;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="s3-root" data-composition-id="scene-3-receipt" data-width="1920" data-height="1080">
+      <div class="s3-stage">
+        <div class="scene3-header">
+          <h2 id="s3-title" class="scene3-title">Snap a bill. <span>AI reads every item.</span></h2>
+          <div id="s3-upi" class="upi-pill">Bills • PhonePe • Google Pay</div>
+        </div>
+
+        <div class="scan-grid">
+          <div id="s3-receipt" class="receipt-card">
+            <div id="scan-beam" class="scan-beam"></div>
+            <div class="receipt-head">
+              <span class="receipt-store">Cafe Junction</span>
+              <span class="receipt-badge" data-layout-ignore="true">BILL #104</span>
+            </div>
+            <div class="receipt-row"><span>2x Cold Coffee</span><span>₹854</span></div>
+            <div class="receipt-row"><span>2x Veg Biryani</span><span>₹1,200</span></div>
+            <div class="receipt-row"><span>2x Masala Dosa</span><span>₹676</span></div>
+            <div class="receipt-row"><span>5x Hakka Noodles</span><span>₹1,680</span></div>
+            <div class="receipt-total">
+              <span>Grand Total</span>
+              <span>₹4,410.00</span>
+            </div>
+          </div>
+
+          <div id="s3-json-card" class="json-card">
+            <div class="json-header">
+              <span class="json-label">Model Output:</span>
+              <span id="s3-xp" class="xp-badge">+20 XP earned</span>
+            </div>
+            <div class="json-box">
+              <div>{</div>
+              <div id="j-line-1">&nbsp;&nbsp;<span class="j-key">"category"</span>: <span class="j-str">"Food &amp; Dining"</span>,</div>
+              <div id="j-line-2">&nbsp;&nbsp;<span class="j-key">"amount"</span>: <span class="j-num">4410.00</span>,</div>
+              <div id="j-line-3">&nbsp;&nbsp;<span class="j-key">"source"</span>: <span class="j-str">"whatsapp_receipt"</span>,</div>
+              <div id="j-line-4">&nbsp;&nbsp;<span class="j-key">"sentiment"</span>: <span class="j-str">"treat"</span></div>
+              <div>}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(".s3-stage", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0);
+      tl.fromTo("#s3-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s3-upi", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.34, ease: "power2.out" }, 0.06);
+      tl.fromTo("#s3-receipt", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.08);
+      tl.fromTo("#s3-json-card", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.14);
+      tl.fromTo("#scan-beam", { y: 0, opacity: 0 }, { y: 420, opacity: 1, duration: 0.85, ease: "power1.inOut" }, 0.25);
+      tl.to("#scan-beam", { opacity: 0, duration: 0.2 }, 1.15);
+      tl.fromTo("#j-line-1", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.22 }, 0.38);
+      tl.fromTo("#j-line-2", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.22 }, 0.62);
+      tl.fromTo("#j-line-3", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.22 }, 0.86);
+      tl.fromTo("#j-line-4", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.22 }, 1.1);
+      tl.fromTo("#s3-xp", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, 1.15);
+      tl.to(".s3-stage", { opacity: 0, y: -20, duration: 0.24, ease: "power2.in" }, 3.96);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-3-receipt"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

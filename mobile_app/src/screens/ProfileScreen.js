@@ -38,7 +38,10 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CURRENT_APP_VERSION } from '../utils/versionCheck';
+import { getUpdateMetadata } from '../utils/updates';
 import UpdateCheckModal from '../components/UpdateCheckModal';
+import ReportBugButton from '../components/ReportBugButton';
+import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 
 import api, { BASE_URL } from '../api/config';
 import { clearAuthData, getToken } from '../utils/auth';
@@ -82,8 +85,10 @@ export default function ProfileScreen({ navigation }) {
   const [pendingVerifyEmail, setPendingVerifyEmail] = useState('');
   const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
   const [verifyingEmail, setVerifyingEmail] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchProfile = async () => {
+    setLoadError(false);
     try {
       const cached = await AsyncStorage.getItem('user_profile');
       if (cached && !profile) {
@@ -104,6 +109,7 @@ export default function ProfileScreen({ navigation }) {
       }
     } catch (error) {
       console.error('Profile fetch error:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -441,7 +447,23 @@ export default function ProfileScreen({ navigation }) {
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, isDark && { backgroundColor: '#0B0F19' }]}>
-        <View style={styles.center}><ActivityIndicator color={COLORS.primary} size="large" /></View>
+        <ScreenLoadingSkeleton rows={4} />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError && !profile) {
+    return (
+      <SafeAreaView style={[styles.container, isDark && { backgroundColor: '#0B0F19' }]}>
+        <View style={styles.center}>
+          <ScreenErrorState
+            title="Could not load profile"
+            onRetry={() => {
+              setLoading(true);
+              fetchProfile();
+            }}
+          />
+        </View>
       </SafeAreaView>
     );
   }
@@ -739,11 +761,18 @@ export default function ProfileScreen({ navigation }) {
               icon="cloud-download"
               iconColor="#10B981"
               title="Check for Updates"
-              subtitle="EAS Live OTA sync"
+              subtitle={`EAS Live OTA • Update ${getUpdateMetadata().updateId ? String(getUpdateMetadata().updateId).slice(0, 8) : 'embedded'}`}
               badge={`v${CURRENT_APP_VERSION}`}
               badgeColor="#10B981"
               onPress={() => setUpdateModalVisible(true)}
               isLast
+            />
+          </View>
+          <View style={{ marginTop: 10, alignItems: 'center' }}>
+            <ReportBugButton
+              context="profile_support"
+              identifier={profile?.email || profile?.phone_number || profile?.username || ''}
+              label="Report Bug / Contact Support"
             />
           </View>
         </View>

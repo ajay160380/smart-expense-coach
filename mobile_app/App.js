@@ -20,7 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { NavigationContainer, createNavigationContainerRef, getFocusedRouteNameFromRoute, getStateFromPath as defaultGetStateFromPath, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules, InteractionManager } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -28,9 +28,19 @@ import Logo from './src/components/Logo';
 import MoneySplashScreen from './src/components/MoneySplashScreen';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomAlertModal, { installGlobalAlert, showCustomAlert } from './src/components/CustomAlertModal';
-import * as Updates from 'expo-updates';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { checkAppVersion, subscribeToUpdateStatus } from './src/utils/versionCheck';
+import { applyOtaUpdateSafely, useOtaUpdateReady } from './src/utils/updates';
+import { initErrorTracking, markBootHealthy } from './src/utils/errorTracking';
+import OfflineBanner from './src/components/OfflineBanner';
+import RemoteGateModal from './src/components/RemoteGateModal';
+import NotificationPermissionModal from './src/components/NotificationPermissionModal';
+
+let SplashScreen = null;
+try {
+  SplashScreen = require('expo-splash-screen');
+  SplashScreen.preventAutoHideAsync?.().catch(() => {});
+} catch (e) {}
 
 installGlobalAlert();
 import { Accelerometer } from 'expo-sensors';
@@ -54,35 +64,33 @@ Notifications.setNotificationHandler({
     priority: Notifications.AndroidNotificationPriority.MAX,
   }),
 });
-// ── Auth Screens ──
+// ── Auth Screens (Lightweight, needed on logged-out launch) ──
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
-
-// ── Main Screens ──
-import DashboardScreen from './src/screens/DashboardScreen';
-import AnalyticsScreen from './src/screens/AnalyticsScreen';
-import MoneyBreakdownScreen from './src/screens/MoneyBreakdownScreen';
-import AddExpenseScreen from './src/screens/AddExpenseScreen';
-import SavingsGoalsScreen from './src/screens/SavingsGoalsScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
-import MoreFeaturesScreen from './src/screens/MoreFeaturesScreen';
-import AdminPanelScreen from './src/screens/AdminPanelScreen';
-
-// ── Stack Screens (accessible from tabs) ──
-import AIChatScreen from './src/screens/AIChatScreen';
-import ExpenseSplitScreen from './src/screens/ExpenseSplitScreen';
-import SubscriptionsScreen from './src/screens/SubscriptionsScreen';
-import VoiceExpenseScreen from './src/screens/VoiceExpenseScreen';
-import NotepadScreen from './src/screens/NotepadScreen';
-import NotificationsScreen from './src/screens/NotificationsScreen';
-import HistoryScreen from './src/screens/HistoryScreen';
 import PrivacyPolicyScreen from './src/screens/PrivacyPolicyScreen';
 import TermsScreen from './src/screens/TermsScreen';
 import NotFoundScreen from './src/screens/NotFoundScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import analytics from './src/utils/analytics';
+
+// Lazy screen getters (deferred until navigation visits them)
+const getDashboardScreen = () => require('./src/screens/DashboardScreen').default;
+const getAnalyticsScreen = () => require('./src/screens/AnalyticsScreen').default;
+const getMoneyBreakdownScreen = () => require('./src/screens/MoneyBreakdownScreen').default;
+const getAddExpenseScreen = () => require('./src/screens/AddExpenseScreen').default;
+const getSavingsGoalsScreen = () => require('./src/screens/SavingsGoalsScreen').default;
+const getProfileScreen = () => require('./src/screens/ProfileScreen').default;
+const getMoreFeaturesScreen = () => require('./src/screens/MoreFeaturesScreen').default;
+const getAdminPanelScreen = () => require('./src/screens/AdminPanelScreen').default;
+const getAIChatScreen = () => require('./src/screens/AIChatScreen').default;
+const getExpenseSplitScreen = () => require('./src/screens/ExpenseSplitScreen').default;
+const getSubscriptionsScreen = () => require('./src/screens/SubscriptionsScreen').default;
+const getVoiceExpenseScreen = () => require('./src/screens/VoiceExpenseScreen').default;
+const getNotepadScreen = () => require('./src/screens/NotepadScreen').default;
+const getNotificationsScreen = () => require('./src/screens/NotificationsScreen').default;
+const getHistoryScreen = () => require('./src/screens/HistoryScreen').default;
 
 
 const Stack = createStackNavigator();
@@ -101,20 +109,20 @@ function HomeStackScreen() {
   const { colors } = useTheme();
   return (
     <HomeStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: colors.bg } }}>
-      <HomeStack.Screen name="DashboardMain" component={DashboardScreen} />
-      <HomeStack.Screen name="Profile" component={ProfileScreen} />
-      <HomeStack.Screen name="AIChat" component={AIChatScreen} />
-      <HomeStack.Screen name="VoiceExpense" component={VoiceExpenseScreen} />
-      <HomeStack.Screen name="AddExpense" component={AddExpenseScreen} />
-      <HomeStack.Screen name="ExpenseSplit" component={ExpenseSplitScreen} />
-      <HomeStack.Screen name="Subscriptions" component={SubscriptionsScreen} />
-      <HomeStack.Screen name="Notifications" component={NotificationsScreen} />
-      <HomeStack.Screen name="Notepad" component={NotepadScreen} />
-      <HomeStack.Screen name="History" component={HistoryScreen} />
-      <HomeStack.Screen name="Analytics" component={AnalyticsScreen} />
-      <HomeStack.Screen name="MoneyBreakdown" component={MoneyBreakdownScreen} />
-      <HomeStack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
-      <HomeStack.Screen name="AdminPanel" component={AdminPanelScreen} />
+      <HomeStack.Screen name="DashboardMain" getComponent={getDashboardScreen} />
+      <HomeStack.Screen name="Profile" getComponent={getProfileScreen} />
+      <HomeStack.Screen name="AIChat" getComponent={getAIChatScreen} />
+      <HomeStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} />
+      <HomeStack.Screen name="AddExpense" getComponent={getAddExpenseScreen} />
+      <HomeStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} />
+      <HomeStack.Screen name="Subscriptions" getComponent={getSubscriptionsScreen} />
+      <HomeStack.Screen name="Notifications" getComponent={getNotificationsScreen} />
+      <HomeStack.Screen name="Notepad" getComponent={getNotepadScreen} />
+      <HomeStack.Screen name="History" getComponent={getHistoryScreen} />
+      <HomeStack.Screen name="Analytics" getComponent={getAnalyticsScreen} />
+      <HomeStack.Screen name="MoneyBreakdown" getComponent={getMoneyBreakdownScreen} />
+      <HomeStack.Screen name="SavingsGoals" getComponent={getSavingsGoalsScreen} />
+      <HomeStack.Screen name="AdminPanel" getComponent={getAdminPanelScreen} />
       <HomeStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <HomeStack.Screen name="Terms" component={TermsScreen} />
       <HomeStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -130,7 +138,7 @@ function GoalsStackScreen() {
   const { colors } = useTheme();
   return (
     <GoalsStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: colors.bg } }}>
-      <GoalsStack.Screen name="GoalsMain" component={SavingsGoalsScreen} />
+      <GoalsStack.Screen name="GoalsMain" getComponent={getSavingsGoalsScreen} />
     </GoalsStack.Navigator>
   );
 }
@@ -142,17 +150,17 @@ function MoreStackScreen() {
   const { colors } = useTheme();
   return (
     <MoreStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: colors.bg } }}>
-      <MoreStack.Screen name="MoreMain" component={MoreFeaturesScreen} />
-      <MoreStack.Screen name="Profile" component={ProfileScreen} />
-      <MoreStack.Screen name="AIChat" component={AIChatScreen} />
-      <MoreStack.Screen name="Analytics" component={AnalyticsScreen} />
-      <MoreStack.Screen name="MoneyBreakdown" component={MoneyBreakdownScreen} />
-      <MoreStack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
-      <MoreStack.Screen name="ExpenseSplit" component={ExpenseSplitScreen} />
-      <MoreStack.Screen name="Subscriptions" component={SubscriptionsScreen} />
-      <MoreStack.Screen name="VoiceExpense" component={VoiceExpenseScreen} />
-      <MoreStack.Screen name="AdminPanel" component={AdminPanelScreen} />
-      <MoreStack.Screen name="Notepad" component={NotepadScreen} />
+      <MoreStack.Screen name="MoreMain" getComponent={getMoreFeaturesScreen} />
+      <MoreStack.Screen name="Profile" getComponent={getProfileScreen} />
+      <MoreStack.Screen name="AIChat" getComponent={getAIChatScreen} />
+      <MoreStack.Screen name="Analytics" getComponent={getAnalyticsScreen} />
+      <MoreStack.Screen name="MoneyBreakdown" getComponent={getMoneyBreakdownScreen} />
+      <MoreStack.Screen name="SavingsGoals" getComponent={getSavingsGoalsScreen} />
+      <MoreStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} />
+      <MoreStack.Screen name="Subscriptions" getComponent={getSubscriptionsScreen} />
+      <MoreStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} />
+      <MoreStack.Screen name="AdminPanel" getComponent={getAdminPanelScreen} />
+      <MoreStack.Screen name="Notepad" getComponent={getNotepadScreen} />
       <MoreStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <MoreStack.Screen name="Terms" component={TermsScreen} />
       <MoreStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -275,10 +283,10 @@ function MainTabNavigator() {
           },
         })}
       />
-      <Tab.Screen name="Analytics" component={AnalyticsScreen} />
+      <Tab.Screen name="Analytics" getComponent={getAnalyticsScreen} />
       <Tab.Screen
         name="Add"
-        component={AddExpenseScreen}
+        getComponent={getAddExpenseScreen}
         options={{
           tabBarLabel: '',
           tabBarIcon: () => <AddButton />,
@@ -340,14 +348,40 @@ const linking = {
   },
 };
 
+const ALLOWED_NOTIFICATION_SCREENS = new Set([
+  'Dashboard',
+  'DashboardMain',
+  'AddExpense',
+  'VoiceExpense',
+  'History',
+  'Analytics',
+  'SavingsGoals',
+  'Subscriptions',
+  'ExpenseSplit',
+  'MoneyBreakdown',
+  'AIChat',
+  'Notifications',
+  'Profile',
+  'MoreFeatures',
+  'AdminPanel',
+]);
+
 function navigateToNotificationScreen(screen) {
-  if (!navigationRef.isReady() || !screen) return;
-  if (screen === 'Dashboard' || screen === 'DashboardMain') {
-    navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'DashboardMain' } });
-  } else if (screen === 'Profile') {
-    navigationRef.navigate('MainTabs', { screen: 'More', params: { screen: 'Profile' } });
-  } else {
-    navigationRef.navigate(screen);
+  if (!navigationRef.isReady() || !screen || typeof screen !== 'string') return;
+  try {
+    if (screen === 'Dashboard' || screen === 'DashboardMain') {
+      navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'DashboardMain' } });
+    } else if (screen === 'Profile') {
+      navigationRef.navigate('MainTabs', { screen: 'More', params: { screen: 'Profile' } });
+    } else if (ALLOWED_NOTIFICATION_SCREENS.has(screen)) {
+      navigationRef.navigate(screen);
+    } else {
+      navigationRef.navigate('NotFound');
+    }
+  } catch (e) {
+    try {
+      navigationRef.navigate('NotFound');
+    } catch {}
   }
 }
 
@@ -395,7 +429,7 @@ function AppNavigatorContent({ isAuthenticated }) {
             // ── Logged in: Directly to Dashboard ──
             <>
               <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-              <Stack.Screen name="Dashboard" component={DashboardScreen} />
+              <Stack.Screen name="Dashboard" getComponent={getDashboardScreen} />
               <Stack.Screen name="Welcome" component={WelcomeScreen} />
               <Stack.Screen name="Login" component={LoginScreen} />
               <Stack.Screen name="Register" component={RegisterScreen} />
@@ -433,6 +467,11 @@ export default function App() {
   const [isBiometricUnlocked, setIsBiometricUnlocked] = useState(false);
   const [appLocked, setAppLocked] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [remoteConfig, setRemoteConfig] = useState(null);
+  const [notifModalVisible, setNotifModalVisible] = useState(false);
+  const [notifPermanentlyDenied, setNotifPermanentlyDenied] = useState(false);
+  const [pendingNotifToken, setPendingNotifToken] = useState(null);
+  const setupFcmRef = React.useRef(null);
 
   const parseShakeThreshold = (val) => {
     if (!val || val === 'disabled' || val === 'off' || val === '0') return 0;
@@ -502,11 +541,18 @@ export default function App() {
     };
   }, []);
 
-  // ── Re-lock App when returning from background & listen for setting changes ──
+  // ── Re-lock App when returning from background (debounced 2.5s after launch/reload) ──
   useEffect(() => {
     let lastAppState = AppState.currentState;
+    let lastTransitionTs = Date.now();
     const appStateSub = AppState.addEventListener('change', async (nextState) => {
-      if (lastAppState.match(/inactive|background/) && nextState === 'active') {
+      const now = Date.now();
+      if (
+        lastAppState.match(/inactive|background/) &&
+        nextState === 'active' &&
+        now - lastTransitionTs > 2500
+      ) {
+        lastTransitionTs = now;
         try {
           const bioEnabled = await AsyncStorage.getItem('biometric_enabled');
           const tok = await getToken();
@@ -588,70 +634,35 @@ export default function App() {
     };
   }, [isAuthenticated, shakeSensitivity]);
 
+  // Background queue sync & APK version check deferred until after first interactive frame
   useEffect(() => {
-    let isUpdating = false;
-
-    const performAutoOTAUpdate = async (includeVersionCheck = false) => {
-      if (isUpdating || __DEV__) return;
-      try {
-        if (!Updates.isEnabled || !Updates.checkForUpdateAsync) return;
-        const update = await Updates.checkForUpdateAsync();
-        if (update && update.isAvailable) {
-          isUpdating = true;
-          await Updates.fetchUpdateAsync();
-          // Silently reload only when app is backgrounded/inactive so active user session is never disrupted!
-          if (AppState.currentState !== 'active') {
-            await Updates.reloadAsync();
-          }
-        }
-      } catch (e) {
-        // Silently ignore network or offline errors during background checks
-      } finally {
-        isUpdating = false;
-      }
-
-      if (includeVersionCheck) {
-        try {
-          await checkAppVersion(true);
-        } catch (e) {}
-      }
-    };
-
-    // 1. Check in background after 4 seconds (doesn't block critical app launch)
-    const initialTimer = setTimeout(() => {
-      performAutoOTAUpdate(true);
-      processMutationQueue().catch(() => {});
-    }, 4000);
-
-    // 2. Check periodically every 5 minutes while the app is active (avoid polling every 30s)
-    const timer = setInterval(() => {
-      if (AppState.currentState === 'active') {
-        performAutoOTAUpdate(false);
-        processMutationQueue().catch(() => {});
-      }
-    }, 5 * 60 * 1000);
-
-    // 3. Check every time the user brings the app to the foreground
-    const sub = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        performAutoOTAUpdate();
-        processMutationQueue().catch(() => {});
-      }
+    const unsubVersion = subscribeToUpdateStatus((status) => {
+      setRemoteConfig(status);
     });
-
+    const task = InteractionManager.runAfterInteractions(() => {
+      initErrorTracking().catch(() => {});
+      processMutationQueue().catch(() => {});
+      checkAppVersion(true).catch(() => {});
+    });
     return () => {
-      clearTimeout(initialTimer);
-      clearInterval(timer);
-      sub.remove();
+      unsubVersion?.();
+      task?.cancel?.();
     };
   }, []);
 
   useEffect(() => {
     const setupFCM = async (authToken) => {
       try {
+        let granted = true;
         if (Platform.OS === 'android') {
           if (Platform.Version >= 33) {
-            await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+            const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+            granted = res === PermissionsAndroid.RESULTS.GRANTED;
+            if (res === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+              setNotifPermanentlyDenied(true);
+              setNotifModalVisible(true);
+              return false;
+            }
           }
           await Notifications.setNotificationChannelAsync('expense_tracker_alerts_v3', {
             name: 'Expense Alerts & Reminders',
@@ -701,8 +712,9 @@ export default function App() {
 
         const authStatus = await messaging().requestPermission();
         const enabled =
-          authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-          authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+          granted &&
+          (authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+            authStatus === messaging.AuthorizationStatus.PROVISIONAL);
 
         if (enabled) {
           await messaging().subscribeToTopic('all_users');
@@ -710,7 +722,6 @@ export default function App() {
           
           if (authToken) {
             const fcmToken = await messaging().getToken();
-            console.log('FCM Token:', fcmToken);
             
             // Send token to backend
             try {
@@ -728,10 +739,13 @@ export default function App() {
             }
           }
         }
+        return enabled;
       } catch (error) {
         console.error("FCM Setup Error:", error);
+        return false;
       }
     };
+    setupFcmRef.current = setupFCM;
 
     let unsubscribe = () => {};
     let notifResponseSub = null;
@@ -808,24 +822,43 @@ export default function App() {
         const token = await getToken();
         if (token) {
           setIsAuthenticated(true);
-          setIsLoading(false); // Unblock UI and render Dashboard instantly!
-          // Perform non-critical background initialization asynchronously
-          setTimeout(() => {
-            setupFCM(token);
-            scheduleRandomNotifications();
+          InteractionManager.runAfterInteractions(async () => {
+            try {
+              const hasNativePerm =
+                Platform.OS === 'android' && Platform.Version >= 33
+                  ? await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS)
+                  : true;
+              const msgStatus = await messaging().hasPermission();
+              const alreadyGranted =
+                hasNativePerm &&
+                (msgStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+                  msgStatus === messaging.AuthorizationStatus.PROVISIONAL);
+              const rationaleShown = await AsyncStorage.getItem('notif_rationale_shown');
+
+              if (alreadyGranted) {
+                await setupFCM(token);
+                scheduleRandomNotifications();
+              } else if (rationaleShown !== 'true') {
+                setPendingNotifToken(token);
+                setNotifPermanentlyDenied(false);
+                setNotifModalVisible(true);
+              }
+            } catch {}
             if (Platform.OS === 'android' && NativeModules.AutoCaptureModule) {
               NativeModules.AutoCaptureModule.saveAuthToken?.(String(token));
               NativeModules.AutoCaptureModule.saveBackendUrl?.(BASE_URL);
             }
-          }, 150);
+          });
         } else {
           setIsAuthenticated(false);
-          setIsLoading(false);
-          setTimeout(() => setupFCM(null), 150);
         }
       } catch (e) {
         console.error(e);
+        setIsAuthenticated(false);
+      } finally {
         setIsLoading(false);
+        markBootHealthy();
+        SplashScreen?.hideAsync?.().catch(() => {});
       }
     };
     checkAuth();
@@ -910,29 +943,108 @@ export default function App() {
     );
   }
 
+  const otaUpdateReady = useOtaUpdateReady();
+
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
         <ThemeProvider>
-          <View style={{ flex: 1, backgroundColor: '#070D1E' }}>
-            {!isLoading && (
-              <AppNavigatorContent
-                isAuthenticated={isAuthenticated}
-              />
-            )}
-            {/* 💸 Luxury Snappy Splash Overlay (Fast smooth cross-dissolve into Dashboard) */}
-            {showSplash && (
-              <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
-                <MoneySplashScreen
-                  ready={!isLoading}
-                  onFinish={() => setShowSplash(false)}
-                />
-              </View>
-            )}
-          </View>
+          <RootThemedShell
+            isLoading={isLoading}
+            isAuthenticated={isAuthenticated}
+            showSplash={showSplash}
+            otaUpdateReady={otaUpdateReady}
+            remoteConfig={remoteConfig}
+            onRetryRemoteConfig={() => checkAppVersion(true)}
+            notifModalVisible={notifModalVisible}
+            notifPermanentlyDenied={notifPermanentlyDenied}
+            onAllowNotifications={async () => {
+              await AsyncStorage.setItem('notif_rationale_shown', 'true').catch(() => {});
+              setNotifModalVisible(false);
+              const ok = await setupFcmRef.current?.(pendingNotifToken);
+              if (ok) {
+                scheduleRandomNotifications();
+              }
+            }}
+            onDismissNotifications={async () => {
+              await AsyncStorage.setItem('notif_rationale_shown', 'true').catch(() => {});
+              setNotifModalVisible(false);
+            }}
+            onRetryAuth={() => {
+              setIsLoading(true);
+              getToken()
+                .then((t) => setIsAuthenticated(Boolean(t)))
+                .catch(() => setIsAuthenticated(false))
+                .finally(() => setIsLoading(false));
+            }}
+            onSplashFinish={() => setShowSplash(false)}
+          />
         </ThemeProvider>
       </SafeAreaProvider>
     </ErrorBoundary>
+  );
+}
+
+function RootThemedShell({
+  isLoading,
+  isAuthenticated,
+  showSplash,
+  otaUpdateReady,
+  remoteConfig,
+  onRetryRemoteConfig,
+  notifModalVisible,
+  notifPermanentlyDenied,
+  onAllowNotifications,
+  onDismissNotifications,
+  onRetryAuth,
+  onSplashFinish,
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
+      {!isLoading && <OfflineBanner />}
+      {!isLoading && <AppNavigatorContent isAuthenticated={isAuthenticated} />}
+      {!isLoading && otaUpdateReady && (
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => applyOtaUpdateSafely()}
+          style={{
+            position: 'absolute',
+            top: 46,
+            alignSelf: 'center',
+            backgroundColor: '#2563EB',
+            paddingHorizontal: 14,
+            paddingVertical: 7,
+            borderRadius: 999,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            elevation: 6,
+          }}
+        >
+          <Ionicons name="cloud-download" size={14} color="#FFFFFF" />
+          <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>
+            Update ready — Restart
+          </Text>
+        </TouchableOpacity>
+      )}
+      <NotificationPermissionModal
+        visible={notifModalVisible}
+        permanentlyDenied={notifPermanentlyDenied}
+        onAllow={onAllowNotifications}
+        onDismiss={onDismissNotifications}
+      />
+      <RemoteGateModal remoteConfig={remoteConfig} onRetry={onRetryRemoteConfig} />
+      {showSplash && (
+        <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
+          <MoneySplashScreen
+            ready={!isLoading}
+            onRetry={onRetryAuth}
+            onFinish={onSplashFinish}
+          />
+        </View>
+      )}
+    </View>
   );
 }
 

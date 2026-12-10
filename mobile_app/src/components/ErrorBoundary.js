@@ -9,8 +9,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Updates from 'expo-updates';
 import { captureException } from '../utils/errorTracking';
+import { reloadOnlyIfUpdatePending } from '../utils/updates';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -28,14 +28,8 @@ export default class ErrorBoundary extends React.Component {
 
   handleRestart = async () => {
     try {
-      if (!__DEV__ && Updates.reloadAsync) {
-        const check = await Updates.checkForUpdateAsync().catch(() => ({ isAvailable: false }));
-        if (check?.isAvailable) {
-          await Updates.fetchUpdateAsync().catch(() => {});
-        }
-        await Updates.reloadAsync();
-        return;
-      }
+      const reloaded = await reloadOnlyIfUpdatePending();
+      if (reloaded) return;
     } catch (e) {
       console.log('ErrorBoundary restart error:', e);
     }

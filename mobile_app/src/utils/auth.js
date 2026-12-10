@@ -8,6 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { Platform, NativeModules } from 'react-native';
+import { saveTokenSecurely, migrateAndReadToken } from './tokenStorage';
 
 const { AutoCaptureModule } = NativeModules;
 
@@ -30,24 +31,20 @@ let lastSessionRefreshTs = 0;
 export async function saveAuthData(token, userId, username) {
   try {
     const tokenStr = String(token);
-    // 1. Store sensitive auth token in hardware-backed SecureStore (with AsyncStorage fallback)
-    if (Platform.OS !== 'web') {
-      try {
-        await SecureStore.setItemAsync(TOKEN_KEY, tokenStr);
-      } catch (secErr) {
-        console.warn('SecureStore save failed, using AsyncStorage fallback:', secErr);
-      }
-    }
+    await saveTokenSecurely(tokenStr, {
+      secureStore: SecureStore,
+      asyncStorage: AsyncStorage,
+      platformOS: Platform.OS,
+    });
 
-    // 2. Keep display preferences + redundant token backup in AsyncStorage
+    // Keep non-sensitive display preferences in AsyncStorage (token stays in SecureStore only)
     await AsyncStorage.multiSet([
-      [TOKEN_KEY, tokenStr],
       [USER_ID_KEY, String(userId)],
       [USERNAME_KEY, String(username || 'User')],
       [LOGIN_TIME_KEY, String(Date.now())],
     ]);
 
-    // 3. Keep native Kotlin auto-capture engine synced with active user token
+    // Keep native Kotlin auto-capture engine synced with active user token
     if (Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
       AutoCaptureModule.saveAuthToken(tokenStr);
     }
@@ -60,23 +57,11 @@ export async function saveAuthData(token, userId, username) {
 
 export async function getToken() {
   try {
-    let token = null;
-    if (Platform.OS !== 'web') {
-      try {
-        token = await SecureStore.getItemAsync(TOKEN_KEY);
-      } catch (secErr) {
-        console.warn('SecureStore read failed, falling back to AsyncStorage:', secErr);
-      }
-      // Fallback to AsyncStorage if SecureStore is empty or failed
-      if (!token) {
-        token = await AsyncStorage.getItem(TOKEN_KEY);
-        if (token) {
-          SecureStore.setItemAsync(TOKEN_KEY, token).catch(() => {});
-        }
-      }
-    } else {
-      token = await AsyncStorage.getItem(TOKEN_KEY);
-    }
+    const token = await migrateAndReadToken({
+      secureStore: SecureStore,
+      asyncStorage: AsyncStorage,
+      platformOS: Platform.OS,
+    });
 
     if (!token) return null;
 

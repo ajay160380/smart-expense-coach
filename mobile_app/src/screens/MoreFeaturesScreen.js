@@ -47,6 +47,7 @@ import WidgetSelectionModal from '../components/WidgetSelectionModal';
 import DeleteAccountModal from '../components/DeleteAccountModal';
 import { checkAppVersion, downloadAndInstallLatestApk, subscribeToUpdateStatus, CURRENT_APP_VERSION } from '../utils/versionCheck';
 import UpdateCheckModal from '../components/UpdateCheckModal';
+import ReportBugButton from '../components/ReportBugButton';
 
 export default function MoreFeaturesScreen({ navigation }) {
   const { isDark, colors, toggleTheme } = useTheme();
@@ -628,6 +629,14 @@ export default function MoreFeaturesScreen({ navigation }) {
               isLast
             />
           )}
+        </View>
+
+        <View style={{ alignItems: 'center', marginBottom: 14 }}>
+          <ReportBugButton
+            context="more_features_support"
+            identifier={profile?.email || profile?.phone_number || profile?.username || ''}
+            label="Report Bug / Contact Support"
+          />
         </View>
 
         {/* ── SECTION: PREFERENCES & DISPLAY ── */}

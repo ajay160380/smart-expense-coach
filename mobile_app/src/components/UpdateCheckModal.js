@@ -8,19 +8,15 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Updates from 'expo-updates';
 import {
-  checkAppVersion,
   downloadAndInstallLatestApk,
   CURRENT_APP_VERSION,
 } from '../utils/versionCheck';
-
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out')), ms)),
-  ]);
-}
+import {
+  checkForUpdatesUnified,
+  fetchPendingOtaUpdate,
+  applyOtaUpdateSafely,
+} from '../utils/updates';
 
 export default function UpdateCheckModal({ visible, onClose, initialApkInfo = null }) {
   const [phase, setPhase] = useState('checking'); // checking | ota_available | downloading | apk_available | up_to_date | error
@@ -31,27 +27,23 @@ export default function UpdateCheckModal({ visible, onClose, initialApkInfo = nu
     setPhase('checking');
     setStatusNote('Checking for latest updates...');
     try {
-      const otaPromise =
-        !__DEV__ && Updates.isEnabled && Updates.checkForUpdateAsync
-          ? withTimeout(Updates.checkForUpdateAsync(), 6000).catch(() => null)
-          : Promise.resolve(null);
+      const { otaAvailable, apkInfo: nextApk, error } = await checkForUpdatesUnified();
+      if (error) {
+        setPhase('error');
+        setStatusNote('Could not reach update server. Please try again.');
+        return;
+      }
 
-      const apkPromise = withTimeout(checkAppVersion(true), 6000).catch(() => ({
-        hasUpdate: false,
-      }));
-
-      const [otaRes, apkRes] = await Promise.all([otaPromise, apkPromise]);
-
-      if (otaRes?.isAvailable) {
+      if (otaAvailable) {
         setPhase('ota_available');
         setStatusNote('A live update is ready to download and apply.');
         return;
       }
 
-      if (apkRes?.hasUpdate) {
-        setApkInfo(apkRes);
+      if (nextApk?.hasUpdate) {
+        setApkInfo(nextApk);
         setPhase('apk_available');
-        setStatusNote(`New version v${apkRes.latestVersion} is ready to install.`);
+        setStatusNote(`New version v${nextApk.latestVersion} is ready to install.`);
         return;
       }
 
@@ -78,19 +70,20 @@ export default function UpdateCheckModal({ visible, onClose, initialApkInfo = nu
   const handleInstallOta = async () => {
     setPhase('downloading');
     setStatusNote('Downloading update...');
-    try {
-      await withTimeout(Updates.fetchUpdateAsync(), 30000);
-      setStatusNote('Applying update & restarting...');
-      setTimeout(() => {
-        Updates.reloadAsync().catch(() => {
-          setPhase('error');
-          setStatusNote('Downloaded! Please restart the app manually.');
-        });
-      }, 250);
-    } catch (e) {
+    const downloaded = await fetchPendingOtaUpdate();
+    if (!downloaded) {
       setPhase('error');
       setStatusNote('Download failed. Please check your internet and retry.');
+      return;
     }
+    setStatusNote('Applying update & restarting...');
+    setTimeout(async () => {
+      const reloaded = await applyOtaUpdateSafely();
+      if (!reloaded) {
+        setPhase('error');
+        setStatusNote('Downloaded! Please close and reopen the app to apply.');
+      }
+    }, 200);
   };
 
   if (!visible) return null;

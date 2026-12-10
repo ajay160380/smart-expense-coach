@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Outfit:wght@700;800;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+
+    #s5-root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+    }
+
+    .s5-stage {
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 120px;
+      text-align: center;
+      gap: 28px;
+    }
+
+    .outro-logo-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .outro-halo {
+      position: absolute;
+      inset: -28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 211, 102, 0.45), rgba(129, 140, 248, 0.22), transparent 70%);
+      filter: blur(22px);
+    }
+
+    .outro-icon {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      border-radius: 38px;
+      border: 3px solid #334155;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+      object-fit: cover;
+    }
+
+    .outro-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 98px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #f8fafc;
+      line-height: 1.04;
+    }
+
+    .outro-tagline {
+      font-size: 40px;
+      font-weight: 600;
+      color: #4ade80;
+      letter-spacing: -0.01em;
+    }
+
+    .platform-row {
+      display: flex;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .plat-pill {
+      padding: 16px 32px;
+      border-radius: 100px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-family: "Outfit", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="s5-root" data-composition-id="scene-5-outro" data-width="1920" data-height="1080">
+    <div class="s5-stage">
+      <div id="s5-logo" class="outro-logo-wrap">
+        <div id="outro-halo" class="outro-halo"></div>
+        <img src="../assets/images/app-icon.png" alt="Expense Tracker Icon" class="outro-icon" />
+      </div>
+      <h2 id="s5-title" class="outro-title">Expense Tracker</h2>
+      <p id="s5-tagline" class="outro-tagline">Track every rupee where you chat.</p>
+      <div id="s5-pills" class="platform-row">
+        <span class="plat-pill">WhatsApp Bot</span>
+        <span class="plat-pill">Web Dashboard</span>
+        <span class="plat-pill">Android App</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s5-stage", { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0);
+    tl.fromTo("#s5-logo", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.4)" }, 0.04);
+    tl.fromTo("#s5-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.12);
+    tl.fromTo("#s5-tagline", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 0.24);
+    tl.fromTo("#s5-pills", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.32);
+    tl.to({}, { duration: 0.01 }, 2.99);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-5-outro"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+
+</html>

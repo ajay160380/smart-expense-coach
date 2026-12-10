@@ -1,31 +1,102 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- * EXPENSE TRACKER — CLIENT ERROR TRACKING SERVICE (ITEM 15)
- * Captures unhandled JS exceptions, React error boundaries,
- * and reports them to the centralized server backend.
+ * EXPENSE TRACKER — CLIENT ERROR TRACKING SERVICE
+ * Captures unhandled JS exceptions & React error boundaries,
+ * tags with OTA runtimeVersion + updateId, and forwards to Sentry + backend.
  * ═══════════════════════════════════════════════════════════════
  */
 
 import api from '../api/config';
 import { Platform } from 'react-native';
+import { getUpdateMetadata, recordBootStartAndCheckRollback, markBootHealthy } from './updates';
+
+let sentryClient = null;
+let initialized = false;
+
+function getSentry() {
+  if (sentryClient !== null) return sentryClient;
+  try {
+    sentryClient = require('@sentry/react-native');
+  } catch (e) {
+    sentryClient = false;
+  }
+  return sentryClient;
+}
+
+export async function initErrorTracking() {
+  if (initialized) return;
+  initialized = true;
+
+  const meta = getUpdateMetadata();
+  const sentry = getSentry();
+  if (sentry && process.env.EXPO_PUBLIC_SENTRY_DSN) {
+    try {
+      sentry.init({
+        dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+        tracesSampleRate: 0.1,
+        enableNative: true,
+      });
+      sentry.setTag('runtimeVersion', String(meta.runtimeVersion));
+      sentry.setTag('updateId', String(meta.updateId));
+      sentry.setTag('channel', String(meta.channel));
+    } catch (e) {}
+  }
+
+  const bootStatus = await recordBootStartAndCheckRollback();
+  if (bootStatus.shouldLogRollbackWarning) {
+    captureException(new Error('Repeated boot failure detected after OTA update'), {
+      bootStatus,
+      ...meta,
+    });
+  }
+
+  if (typeof global !== 'undefined' && global.ErrorUtils?.getGlobalHandler) {
+    const defaultHandler = global.ErrorUtils.getGlobalHandler();
+    global.ErrorUtils.setGlobalHandler((error, isFatal) => {
+      captureException(error, { isFatal: Boolean(isFatal) });
+      if (typeof defaultHandler === 'function') {
+        defaultHandler(error, isFatal);
+      }
+    });
+  }
+}
+
+export { markBootHealthy };
 
 export function captureException(error, context = {}) {
   try {
     const errorMessage = error?.message || String(error);
     const stackTrace = error?.stack || (typeof context === 'object' ? JSON.stringify(context) : '');
+    const meta = getUpdateMetadata();
 
     if (__DEV__) {
-      console.warn('[ErrorTracker] 🚨 Exception captured:', errorMessage);
+      console.warn('[ErrorTracker] Exception captured:', errorMessage);
     }
 
-    // Report error to backend asynchronously
+    const sentry = getSentry();
+    if (sentry && sentry.captureException) {
+      try {
+        sentry.withScope((scope) => {
+          scope.setTag('runtimeVersion', String(meta.runtimeVersion));
+          scope.setTag('updateId', String(meta.updateId));
+          scope.setExtra('context', context);
+          sentry.captureException(error instanceof Error ? error : new Error(errorMessage));
+        });
+      } catch (e) {}
+    }
+
+    // Report error to backend asynchronously with OTA metadata
     api.post('/api/analytics/log-error/', {
       error_message: errorMessage,
       stack_trace: stackTrace,
       device_info: {
         platform: Platform.OS,
         os_version: Platform.Version,
-        context: context,
+        runtimeVersion: meta.runtimeVersion,
+        updateId: meta.updateId,
+        channel: meta.channel,
+        isEmbeddedLaunch: meta.isEmbeddedLaunch,
+        context,
         timestamp: new Date().toISOString(),
       },
     }).catch(() => {});

@@ -424,11 +424,28 @@ export default function HistoryScreen({ navigation }) {
                             ? exp.description.charAt(0).toUpperCase() + exp.description.slice(1)
                             : catKey.charAt(0).toUpperCase() + catKey.slice(1)}
                         </Text>
-                        <Text style={[styles.expTime, isDark && { color: colors.textMuted }]}>
-                          {group.title === 'Today' || group.title === 'Yesterday'
-                            ? `${group.title}, ${formatItemTime(exp.date)}`
-                            : `${group.title}`}
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={[styles.expTime, isDark && { color: colors.textMuted }]}>
+                            {group.title === 'Today' || group.title === 'Yesterday'
+                              ? `${group.title}, ${formatItemTime(exp.date)}`
+                              : `${group.title}`}
+                          </Text>
+                          {Boolean(exp.is_pending_sync) && (
+                            <View
+                              style={{
+                                backgroundColor: '#FEF3C7',
+                                paddingHorizontal: 6,
+                                paddingVertical: 1,
+                                borderRadius: 6,
+                              }}
+                              accessibilityLabel="Pending sync"
+                            >
+                              <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#B45309' }}>
+                                Pending sync
+                              </Text>
+                            </View>
+                          )}
+                        </View>
                       </View>
 
                       {/* Amount Bold on Right */}
