@@ -17,7 +17,7 @@ import api from '../api/config';
 import { formatApiError } from '../utils/errors';
 import { clearAuthData } from '../utils/auth';
 
-export function ChangePasswordModal({ visible, onClose, isDark, colors }) {
+export function ChangePasswordModal({ visible, onClose, onForgotPassword, isDark, colors }) {
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -70,6 +70,18 @@ export function ChangePasswordModal({ visible, onClose, isDark, colors }) {
             placeholder="Enter current password"
             placeholderTextColor="#94A3B8"
           />
+          {onForgotPassword && (
+            <TouchableOpacity
+              onPress={onForgotPassword}
+              style={{ alignSelf: 'flex-end', marginBottom: 4, paddingVertical: 2 }}
+              accessibilityRole="button"
+              accessibilityLabel="Forgot current password, reset via OTP"
+            >
+              <Text style={{ color: '#2563EB', fontSize: 12.5, fontWeight: '700' }}>
+                Forgot current password? Reset via OTP
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <Text style={[styles.label, isDark && { color: colors.textSecondary }]}>NEW PASSWORD</Text>
           <TextInput

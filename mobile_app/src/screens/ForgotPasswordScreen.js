@@ -23,9 +23,10 @@ import { formatApiError } from '../utils/errors';
 import { validatePassword } from '../utils/validation';
 import analytics from '../utils/analytics';
 
-export default function ForgotPasswordScreen({ navigation }) {
+export default function ForgotPasswordScreen({ navigation, route }) {
+  const fromProfile = Boolean(route?.params?.fromProfile);
   const [step, setStep] = useState(1); // 1=Identifier, 2=OTP, 3=New Password
-  const [identifier, setIdentifier] = useState('');
+  const [identifier, setIdentifier] = useState(String(route?.params?.identifier || ''));
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -100,7 +101,9 @@ export default function ForgotPasswordScreen({ navigation }) {
         new_password: newPassword
       });
       Alert.alert('Password Reset Success! 🔒', res.data?.message || 'Your password was updated. You can now login.', [
-        { text: 'Go to Login', onPress: () => navigation.replace('Login') }
+        fromProfile
+          ? { text: 'Done', onPress: () => navigation.goBack() }
+          : { text: 'Go to Login', onPress: () => navigation.replace('Login') }
       ]);
     } catch (error) {
       Alert.alert('Reset Failed', formatApiError(error));

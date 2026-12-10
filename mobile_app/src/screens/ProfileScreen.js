@@ -1082,6 +1082,12 @@ export default function ProfileScreen({ navigation }) {
       <ChangePasswordModal
         visible={changePwVisible}
         onClose={() => setChangePwVisible(false)}
+        onForgotPassword={() => {
+          setChangePwVisible(false);
+          const rawPhone = String(profile?.phone_number || '');
+          const prefill = (!rawPhone.startsWith('g_') && rawPhone) || profile?.email || '';
+          navigation.navigate('ForgotPassword', { fromProfile: true, identifier: prefill });
+        }}
         isDark={isDark}
         colors={colors}
       />
