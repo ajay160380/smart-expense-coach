@@ -159,7 +159,7 @@ sequenceDiagram
 
 <div align="center">
 
-### 👉 [**Launch Expense Tracker**](https://smart-expense-coach.onrender.com) 👈
+### 👉 [**Launch Expense Tracker**](https://expense-coach-prxm.onrender.com) 👈
 
 [![Open Web App](https://img.shields.io/badge/🌐%20Open%20Web%20App-smart--expense--coach.onrender.com-4CAF50?style=for-the-badge)](https://smart-expense-coach.onrender.com)
 [![Status](https://img.shields.io/website?url=https%3A%2F%2Fsmart-expense-coach.onrender.com&up_message=live&down_message=waking%20up&style=for-the-badge)](https://smart-expense-coach.onrender.com)
