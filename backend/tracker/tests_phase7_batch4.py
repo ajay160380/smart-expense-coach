@@ -120,7 +120,7 @@ class Batch4AccountManagementTests(TestCase):
         self.assertEqual(res_pw.json().get('code'), 'VERIFICATION_REQUIRED')
 
     def test_b4_soft_delete_excludes_from_totals_exports_analytics_and_restores(self):
-        e1 = Expense.objects.create(user=self.user, amount=300, category='food', description='Lunch')
+        Expense.objects.create(user=self.user, amount=300, category='food', description='Lunch')
         e2 = Expense.objects.create(user=self.user, amount=700, category='shopping', description='Shoes')
 
         # Soft-delete e2
