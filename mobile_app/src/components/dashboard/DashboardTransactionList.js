@@ -70,6 +70,22 @@ const TransactionRow = React.memo(function TransactionRow({
           <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>
             {formatDate(exp.date)}
           </Text>
+          {Boolean(exp.is_pending_sync) && (
+            <View
+              style={{
+                marginLeft: 6,
+                backgroundColor: '#FEF3C7',
+                paddingHorizontal: 6,
+                paddingVertical: 1,
+                borderRadius: 6,
+              }}
+              accessibilityLabel="Pending sync"
+            >
+              <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#B45309' }}>
+                Pending sync
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 

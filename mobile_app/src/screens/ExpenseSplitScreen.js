@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { GlassCard, GradientButton, EmptyState, SectionHeader } from '../components/SharedComponents';
+import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 
 import { useFocusEffect } from '@react-navigation/native';
 import api, { BASE_URL } from '../api/config';
@@ -43,13 +44,16 @@ export default function ExpenseSplitScreen({ navigation }) {
   // Summary
   const [showSummary, setShowSummary] = useState(null);
   const [summaryData, setSummaryData] = useState(null);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchGroups = async () => {
+    setLoadError(false);
     try {
       const res = await api.get('/api/splits/');
       setGroups(res.data?.groups || []);
     } catch (error) {
       console.error('Splits fetch error:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -240,7 +244,23 @@ export default function ExpenseSplitScreen({ navigation }) {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.center}><ActivityIndicator color={COLORS.primary} size="large" /></View>
+        <ScreenLoadingSkeleton rows={4} />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError && groups.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.center}>
+          <ScreenErrorState
+            title="Could not load split groups"
+            onRetry={() => {
+              setLoading(true);
+              fetchGroups();
+            }}
+          />
+        </View>
       </SafeAreaView>
     );
   }

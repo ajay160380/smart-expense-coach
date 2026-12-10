@@ -9926,15 +9926,29 @@ def download_apk(request):
 @csrf_exempt
 def get_app_version(request):
     """
-    Returns latest app version information so the mobile app can notify users
-    when a new APK build is available and provide 1-tap download.
+    Returns latest app version and remote config flags so the mobile app can
+    prompt for updates, enforce min_supported_version, or display maintenance mode.
     """
     base = request.build_absolute_uri('/')[:-1] if request else 'https://expense-coach-prxm.onrender.com'
     direct_url = f"{base}/download-apk/"
+    min_version = os.environ.get('APP_MIN_SUPPORTED_VERSION', '1.0.0')
+    try:
+        min_code = int(os.environ.get('APP_MIN_SUPPORTED_VERSION_CODE', '1') or 1)
+    except (TypeError, ValueError):
+        min_code = 1
+    maintenance_mode = os.environ.get('APP_MAINTENANCE_MODE', 'false').strip().lower() in ('1', 'true', 'yes')
+    maintenance_message = os.environ.get(
+        'APP_MAINTENANCE_MESSAGE',
+        'We are performing scheduled maintenance to improve reliability. Please check back shortly.',
+    )
     return JsonResponse({
         "status": "success",
-        "latest_version": "1.4.2",
-        "latest_version_code": 12,
+        "latest_version": os.environ.get('APP_LATEST_VERSION', '1.4.2'),
+        "latest_version_code": int(os.environ.get('APP_LATEST_VERSION_CODE', '12') or 12),
+        "min_supported_version": min_version,
+        "min_supported_version_code": min_code,
+        "maintenance_mode": maintenance_mode,
+        "maintenance_message": maintenance_message,
         "apk_url": direct_url,
         "direct_expo_url": GITHUB_APK_CDN_URL,
         "release_notes": "Interactive Feature Tour, Keyboard Safe Area fixes, and smoother animations!",

@@ -52,15 +52,25 @@ export async function checkAppVersion(silent = true) {
 
     const latestCode = Number(data.latest_version_code || 0);
     const latestVersion = data.latest_version || CURRENT_APP_VERSION;
+    const minSupportedCode = Number(data.min_supported_version_code || 1);
+    const minSupportedVersion = data.min_supported_version || '1.0.0';
+    const maintenanceMode = Boolean(data.maintenance_mode);
+    const maintenanceMessage = data.maintenance_message || '';
     const directUrl = data.direct_expo_url || FALLBACK_APK_URL;
     const apkUrl = directUrl || data.apk_url || FALLBACK_APK_URL;
     const releaseNotes = data.release_notes || 'New features and performance improvements.';
 
     // Has update if server version code is greater than current device's version code
     const hasUpdate = latestCode > CURRENT_VERSION_CODE;
+    const forceUpdate = minSupportedCode > CURRENT_VERSION_CODE;
 
     const result = {
       hasUpdate,
+      forceUpdate,
+      maintenanceMode,
+      maintenanceMessage,
+      minSupportedVersion,
+      minSupportedCode,
       latestVersion,
       latestCode,
       currentVersion: CURRENT_APP_VERSION,

@@ -23,6 +23,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
+import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 import { GlassCard, EmptyState, SectionHeader } from '../components/SharedComponents';
 import DonutChart from '../components/DonutChart';
 import { useFocusEffect } from '@react-navigation/native';
@@ -40,21 +41,28 @@ export default function AnalyticsScreen({ navigation }) {
   const [heatmapWeeks, setHeatmapWeeks] = useState([]);
   const [habitWarning, setHabitWarning] = useState('');
   const [habitLoading, setHabitLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchAnalytics = async () => {
+    setLoadError(false);
     try {
       const [res, hmRes] = await Promise.allSettled([
         api.get(`/analytics/?period=${period}`),
         api.get('/api/heatmap/'),
       ]);
-      if (res.status === 'fulfilled') setAnalytics(res.value.data);
+      if (res.status === 'fulfilled') {
+        setAnalytics(res.value.data);
+      } else {
+        setLoadError(true);
+      }
       if (hmRes.status === 'fulfilled' && Array.isArray(hmRes.value.data?.weeks)) {
         setHeatmapWeeks(hmRes.value.data.weeks.slice(-16));
       }
     } catch (error) {
       console.error('Analytics fetch error:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -102,11 +110,23 @@ export default function AnalyticsScreen({ navigation }) {
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar style="dark" />
+        <ScreenLoadingSkeleton rows={4} />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError && !analytics) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar style="dark" />
         <View style={styles.center}>
-          <ActivityIndicator color={COLORS.primary} size="large" />
-          <Text style={{ color: COLORS.textSecondary, marginTop: 12, fontWeight: '600' }}>
-            Analyzing spending data...
-          </Text>
+          <ScreenErrorState
+            title="Could not load analytics"
+            onRetry={() => {
+              setLoading(true);
+              fetchAnalytics();
+            }}
+          />
         </View>
       </SafeAreaView>
     );

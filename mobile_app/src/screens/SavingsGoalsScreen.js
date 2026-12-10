@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { GradientButton, EmptyState } from '../components/SharedComponents';
+import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import api from '../api/config';
@@ -42,6 +43,7 @@ export default function SavingsGoalsScreen({ navigation }) {
   const { isDark, colors } = useTheme();
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showAddMoney, setShowAddMoney] = useState(null);
@@ -55,11 +57,13 @@ export default function SavingsGoalsScreen({ navigation }) {
   const [submitting, setSubmitting] = useState(false);
 
   const fetchGoals = async () => {
+    setLoadError(false);
     try {
       const res = await api.get('/api/savings-goals/');
       setGoals(res.data?.goals || []);
     } catch (error) {
       console.error('Goals fetch error:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -161,8 +165,22 @@ export default function SavingsGoalsScreen({ navigation }) {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
+        <ScreenLoadingSkeleton rows={4} />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError && goals.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
         <View style={styles.center}>
-          <ActivityIndicator color={THEME.accentNeon} size="large" />
+          <ScreenErrorState
+            title="Could not load savings goals"
+            onRetry={() => {
+              setLoading(true);
+              fetchGoals();
+            }}
+          />
         </View>
       </SafeAreaView>
     );

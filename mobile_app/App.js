@@ -32,6 +32,9 @@ import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { checkAppVersion, subscribeToUpdateStatus } from './src/utils/versionCheck';
 import { applyOtaUpdateSafely, useOtaUpdateReady } from './src/utils/updates';
 import { initErrorTracking, markBootHealthy } from './src/utils/errorTracking';
+import OfflineBanner from './src/components/OfflineBanner';
+import RemoteGateModal from './src/components/RemoteGateModal';
+import NotificationPermissionModal from './src/components/NotificationPermissionModal';
 
 let SplashScreen = null;
 try {
@@ -345,14 +348,40 @@ const linking = {
   },
 };
 
+const ALLOWED_NOTIFICATION_SCREENS = new Set([
+  'Dashboard',
+  'DashboardMain',
+  'AddExpense',
+  'VoiceExpense',
+  'History',
+  'Analytics',
+  'SavingsGoals',
+  'Subscriptions',
+  'ExpenseSplit',
+  'MoneyBreakdown',
+  'AIChat',
+  'Notifications',
+  'Profile',
+  'MoreFeatures',
+  'AdminPanel',
+]);
+
 function navigateToNotificationScreen(screen) {
-  if (!navigationRef.isReady() || !screen) return;
-  if (screen === 'Dashboard' || screen === 'DashboardMain') {
-    navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'DashboardMain' } });
-  } else if (screen === 'Profile') {
-    navigationRef.navigate('MainTabs', { screen: 'More', params: { screen: 'Profile' } });
-  } else {
-    navigationRef.navigate(screen);
+  if (!navigationRef.isReady() || !screen || typeof screen !== 'string') return;
+  try {
+    if (screen === 'Dashboard' || screen === 'DashboardMain') {
+      navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'DashboardMain' } });
+    } else if (screen === 'Profile') {
+      navigationRef.navigate('MainTabs', { screen: 'More', params: { screen: 'Profile' } });
+    } else if (ALLOWED_NOTIFICATION_SCREENS.has(screen)) {
+      navigationRef.navigate(screen);
+    } else {
+      navigationRef.navigate('NotFound');
+    }
+  } catch (e) {
+    try {
+      navigationRef.navigate('NotFound');
+    } catch {}
   }
 }
 
@@ -438,6 +467,11 @@ export default function App() {
   const [isBiometricUnlocked, setIsBiometricUnlocked] = useState(false);
   const [appLocked, setAppLocked] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [remoteConfig, setRemoteConfig] = useState(null);
+  const [notifModalVisible, setNotifModalVisible] = useState(false);
+  const [notifPermanentlyDenied, setNotifPermanentlyDenied] = useState(false);
+  const [pendingNotifToken, setPendingNotifToken] = useState(null);
+  const setupFcmRef = React.useRef(null);
 
   const parseShakeThreshold = (val) => {
     if (!val || val === 'disabled' || val === 'off' || val === '0') return 0;
@@ -602,20 +636,33 @@ export default function App() {
 
   // Background queue sync & APK version check deferred until after first interactive frame
   useEffect(() => {
+    const unsubVersion = subscribeToUpdateStatus((status) => {
+      setRemoteConfig(status);
+    });
     const task = InteractionManager.runAfterInteractions(() => {
       initErrorTracking().catch(() => {});
       processMutationQueue().catch(() => {});
       checkAppVersion(true).catch(() => {});
     });
-    return () => task?.cancel?.();
+    return () => {
+      unsubVersion?.();
+      task?.cancel?.();
+    };
   }, []);
 
   useEffect(() => {
     const setupFCM = async (authToken) => {
       try {
+        let granted = true;
         if (Platform.OS === 'android') {
           if (Platform.Version >= 33) {
-            await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+            const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+            granted = res === PermissionsAndroid.RESULTS.GRANTED;
+            if (res === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+              setNotifPermanentlyDenied(true);
+              setNotifModalVisible(true);
+              return false;
+            }
           }
           await Notifications.setNotificationChannelAsync('expense_tracker_alerts_v3', {
             name: 'Expense Alerts & Reminders',
@@ -665,8 +712,9 @@ export default function App() {
 
         const authStatus = await messaging().requestPermission();
         const enabled =
-          authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-          authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+          granted &&
+          (authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+            authStatus === messaging.AuthorizationStatus.PROVISIONAL);
 
         if (enabled) {
           await messaging().subscribeToTopic('all_users');
@@ -692,10 +740,13 @@ export default function App() {
             }
           }
         }
+        return enabled;
       } catch (error) {
         console.error("FCM Setup Error:", error);
+        return false;
       }
     };
+    setupFcmRef.current = setupFCM;
 
     let unsubscribe = () => {};
     let notifResponseSub = null;
@@ -772,9 +823,28 @@ export default function App() {
         const token = await getToken();
         if (token) {
           setIsAuthenticated(true);
-          InteractionManager.runAfterInteractions(() => {
-            setupFCM(token);
-            scheduleRandomNotifications();
+          InteractionManager.runAfterInteractions(async () => {
+            try {
+              const hasNativePerm =
+                Platform.OS === 'android' && Platform.Version >= 33
+                  ? await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS)
+                  : true;
+              const msgStatus = await messaging().hasPermission();
+              const alreadyGranted =
+                hasNativePerm &&
+                (msgStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+                  msgStatus === messaging.AuthorizationStatus.PROVISIONAL);
+              const rationaleShown = await AsyncStorage.getItem('notif_rationale_shown');
+
+              if (alreadyGranted) {
+                await setupFCM(token);
+                scheduleRandomNotifications();
+              } else if (rationaleShown !== 'true') {
+                setPendingNotifToken(token);
+                setNotifPermanentlyDenied(false);
+                setNotifModalVisible(true);
+              }
+            } catch {}
             if (Platform.OS === 'android' && NativeModules.AutoCaptureModule) {
               NativeModules.AutoCaptureModule.saveAuthToken?.(String(token));
               NativeModules.AutoCaptureModule.saveBackendUrl?.(BASE_URL);
@@ -782,9 +852,6 @@ export default function App() {
           });
         } else {
           setIsAuthenticated(false);
-          InteractionManager.runAfterInteractions(() => {
-            setupFCM(null);
-          });
         }
       } catch (e) {
         console.error(e);
@@ -888,6 +955,22 @@ export default function App() {
             isAuthenticated={isAuthenticated}
             showSplash={showSplash}
             otaUpdateReady={otaUpdateReady}
+            remoteConfig={remoteConfig}
+            onRetryRemoteConfig={() => checkAppVersion(true)}
+            notifModalVisible={notifModalVisible}
+            notifPermanentlyDenied={notifPermanentlyDenied}
+            onAllowNotifications={async () => {
+              await AsyncStorage.setItem('notif_rationale_shown', 'true').catch(() => {});
+              setNotifModalVisible(false);
+              const ok = await setupFcmRef.current?.(pendingNotifToken);
+              if (ok) {
+                scheduleRandomNotifications();
+              }
+            }}
+            onDismissNotifications={async () => {
+              await AsyncStorage.setItem('notif_rationale_shown', 'true').catch(() => {});
+              setNotifModalVisible(false);
+            }}
             onRetryAuth={() => {
               setIsLoading(true);
               getToken()
@@ -908,12 +991,19 @@ function RootThemedShell({
   isAuthenticated,
   showSplash,
   otaUpdateReady,
+  remoteConfig,
+  onRetryRemoteConfig,
+  notifModalVisible,
+  notifPermanentlyDenied,
+  onAllowNotifications,
+  onDismissNotifications,
   onRetryAuth,
   onSplashFinish,
 }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
+      {!isLoading && <OfflineBanner />}
       {!isLoading && <AppNavigatorContent isAuthenticated={isAuthenticated} />}
       {!isLoading && otaUpdateReady && (
         <TouchableOpacity
@@ -939,6 +1029,13 @@ function RootThemedShell({
           </Text>
         </TouchableOpacity>
       )}
+      <NotificationPermissionModal
+        visible={notifModalVisible}
+        permanentlyDenied={notifPermanentlyDenied}
+        onAllow={onAllowNotifications}
+        onDismiss={onDismissNotifications}
+      />
+      <RemoteGateModal remoteConfig={remoteConfig} onRetry={onRetryRemoteConfig} />
       {showSplash && (
         <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
           <MoneySplashScreen

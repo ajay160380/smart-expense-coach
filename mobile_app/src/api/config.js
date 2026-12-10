@@ -6,6 +6,7 @@
  */
 
 import axios from 'axios';
+import { DeviceEventEmitter } from 'react-native';
 import { getToken, clearAuthData } from '../utils/auth';
 
 // ── Base URL — configurable for environment ──
@@ -89,6 +90,7 @@ api.interceptors.response.use(
       clearTimeout(response.config.__warmTimer);
     }
     notifyServerWarming(false);
+    DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', false);
     return response;
   },
   async (error) => {
@@ -145,7 +147,10 @@ api.interceptors.response.use(
 
     // ── Network Error ──
     if (!error.response && error.message === 'Network Error') {
+      DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', true);
       console.warn('🔴 Network error — no connection. URL WAS:', error.config ? error.config.url : 'UNKNOWN');
+    } else if (error.response) {
+      DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', false);
     }
 
     // ── Timeout ──
