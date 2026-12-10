@@ -150,3 +150,33 @@ class Batch4AccountManagementTests(TestCase):
         self.assertEqual(Expense.objects.filter(user=self.user).count(), 2)
         res_dash2 = self.client_api.get('/api/dashboard-all/')
         self.assertEqual(float(res_dash2.json()['stats']['total_spent']), 1000.0)
+
+    def test_complete_google_profile_verifies_otp_and_saves_canonical_phone(self):
+        google_user = User.objects.create_user(
+            username='google_u1', email='google_u1@gmail.com', password='StrongPassword99!'
+        )
+        google_profile = UserProfile.objects.create(
+            user=google_user,
+            phone_number='g_placeholder_123',
+            phone_verified=False,
+            email_verified=True,
+        )
+        tok = Token.objects.create(user=google_user)
+        OTPVerification.objects.create(
+            identifier='917905398965', otp_code='634961', action='link_phone', is_verified=False
+        )
+
+        res = self.client.post(
+            '/api/auth/complete-google-profile/',
+            data=json.dumps({
+                'token': tok.key,
+                'phone_number': '7905398965',
+                'otp': '634961',
+                'consent_accepted': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+        google_profile.refresh_from_db()
+        self.assertEqual(google_profile.phone_number, '917905398965')
+        self.assertTrue(google_profile.phone_verified)

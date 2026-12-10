@@ -8976,7 +8976,7 @@ def api_complete_google_profile(request):
         
     # Verify OTP
     records = OTPVerification.objects.filter(
-        identifier__in=[phone_target, p_alt],
+        identifier__in=phone_lookup_variants(phone_target),
         created_at__gte=timezone.now() - timedelta(minutes=10)
     ).order_by('-created_at')
 
@@ -8996,7 +8996,7 @@ def api_complete_google_profile(request):
     if not otp_record:
         # Fallback check if verified in this 10m window for link_phone
         otp_record = OTPVerification.objects.filter(
-            identifier__in=[phone_target, p_alt],
+            identifier__in=phone_lookup_variants(phone_target),
             action='link_phone',
             is_verified=True,
             created_at__gte=timezone.now() - timedelta(minutes=10)
