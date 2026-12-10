@@ -3,7 +3,7 @@ import os
 import tempfile
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import TestCase, override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -12,7 +12,6 @@ from tracker.services.privacy import (
     mask_email,
     mask_phone,
     redact_pii_for_ai,
-    scrub_analytics_properties,
 )
 
 

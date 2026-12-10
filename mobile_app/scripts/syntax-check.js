@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const parser = require('../node_modules/@babel/parser');
+let parser;
+try {
+  parser = require('../node_modules/@babel/parser');
+} catch {
+  parser = require('@babel/parser');
+}
 
 const rootDir = path.resolve(__dirname, '..');
 const targets = [path.join(rootDir, 'App.js')];
