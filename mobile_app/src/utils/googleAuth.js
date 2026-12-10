@@ -207,7 +207,13 @@ export function useGoogleAuth({ mode = 'login', onSuccess, onError, onStart, onA
       const idToken = response.authentication?.idToken || response.params?.id_token;
       const code = response.params?.code;
 
-      if (!accessToken && !idToken && !code) {
+      if (!accessToken && !idToken) {
+        // Wait for expo-auth-session's built-in PKCE code exchange to populate response.authentication
+        if (code) {
+          return;
+        }
+        lastProcessedResponseRef.current = response;
+        setLoading(false);
         return;
       }
 
@@ -284,12 +290,12 @@ export function useGoogleAuth({ mode = 'login', onSuccess, onError, onStart, onA
       }
 
       if (res.type === 'success') {
-        lastProcessedResponseRef.current = res;
         const accessToken = res.authentication?.accessToken || res.params?.access_token;
         const idToken = res.authentication?.idToken || res.params?.id_token;
         const code = res.params?.code;
 
-        if (accessToken || idToken || code) {
+        if (accessToken || idToken) {
+          lastProcessedResponseRef.current = res;
           await handleBackendLogin({
             accessToken,
             idToken,
@@ -297,6 +303,19 @@ export function useGoogleAuth({ mode = 'login', onSuccess, onError, onStart, onA
             codeVerifier: request?.codeVerifier,
             redirectUri,
           });
+        } else if (code) {
+          // expo-auth-session auto-exchanges `code` in background and updates `response`.
+          // Wait briefly to avoid racing on the single-use authorization code; fallback after 2.5s.
+          setTimeout(() => {
+            if (!loginCompletedRef.current && !loginInProgressRef.current) {
+              lastProcessedResponseRef.current = res;
+              handleBackendLogin({
+                code,
+                codeVerifier: request?.codeVerifier,
+                redirectUri,
+              });
+            }
+          }, 2500);
         } else {
           setLoading(false);
           loginInProgressRef.current = false;
