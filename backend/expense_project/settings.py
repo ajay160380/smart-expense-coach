@@ -222,6 +222,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# Upload size limits (10 MB)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from .models import UserProfile
 from tracker.services.identity import normalize_phone, normalize_email, normalize_username
@@ -29,6 +31,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         if clean_email and User.objects.filter(email__iexact=clean_email).exists():
             raise serializers.ValidationError("An account with this email already exists.")
         return clean_email
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0] if exc.messages else "Weak password.")
+        return value
 
     def validate_phone_number(self, value):
         clean = normalize_phone(value)

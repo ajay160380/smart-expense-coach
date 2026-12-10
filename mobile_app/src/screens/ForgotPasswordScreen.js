@@ -71,7 +71,8 @@ export default function ForgotPasswordScreen({ navigation }) {
     try {
       await api.post('/api/auth/verify-otp/', {
         identifier: identifier.trim(),
-        otp: otp.trim()
+        otp: otp.trim(),
+        action: 'reset',
       });
       setStep(3);
     } catch (error) {

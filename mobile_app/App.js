@@ -722,7 +722,6 @@ export default function App() {
           
           if (authToken) {
             const fcmToken = await messaging().getToken();
-            console.log('FCM Token:', fcmToken);
             
             // Send token to backend
             try {

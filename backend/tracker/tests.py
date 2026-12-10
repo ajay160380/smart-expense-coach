@@ -231,13 +231,18 @@ class OTPHardeningTests(TestCase):
         self.assertFalse(_verify_otp_record(record, code, action))
 
     def test_account_enumeration_protection_on_reset(self):
-        # Requesting reset for non-existent account returns 404 ACCOUNT_NOT_FOUND
-        res = self.client.post('/api/auth/send-otp/', {
+        # Requesting reset for non-existent vs existing account returns identical 200 shape/message
+        res_unknown = self.client.post('/api/auth/send-otp/', {
             'email': 'nonexistent_account_12345@example.com',
             'action': 'reset',
         }, content_type='application/json')
-        self.assertEqual(res.status_code, 404)
-        self.assertEqual(res.json().get('code'), 'ACCOUNT_NOT_FOUND')
+        res_known = self.client.post('/api/auth/send-otp/', {
+            'email': 'test@example.com',
+            'action': 'reset',
+        }, content_type='application/json')
+        self.assertEqual(res_unknown.status_code, 200)
+        self.assertEqual(res_known.status_code, 200)
+        self.assertEqual(res_unknown.json(), res_known.json())
 
     def test_otp_rate_limiting(self):
         identifier = "ratelimit@example.com"

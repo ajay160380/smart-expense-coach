@@ -1,0 +1,1801 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 323 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "font_family_without_font_face",
+        "severity": "error",
+        "message": "Font family used without @font-face declaration: sfmono-regular. These are not in the auto-resolved font list, so the renderer cannot supply them automatically. Text will fall back to a generic font, producing incorrect typography in the video.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add @font-face { font-family: '...'; src: url('capture/assets/fonts/...woff2'); } for each font family, pointing to the captured .woff2 files, or switch to a Google Fonts family. An OS font such as PingFang SC or Hiragino Sans renders locally from the installed copy, but a cloud render has no copy and refuses it."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"bg-stage\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#bg-stage",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"bg-stage\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <h1 id=\"s1-line1\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <h2 id=\"s4-title\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div id=\"s5-logo\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajayvishwakarma/Desktop/expense_project/brag-output/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 12,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-hook-drop\" is 0.11s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-hook-card\" is 0.19s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-reveal\" is 0.15s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.15s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-msg-1\" is 0.01s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-msg-2\" is 0.60s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.60s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-msg-3\" is 0.01s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-msg-4\" is 0.11s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-scan\" is 0.14s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.14s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-xp\" is 0.11s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-cards\" is 0.60s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.60s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-bar\" is 0.01s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-outro-bell\" is 1.48s but its slot (data-duration) is 1.80s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 2,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.111,
+        "selector": "#orb-violet",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 560,
+          "top": 640,
+          "right": 1260,
+          "bottom": 1340,
+          "width": 700,
+          "height": 700
+        },
+        "containerSelector": "#bg-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 260
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 560,
+          "y": 640,
+          "width": 700,
+          "height": 700
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "warning",
+        "time": 1.111,
+        "selector": "#orb-violet",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 560,
+          "top": 640,
+          "right": 1260,
+          "bottom": 1340,
+          "width": 700,
+          "height": 700
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 260
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 560,
+          "y": 640,
+          "width": 700,
+          "height": 700
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 14.444,
+        "selector": "#orb-green",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -146.24,
+          "top": -226.24,
+          "right": 646.24,
+          "bottom": 566.24,
+          "width": 792.48,
+          "height": 792.48
+        },
+        "containerSelector": "#bg-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 146.24,
+          "top": 226.24
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -146.24,
+          "y": -226.24,
+          "width": 792.48,
+          "height": 792.48
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 14.444,
+        "selector": "#orb-indigo",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1254.96,
+          "top": 54.96,
+          "right": 2105.04,
+          "bottom": 905.04,
+          "width": 850.08,
+          "height": 850.08
+        },
+        "containerSelector": "#bg-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 185.04
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1254.96,
+          "y": 54.96,
+          "width": 850.08,
+          "height": 850.08
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "warning",
+        "time": 14.444,
+        "selector": "#orb-green",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -146.24,
+          "top": -226.24,
+          "right": 646.24,
+          "bottom": 566.24,
+          "width": 792.48,
+          "height": 792.48
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 146.24,
+          "top": 226.24
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -146.24,
+          "y": -226.24,
+          "width": 792.48,
+          "height": 792.48
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "warning",
+        "time": 14.444,
+        "selector": "#orb-indigo",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1254.96,
+          "top": 54.96,
+          "right": 2105.04,
+          "bottom": 905.04,
+          "width": 850.08,
+          "height": 850.08
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 185.04
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1254.96,
+          "y": 54.96,
+          "width": 850.08,
+          "height": 850.08
+        },
+        "firstSeen": 1.111,
+        "lastSeen": 18.889,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          1.111,
+          3.333,
+          5.556,
+          7.778,
+          10,
+          12.222,
+          14.444,
+          16.667,
+          18.889
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-receipt > div:nth-of-type(6) > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 164,
+          "top": 670,
+          "right": 380.31,
+          "bottom": 700,
+          "width": 216.31,
+          "height": 30
+        },
+        "containerSelector": "#scan-beam",
+        "text": "5x Hakka Noodles",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.33,
+        "lifetime": {
+          "start": 8.8,
+          "end": 13
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 164,
+          "y": 670,
+          "width": 216.31,
+          "height": 30
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-receipt > div:nth-of-type(6) > span:nth-of-type(2)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 785.58,
+          "top": 670,
+          "right": 864.28,
+          "bottom": 700,
+          "width": 78.7,
+          "height": 30
+        },
+        "containerSelector": "#scan-beam",
+        "text": "₹1,680",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.33,
+        "lifetime": {
+          "start": 8.8,
+          "end": 13
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 785.58,
+          "y": 670,
+          "width": 78.7,
+          "height": 30
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      }
+    ],
+    "duration": 20,
+    "samples": [
+      1.111,
+      3.333,
+      5.556,
+      7.778,
+      10,
+      12.222,
+      14.444,
+      16.667,
+      18.889
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 8,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.111,
+      5.556,
+      10,
+      14.444,
+      18.889
+    ],
+    "checked": 52,
+    "passed": 52
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"So we moved your wallet into WhatsApp.\" (7 words) is on screen 1.87 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "So we moved your wallet into WhatsApp.",
+        "selector": "span.hook-turn-text",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 615.15,
+          "y": 652.62,
+          "width": 727.5299999999999,
+          "height": 49.799999999999955
+        },
+        "time": 1.672,
+        "words": 7,
+        "seconds": 1.867,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 1.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.625,
+            "opacity": 0.2,
+            "heightPx": 47
+          },
+          {
+            "time": 1.75,
+            "opacity": 0.95,
+            "heightPx": 50
+          },
+          {
+            "time": 1.875,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 2,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 2.125,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 3.125,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 3.25,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 3.375,
+            "opacity": 0.99,
+            "heightPx": 50
+          },
+          {
+            "time": 3.5,
+            "opacity": 0.64,
+            "heightPx": 50
+          },
+          {
+            "time": 3.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 45 text elements stay under it for 0.5 s or more, the smallest \"✅ AUTO-LOGGED\" at 17 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "✅ AUTO-LOGGED",
+        "selector": "#msg-2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1206.7,
+          "y": 384.42,
+          "width": 151.71,
+          "height": 19.96
+        },
+        "time": 5.25,
+        "times": [
+          3.875,
+          3.875,
+          4.25,
+          4.25,
+          4.25,
+          4.375,
+          5.25,
+          5.25,
+          6.125,
+          7,
+          7,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.125,
+          9.25,
+          10.125,
+          10.125,
+          10.5,
+          10.5,
+          10.875,
+          10.875,
+          11.125,
+          11.125,
+          11.25,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.875,
+          14.375,
+          14.875,
+          18.5,
+          18.5,
+          18.5
+        ],
+        "fontPx": 16.96,
+        "floorPx": 28,
+        "seconds": 3.5,
+        "elements": [
+          {
+            "selector": "#msg-2 > span:nth-of-type(1)",
+            "text": "✅ AUTO-LOGGED",
+            "fontPx": 16.96,
+            "time": 5.25,
+            "seconds": 3.5
+          },
+          {
+            "selector": "span.bubble-tag.bubble-tag-roast",
+            "text": "🔥 AI ROAST",
+            "fontPx": 16.96,
+            "time": 7,
+            "seconds": 1.75
+          },
+          {
+            "selector": "div.wa-online",
+            "text": "Online • Instant Sync",
+            "fontPx": 18.88,
+            "time": 3.875,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.browser-bar > span:nth-of-type(1)",
+            "text": "Expense Tracker — Dashboard",
+            "fontPx": 19.83,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.browser-bar > span:nth-of-type(2)",
+            "text": "Synced",
+            "fontPx": 19.83,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "span.receipt-badge",
+            "text": "BILL #104",
+            "fontPx": 20,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#stat-1 > div:nth-of-type(1)",
+            "text": "MONTHLY BUDGET",
+            "fontPx": 20,
+            "time": 13.875,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#stat-2 > div:nth-of-type(1)",
+            "text": "SAFE TO SPEND TODAY",
+            "fontPx": 20,
+            "time": 14.375,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#stat-3 > div:nth-of-type(1)",
+            "text": "SAVINGS STREAK",
+            "fontPx": 20,
+            "time": 14.875,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-badge > span:nth-of-type(2)",
+            "text": "AI Financial Coach Online",
+            "fontPx": 22,
+            "time": 3.875,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s2-langs > span:nth-of-type(1)",
+            "text": "English",
+            "fontPx": 22,
+            "time": 4.25,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#s2-langs > span:nth-of-type(2)",
+            "text": "Hindi",
+            "fontPx": 22,
+            "time": 4.25,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#s2-langs > span:nth-of-type(3)",
+            "text": "Hinglish",
+            "fontPx": 22,
+            "time": 4.25,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#s3-xp",
+            "text": "+20 XP earned",
+            "fontPx": 22,
+            "time": 11.25,
+            "seconds": 1.75
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "₹4,910",
+            "fontPx": 23.79,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "₹1,750",
+            "fontPx": 23.79,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "₹1,250",
+            "fontPx": 23.79,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#msg-3",
+            "text": "500 ki coffee pi li",
+            "fontPx": 23.81,
+            "time": 6.125,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#msg-4",
+            "text": "₹500 for coffee? Your budget is judging you quietly. ☕",
+            "fontPx": 23.94,
+            "time": 7,
+            "seconds": 1.75
+          },
+          {
+            "selector": "#msg-2",
+            "text": "Logged ₹250 under Fuel 🚗Daily safe-to-spend updated.",
+            "fontPx": 23.95,
+            "time": 5.25,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#msg-1",
+            "text": "Bhai 250 ka petrol dalwaya",
+            "fontPx": 23.99,
+            "time": 4.375,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s3-upi",
+            "text": "Bills • PhonePe • Google Pay",
+            "fontPx": 24,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "span.json-label",
+            "text": "Model Output:",
+            "fontPx": 24,
+            "time": 9.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s5-pills > span:nth-of-type(1)",
+            "text": "WhatsApp Bot",
+            "fontPx": 24,
+            "time": 18.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s5-pills > span:nth-of-type(2)",
+            "text": "Web Dashboard",
+            "fontPx": 24,
+            "time": 18.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s5-pills > span:nth-of-type(3)",
+            "text": "Android App",
+            "fontPx": 24,
+            "time": 18.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Food & Dining",
+            "fontPx": 24.78,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Fuel & Commute",
+            "fontPx": 24.78,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.cat-panel > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Split Trips (Goa)",
+            "fontPx": 24.78,
+            "time": 13.375,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "2x Cold Coffee",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "₹854",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "2x Veg Biryani",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "₹1,200",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "2x Masala Dosa",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "₹676",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "5x Hakka Noodles",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-receipt > div:nth-of-type(6) > span:nth-of-type(2)",
+            "text": "₹1,680",
+            "fontPx": 25,
+            "time": 9.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#j-line-1 > span:nth-of-type(1)",
+            "text": "\"category\"",
+            "fontPx": 25,
+            "time": 10.125,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#j-line-1 > span:nth-of-type(2)",
+            "text": "\"Food & Dining\"",
+            "fontPx": 25,
+            "time": 10.125,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#j-line-2 > span:nth-of-type(1)",
+            "text": "\"amount\"",
+            "fontPx": 25,
+            "time": 10.5,
+            "seconds": 2.5
+          },
+          {
+            "selector": "span.j-num",
+            "text": "4410.00",
+            "fontPx": 25,
+            "time": 10.5,
+            "seconds": 2.5
+          },
+          {
+            "selector": "#j-line-3 > span:nth-of-type(1)",
+            "text": "\"source\"",
+            "fontPx": 25,
+            "time": 10.875,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#j-line-3 > span:nth-of-type(2)",
+            "text": "\"whatsapp_receipt\"",
+            "fontPx": 25,
+            "time": 10.875,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#j-line-4 > span:nth-of-type(1)",
+            "text": "\"sentiment\"",
+            "fontPx": 25,
+            "time": 11.125,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#j-line-4 > span:nth-of-type(2)",
+            "text": "\"treat\"",
+            "fontPx": 25,
+            "time": 11.125,
+            "seconds": 1.875
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"🔥 AI ROAST ₹500 for coffee? Your budget is judging you q...\" (11 words) is on screen 1.80 s (±0.01 s), under its 2.85 s floor: hold it about 0.5 s + 0.3 s a word (3.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "🔥 AI ROAST ₹500 for coffee? Your budget is judging you quietly. ☕",
+        "selector": "#msg-4",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1206.77,
+          "y": 659.8,
+          "width": 360.9000000000001,
+          "height": 62.440000000000055
+        },
+        "time": 6.938,
+        "words": 11,
+        "seconds": 1.797,
+        "floorSeconds": 2.85,
+        "measured": [
+          {
+            "time": 6.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.875,
+            "opacity": 0.08,
+            "heightPx": 59
+          },
+          {
+            "time": 7,
+            "opacity": 0.96,
+            "heightPx": 62
+          },
+          {
+            "time": 7.125,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 7.25,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 7.375,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 8.25,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 8.375,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 8.5,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 8.625,
+            "opacity": 0.95,
+            "heightPx": 63
+          },
+          {
+            "time": 8.75,
+            "opacity": 0.42,
+            "heightPx": 63
+          },
+          {
+            "time": 8.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Track every rupee where you already chat.\" (7 words) is on screen 1.73 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Track every rupee where you already chat.",
+        "selector": "#s5-tagline",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 575.84,
+          "y": 648.59,
+          "width": 768.2999999999998,
+          "height": 46
+        },
+        "time": 18.273,
+        "words": 7,
+        "seconds": 1.73,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": 0.36,
+            "heightPx": 46
+          },
+          {
+            "time": 18.375,
+            "opacity": 0.87,
+            "heightPx": 46
+          },
+          {
+            "time": 18.5,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.625,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 46
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"WhatsApp Bot\" (2 words) is on screen 1.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "WhatsApp Bot",
+        "selector": "#s5-pills > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 640.25,
+          "y": 755.42,
+          "width": 161.54999999999995,
+          "height": 30
+        },
+        "time": 18.5,
+        "words": 2,
+        "seconds": 1.504,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.5,
+            "opacity": 0.53,
+            "heightPx": 30
+          },
+          {
+            "time": 18.625,
+            "opacity": 0.88,
+            "heightPx": 30
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 18.875,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 30
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Web Dashboard\" (2 words) is on screen 1.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Web Dashboard",
+        "selector": "#s5-pills > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 881.8,
+          "y": 755.42,
+          "width": 178.20000000000005,
+          "height": 30
+        },
+        "time": 18.5,
+        "words": 2,
+        "seconds": 1.504,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.5,
+            "opacity": 0.53,
+            "heightPx": 30
+          },
+          {
+            "time": 18.625,
+            "opacity": 0.88,
+            "heightPx": 30
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 18.875,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 30
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Android App\" (2 words) is on screen 1.50 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Android App",
+        "selector": "#s5-pills > span:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1140,
+          "y": 755.42,
+          "width": 139.73000000000002,
+          "height": 30
+        },
+        "time": 18.5,
+        "words": 2,
+        "seconds": 1.504,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.5,
+            "opacity": 0.53,
+            "heightPx": 30
+          },
+          {
+            "time": 18.625,
+            "opacity": 0.88,
+            "heightPx": 30
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 18.875,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 30
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 160
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes/artifacts/snapshots/2f91babb-303c-4599-89e2-ad24489748e1/frame-00-at-1.1s.png",
+      ".hyperframes/artifacts/snapshots/2f91babb-303c-4599-89e2-ad24489748e1/frame-01-at-5.6s.png",
+      ".hyperframes/artifacts/snapshots/2f91babb-303c-4599-89e2-ad24489748e1/frame-02-at-10.0s.png",
+      ".hyperframes/artifacts/snapshots/2f91babb-303c-4599-89e2-ad24489748e1/frame-03-at-14.4s.png",
+      ".hyperframes/artifacts/snapshots/2f91babb-303c-4599-89e2-ad24489748e1/frame-04-at-18.9s.png"
+    ],
+    "times": [
+      1.111,
+      5.556,
+      10,
+      14.444,
+      18.889
+    ],
+    "findingFiles": []
+  }
+}

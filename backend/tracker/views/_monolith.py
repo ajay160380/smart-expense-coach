@@ -1556,10 +1556,22 @@ class RegisterAPIView(APIView):
         serializer = RegisterSerializer(data=data)
         if not serializer.is_valid():
             err_payload = dict(serializer.errors)
+            first_msg = None
+            for field_errs in serializer.errors.values():
+                if isinstance(field_errs, (list, tuple)) and field_errs:
+                    first_msg = str(field_errs[0])
+                    break
+                elif field_errs:
+                    first_msg = str(field_errs)
+                    break
+            if first_msg and 'error' not in err_payload:
+                err_payload['error'] = first_msg
             if 'phone_number' in serializer.errors:
                 err_payload['code'] = 'PHONE_ALREADY_EXISTS'
             elif 'email' in serializer.errors:
                 err_payload['code'] = 'EMAIL_ALREADY_EXISTS'
+            elif 'password' in serializer.errors:
+                err_payload['code'] = 'WEAK_PASSWORD'
             return Response(err_payload, status=status.HTTP_400_BAD_REQUEST)
 
         try:
@@ -2747,12 +2759,18 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         audio_file = request.FILES.get("audio")
         
         if audio_file:
+            max_audio_bytes = 10 * 1024 * 1024
+            if getattr(audio_file, 'size', 0) > max_audio_bytes:
+                return JsonResponse({"status": "error", "message": "Audio file exceeds 10MB limit."}, status=400)
+            audio_ct = str(getattr(audio_file, 'content_type', '') or '').lower()
+            orig_name = getattr(audio_file, 'name', '') or 'voice_recording.m4a'
+            ext = os.path.splitext(orig_name)[1].lower()
+            allowed_audio_exts = {'.m4a', '.mp3', '.webm', '.wav', '.ogg', '.flac', '.mp4'}
+            if ext not in allowed_audio_exts:
+                return JsonResponse({"status": "error", "message": "Unsupported audio format."}, status=400)
+            if audio_ct and not (audio_ct.startswith('audio/') or audio_ct in ('video/mp4', 'application/octet-stream')):
+                return JsonResponse({"status": "error", "message": "Invalid audio MIME type."}, status=400)
             try:
-                # Ensure valid audio extension for Groq Whisper
-                orig_name = getattr(audio_file, 'name', '') or 'voice_recording.m4a'
-                ext = os.path.splitext(orig_name)[1].lower()
-                if ext not in ['.m4a', '.mp3', '.webm', '.wav', '.ogg', '.flac', '.mp4']:
-                    ext = '.m4a'
 
                 with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as temp_audio:
                     for chunk in audio_file.chunks():
@@ -2798,6 +2816,15 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         else:
             image_file = request.FILES.get("image")
             if image_file:
+                max_img_bytes = 5 * 1024 * 1024
+                if getattr(image_file, 'size', 0) > max_img_bytes:
+                    return JsonResponse({"status": "error", "message": "Image file exceeds 5MB limit."}, status=400)
+                img_ct = str(getattr(image_file, 'content_type', '') or '').lower()
+                img_ext = os.path.splitext(getattr(image_file, 'name', '') or '')[1].lower()
+                if img_ext and img_ext not in {'.jpg', '.jpeg', '.png', '.webp', '.heic'}:
+                    return JsonResponse({"status": "error", "message": "Unsupported image format."}, status=400)
+                if img_ct and not img_ct.startswith('image/'):
+                    return JsonResponse({"status": "error", "message": "Invalid image MIME type."}, status=400)
                 import base64
                 image_base64 = base64.b64encode(image_file.read()).decode('utf-8')
             # If they sent multipart without an audio file, maybe they just sent text
@@ -5986,6 +6013,11 @@ def api_import_statement(request: HttpRequest) -> JsonResponse:
             pass
     elif request.FILES.get("file"):
         uploaded = request.FILES["file"]
+        if getattr(uploaded, 'size', 0) > 2 * 1024 * 1024:
+            return JsonResponse({"error": "Statement file exceeds 2MB limit."}, status=400)
+        stmt_ext = os.path.splitext(getattr(uploaded, 'name', '') or '')[1].lower()
+        if stmt_ext and stmt_ext not in {'.csv', '.txt'}:
+            return JsonResponse({"error": "Only .csv or .txt statement files are supported."}, status=400)
         raw_text = uploaded.read().decode("utf-8", errors="ignore")
     else:
         raw_text = request.POST.get("text", "") or request.POST.get("csv", "")
@@ -8423,6 +8455,13 @@ def api_send_otp(request):
         user = find_user_by_identifier(raw_identifier or email_param or phone_param)
 
         if not user:
+            if action == 'reset':
+                return Response({
+                    'status': 'success',
+                    'message': 'If an account matches those details, a verification code has been sent.',
+                    'whatsapp_sent': False,
+                    'email_sent': False,
+                })
             return Response({
                 'error': 'No account found with this username, email or mobile number. Please check or register first.',
                 'code': 'ACCOUNT_NOT_FOUND'
@@ -8439,6 +8478,13 @@ def api_send_otp(request):
                     phone_target = cand
 
         if not phone_target and not email_target:
+            if action == 'reset':
+                return Response({
+                    'status': 'success',
+                    'message': 'If an account matches those details, a verification code has been sent.',
+                    'whatsapp_sent': False,
+                    'email_sent': False,
+                })
             return Response({
                 'error': 'No registered mobile number or email found on this account to receive OTP.',
                 'code': 'NO_CONTACT_METHOD'
@@ -8589,6 +8635,15 @@ def api_send_otp(request):
         et.daemon = True
         et.start()
 
+    if action == 'reset':
+        # Return immediately with constant response while background threads deliver OTP
+        return Response({
+            'status': 'success',
+            'message': 'If an account matches those details, a verification code has been sent.',
+            'whatsapp_sent': False,
+            'email_sent': False,
+        })
+
     if t is not None:
         t.join(timeout=5)
         wa_dispatched = wa_result['ok']
@@ -8688,10 +8743,19 @@ def api_login_otp(request):
         return Response({'error': 'Identifier (email/phone/username) and 6-digit OTP are required.'}, status=400)
         
     identifier = normalize_username(raw_identifier)
+    is_locked, retry_after = check_identifier_lockout(identifier)
+    if is_locked:
+        return Response({
+            'error': f'Too many failed attempts. Please try again in {max(1, retry_after // 60)} minute(s).',
+            'code': 'RATE_LIMITED',
+            'retry_after': retry_after,
+        }, status=429)
+
     phone_candidate = normalize_phone(identifier) if '@' not in identifier else ''
     user = find_user_by_identifier(identifier)
 
     if not user:
+        record_failed_login(identifier)
         return Response({
             'error': 'No account found with this username, email or mobile number.',
             'code': 'ACCOUNT_NOT_FOUND'
@@ -8714,6 +8778,7 @@ def api_login_otp(request):
     ).order_by('-created_at')
 
     if not records.exists():
+        record_failed_login(identifier)
         return Response({'error': 'Invalid or expired OTP code. Please try again.', 'code': 'OTP_INVALID'}, status=400)
 
     matched = False
@@ -8732,7 +8797,10 @@ def api_login_otp(request):
             r.save()
 
     if not matched:
+        record_failed_login(identifier)
         return Response({'error': 'Invalid or expired OTP code. Please try again.'}, status=400)
+
+    clear_failed_login(identifier)
 
     if matched_record:
         try:
@@ -8936,8 +9004,12 @@ def api_reset_password(request):
     if not raw_identifier or not otp_code or not new_password:
         return Response({'error': 'Identifier, OTP, and New Password are required.'}, status=400)
 
-    if len(new_password) < 6:
-        return Response({'error': 'Password must be at least 6 characters.'}, status=400)
+    from django.contrib.auth.password_validation import validate_password as _validate_pw
+    from django.core.exceptions import ValidationError as _DjangoValidationError
+    try:
+        _validate_pw(new_password)
+    except _DjangoValidationError as exc:
+        return Response({'error': exc.messages[0] if exc.messages else 'Password is too weak.'}, status=400)
 
     valid_record = None
     clean_raw = normalize_username(raw_identifier)
@@ -8969,7 +9041,7 @@ def api_reset_password(request):
     user = find_user_by_identifier(raw_identifier)
                 
     if not user:
-        return Response({'error': 'User not found.'}, status=404)
+        return Response({'error': 'Invalid or expired OTP code.', 'code': 'OTP_INVALID'}, status=400)
         
     user.set_password(new_password)
     user.save()

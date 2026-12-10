@@ -4,9 +4,12 @@ Uses Django's configured cache (DatabaseCache or RedisCache in production).
 """
 
 import hashlib
+import logging
 import time
 from functools import wraps
 from typing import Tuple
+
+logger = logging.getLogger("tracker.auth")
 
 from django.conf import settings
 from django.core.cache import cache
@@ -153,6 +156,7 @@ def record_failed_login(identifier: str) -> Tuple[int, int]:
     now = time.time()
     if cache.add(key, 1, timeout=LOGIN_FAIL_WINDOW_SECONDS):
         cache.set(exp_key, now + LOGIN_FAIL_WINDOW_SECONDS, timeout=LOGIN_FAIL_WINDOW_SECONDS)
+        logger.warning("Failed login recorded attempt=1")
         return 1, LOGIN_FAIL_WINDOW_SECONDS
 
     try:
@@ -160,10 +164,12 @@ def record_failed_login(identifier: str) -> Tuple[int, int]:
     except ValueError:
         cache.set(key, 1, timeout=LOGIN_FAIL_WINDOW_SECONDS)
         cache.set(exp_key, now + LOGIN_FAIL_WINDOW_SECONDS, timeout=LOGIN_FAIL_WINDOW_SECONDS)
+        logger.warning("Failed login recorded attempt=1")
         return 1, LOGIN_FAIL_WINDOW_SECONDS
 
     exp_ts = cache.get(exp_key) or (now + LOGIN_FAIL_WINDOW_SECONDS)
     retry_after = max(1, int(exp_ts - now))
+    logger.warning("Failed login recorded attempt=%s", count)
     return count, retry_after
 
 

@@ -1,0 +1,293 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@700;800;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+
+    #s4-root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+    }
+
+    .s4-stage {
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 64px 108px;
+      gap: 36px;
+    }
+
+    .scene4-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 64px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .scene4-title span {
+      color: #4ade80;
+    }
+
+    .browser-mockup {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.55);
+    }
+
+    .browser-bar {
+      height: 54px;
+      background: #0b1222;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 12px;
+    }
+
+    .b-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+    }
+
+    .b-red {
+      background: #ff5f56;
+    }
+
+    .b-yellow {
+      background: #ffbd2e;
+    }
+
+    .b-green {
+      background: #27c93f;
+    }
+
+    .browser-url {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #cbd5e1;
+    }
+
+    .dash-body {
+      padding: 38px 44px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .stat-card {
+      background: #0b1222;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 30px;
+    }
+
+    .stat-label {
+      font-family: "Outfit", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .stat-val {
+      font-family: "Outfit", sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .stat-val.green {
+      color: #4ade80;
+    }
+
+    .stat-val.indigo {
+      color: #a5b4fc;
+    }
+
+    .stat-val.amber {
+      color: #fbbf24;
+    }
+
+    .cat-panel {
+      background: #0b1222;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 320px 1fr 150px;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .cat-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 29px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .cat-track {
+      height: 18px;
+      background: #243047;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .cat-fill {
+      height: 100%;
+      border-radius: 100px;
+      transform-origin: left center;
+    }
+
+    .fill-food {
+      background: #25d366;
+      width: 82%;
+    }
+
+    .fill-fuel {
+      background: #818cf8;
+      width: 56%;
+    }
+
+    .fill-shop {
+      background: #a855f7;
+      width: 38%;
+    }
+
+    .cat-amt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: #f8fafc;
+      text-align: right;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="s4-root" data-composition-id="scene-4-dashboard" data-width="1920" data-height="1080">
+    <div class="s4-stage">
+      <h2 id="s4-title" class="scene4-title">
+        Every text syncs to your <span>live dashboard &amp; mobile app.</span>
+      </h2>
+
+      <div id="s4-browser" class="browser-mockup">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <span class="b-dot b-red"></span>
+            <span class="b-dot b-yellow"></span>
+            <span class="b-dot b-green"></span>
+          </div>
+          <span class="browser-url" data-layout-ignore="true">Expense Tracker — Dashboard</span>
+          <span class="browser-url" data-layout-ignore="true">Live Sync</span>
+        </div>
+
+        <div class="dash-body">
+          <div class="stat-grid">
+            <div id="stat-1" class="stat-card">
+              <div class="stat-label">Monthly Budget</div>
+              <div class="stat-val green">₹20,000</div>
+            </div>
+            <div id="stat-2" class="stat-card">
+              <div class="stat-label">Safe to Spend</div>
+              <div class="stat-val indigo">₹650 / day</div>
+            </div>
+            <div id="stat-3" class="stat-card">
+              <div class="stat-label">Savings Streak</div>
+              <div class="stat-val amber">Level 12 Spender</div>
+            </div>
+          </div>
+
+          <div class="cat-panel">
+            <div class="cat-row">
+              <span class="cat-name">Food &amp; Dining</span>
+              <div class="cat-track">
+                <div id="bar-food" class="cat-fill fill-food"></div>
+              </div>
+              <span class="cat-amt">₹4,910</span>
+            </div>
+            <div class="cat-row">
+              <span class="cat-name">Fuel &amp; Commute</span>
+              <div class="cat-track">
+                <div id="bar-fuel" class="cat-fill fill-fuel"></div>
+              </div>
+              <span class="cat-amt">₹1,750</span>
+            </div>
+            <div class="cat-row">
+              <span class="cat-name">Split Trips (Goa)</span>
+              <div class="cat-track">
+                <div id="bar-shop" class="cat-fill fill-shop"></div>
+              </div>
+              <span class="cat-amt">₹1,250</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s4-stage", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 0);
+    tl.fromTo("#s4-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+    tl.fromTo("#s4-browser", { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 0.08);
+    tl.fromTo("#stat-1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.22);
+    tl.fromTo("#stat-2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.44);
+    tl.fromTo("#stat-3", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.66);
+    tl.fromTo("#bar-food", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.68);
+    tl.fromTo("#bar-fuel", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.8);
+    tl.fromTo("#bar-shop", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.92);
+    tl.to(".s4-stage", { opacity: 0, y: -20, duration: 0.24, ease: "power2.in" }, 3.96);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-4-dashboard"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+
+</html>

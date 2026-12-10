@@ -286,9 +286,6 @@ export default function VoiceExpenseScreen({ navigation }) {
   const uploadAudio = async (uri) => {
     try {
       let token = await getToken();
-      if (!token) {
-        token = await AsyncStorage.getItem('userToken');
-      }
 
       const response = await FileSystem.uploadAsync(
         `${BASE_URL}/api/voice-expense/`,
@@ -372,7 +369,6 @@ export default function VoiceExpenseScreen({ navigation }) {
 
     try {
       let token = await getToken();
-      if (!token) token = await AsyncStorage.getItem('userToken');
 
       const response = await fetch(`${BASE_URL}/api/voice-expense/`, {
         method: 'POST',
