@@ -37,6 +37,13 @@ export default function RegisterScreen({ navigation, route }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
 
   const [completeProfileVisible, setCompleteProfileVisible] = useState(false);
   const [googleUserData, setGoogleUserData] = useState(null);
@@ -106,6 +113,7 @@ export default function RegisterScreen({ navigation, route }) {
       const destText = cleanEmail ? `WhatsApp (${phoneVal}) & Email (${cleanEmail})` : `WhatsApp (${phoneVal})`;
       Alert.alert('OTP Sent 📬', res.data?.message || `Verification code sent to ${destText}. Please enter the OTP.`);
       analytics.track('otp_sent', { action: 'register' });
+      setResendCooldown(30);
       setOtp('');
       setStep(2);
     } catch (error) {
@@ -368,8 +376,14 @@ export default function RegisterScreen({ navigation, route }) {
                     </LinearGradient>
                   </TouchableOpacity>
                   
-                  <TouchableOpacity onPress={handleSendOTP} style={{alignItems: 'center', marginTop: 15}}>
-                    <Text style={styles.linkText}>Resend OTP</Text>
+                  <TouchableOpacity
+                    onPress={handleSendOTP}
+                    disabled={loading || resendCooldown > 0}
+                    style={{alignItems: 'center', marginTop: 15}}
+                  >
+                    <Text style={[styles.linkText, resendCooldown > 0 && { color: '#9CA3AF' }]}>
+                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                    </Text>
                   </TouchableOpacity>
                 </>
               )}

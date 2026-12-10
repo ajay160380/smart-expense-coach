@@ -33,6 +33,7 @@ import { getToken } from '../utils/auth';
 import { deleteExpenseOfflineFirst } from '../utils/offlineSync';
 import { COLORS, CAT_COLORS, CAT_ICONS, RADIUS, SHADOW } from '../utils/theme';
 import { EmptyState } from '../components/SharedComponents';
+import UndoToast from '../components/UndoToast';
 import { formatApiError } from '../utils/errors';
 import { useTheme } from '../theme/ThemeContext';
 import { useFocusEffect } from '@react-navigation/native';
@@ -45,6 +46,8 @@ export default function HistoryScreen({ navigation }) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [undoExpenseId, setUndoExpenseId] = useState(null);
+  const undoTimerRef = useRef(null);
 
   const categories = [
     { key: 'all', label: 'All' },
@@ -406,6 +409,9 @@ export default function HistoryScreen({ navigation }) {
                                       onPress: async () => {
                                         try {
                                           await deleteExpenseOfflineFirst(exp.id);
+                                          setUndoExpenseId(exp.id);
+                                          if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+                                          undoTimerRef.current = setTimeout(() => setUndoExpenseId(null), 5500);
                                           fetchHistory();
                                           try {
                                             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -490,6 +496,23 @@ export default function HistoryScreen({ navigation }) {
 
         <View style={{ height: 60 }} />
       </ScrollView>
+
+      <UndoToast
+        visible={Boolean(undoExpenseId)}
+        message="Expense moved to trash"
+        onDismiss={() => setUndoExpenseId(null)}
+        onUndo={async () => {
+          const targetId = undoExpenseId;
+          setUndoExpenseId(null);
+          if (!targetId) return;
+          try {
+            await api.post(`/api/expenses/${targetId}/restore/`);
+            fetchHistory();
+          } catch (e) {
+            Alert.alert('Undo Failed', 'Could not restore expense.');
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

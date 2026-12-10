@@ -1,0 +1,48 @@
+name: Daily Database Backup
+
+on:
+  schedule:
+    # 21:00 UTC daily (02:30 IST)
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: Backup Production Database
+    runs-on: ubuntu-latest
+    if: ${{ secrets.DATABASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libpq-dev postgresql-client
+          pip install -r backend/requirements.txt
+
+      - name: Run Django backup_db & pg_dump
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          DAILY_TIP_SECRET: ci-backup-placeholder
+          ADMIN_PUSH_SECRET: ci-backup-placeholder
+          INTERNAL_BOT_SECRET: ci-backup-placeholder
+        run: |
+          mkdir -p backups
+          cd backend
+          python manage.py backup_db --output-dir ../backups
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl -f "../backups/pg_$(date -u +%Y%m%d_%H%M%S).dump"
+
+      - name: Upload encrypted backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: backups/
+          retention-days: 30

@@ -25,6 +25,7 @@ import { requestWidgetUpdate } from '../utils/widgetCompat';
 import { AddExpenseWidget } from '../widgets/AddExpenseWidget';
 import { WideExpenseWidget } from '../widgets/WideExpenseWidget';
 import DashboardTransactionList from '../components/dashboard/DashboardTransactionList';
+import UndoToast from '../components/UndoToast';
 import { TOUR_STORAGE_KEY, getTourKeyForUser } from '../components/FeatureTourModal';
 const WidgetSelectionModal = React.lazy(() => import('../components/WidgetSelectionModal'));
 const FeatureTourModal = React.lazy(() => import('../components/FeatureTourModal'));
@@ -112,6 +113,8 @@ export default function DashboardScreen({ navigation, route }) {
   const [hideMicroSavingsWidget, setHideMicroSavingsWidget] = useState(false);
   const [hideRecurringRadarWidget, setHideRecurringRadarWidget] = useState(false);
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
+  const [undoExpenseId, setUndoExpenseId] = useState(null);
+  const undoTimerRef = useRef(null);
   const [tourModalVisible, setTourModalVisible] = useState(false);
   const [waLinkModalVisible, setWaLinkModalVisible] = useState(false);
   const [affordModalVisible, setAffordModalVisible] = useState(false);
@@ -588,6 +591,9 @@ export default function DashboardScreen({ navigation, route }) {
               };
             });
             await deleteExpenseOfflineFirst(expenseId);
+            setUndoExpenseId(expenseId);
+            if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+            undoTimerRef.current = setTimeout(() => setUndoExpenseId(null), 5500);
             fetchDashboardData(false, true);
           }
         }
@@ -2815,6 +2821,23 @@ export default function DashboardScreen({ navigation, route }) {
         visible={affordModalVisible}
         onClose={() => setAffordModalVisible(false)}
         navigation={navigation}
+      />
+
+      <UndoToast
+        visible={Boolean(undoExpenseId)}
+        message="Expense moved to trash"
+        onDismiss={() => setUndoExpenseId(null)}
+        onUndo={async () => {
+          const targetId = undoExpenseId;
+          setUndoExpenseId(null);
+          if (!targetId) return;
+          try {
+            await api.post(`/api/expenses/${targetId}/restore/`);
+            fetchDashboardData(false, true);
+          } catch (e) {
+            Alert.alert('Undo Failed', 'Could not restore expense.');
+          }
+        }}
       />
     </View>
   );

@@ -188,8 +188,14 @@ export default function ForgotPasswordScreen({ navigation }) {
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
                   </LinearGradient>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleSendOTP} style={{alignItems: 'center', marginTop: 15}}>
-                  <Text style={styles.linkText}>Resend OTP</Text>
+                <TouchableOpacity
+                  onPress={handleSendOTP}
+                  disabled={loading || resendCooldown > 0}
+                  style={{alignItems: 'center', marginTop: 15}}
+                >
+                  <Text style={[styles.linkText, resendCooldown > 0 && { color: '#9CA3AF' }]}>
+                    {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                  </Text>
                 </TouchableOpacity>
               </>
             )}

@@ -70,6 +70,7 @@ class RegisterSerializer(serializers.ModelSerializer):
                 user=user,
                 phone_number=validated_data['phone_number'],
                 email_verified=bool(email),
+                phone_verified=True,
                 consent_at=timezone.now() if consent_accepted else None,
                 consent_version=consent_version if consent_accepted else None,
             )

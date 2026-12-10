@@ -136,6 +136,7 @@ urlpatterns = [
     path('api/quick-add/',             views.api_quick_add,        name='api_quick_add'),
     path('api/edit-expense/<int:pk>/', views.api_edit_expense,     name='api_edit_expense'),
     path('api/delete-expense/<int:pk>/', views.api_delete_expense, name='api_delete_expense'),
+    path('api/expenses/<int:pk>/restore/', views.api_restore_expense, name='api_restore_expense'),
 
     # User profile + lifetime stats
     path('api/profile/',               views.api_user_profile,     name='api_user_profile'),
@@ -175,6 +176,11 @@ urlpatterns = [
     path('api/logout/', views.api_logout, name='api_logout'),
     path('api/auth/delete-account/', views.api_delete_account, name='api_delete_account'),
     path('api/auth/send-delete-account-otp/', views.api_send_delete_account_otp, name='api_send_delete_account_otp'),
+    path('api/auth/change-password/', views.api_change_password, name='api_change_password'),
+    path('api/auth/change-phone/', views.api_change_phone, name='api_change_phone'),
+    path('api/auth/sessions/', views.api_list_sessions, name='api_list_sessions'),
+    path('api/auth/sessions/<int:pk>/revoke/', views.api_revoke_session, name='api_revoke_session'),
+    path('api/auth/logout-all/', views.api_logout_all, name='api_logout_all'),
     
     # ─── OTP, Password Recovery & Email Verification ───
     path('api/auth/send-otp/', views.api_send_otp, name='api_send_otp'),

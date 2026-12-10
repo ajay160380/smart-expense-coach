@@ -2045,9 +2045,11 @@ def edit_expense(request: HttpRequest, pk: int) -> HttpResponse:
 @require_POST
 def delete_expense(request: HttpRequest, pk: int) -> HttpResponse:
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
-    expense.delete()
+    expense.is_deleted = True
+    expense.deleted_at = timezone.now()
+    expense.save(update_fields=['is_deleted', 'deleted_at'])
     invalidate_user_caches(request.user)
-    logger.info("Expense deleted uid=%s id=%s", request.user.id, pk)
+    logger.info("Expense soft-deleted uid=%s id=%s", request.user.id, pk)
     messages.success(request, "Deleted. 🗑️")
     return redirect("dashboard")
 
@@ -5744,6 +5746,7 @@ def api_user_profile(request: HttpRequest) -> JsonResponse:
         "full_name":      full_name,
         "email":          user.email or "",
         "email_verified": getattr(profile, 'email_verified', False) if profile else False,
+        "phone_verified": getattr(profile, 'phone_verified', False) if profile else False,
         "joined":         user.date_joined.strftime("%d %B %Y"),
         "lifetime_spent": round(_safe_float(all_agg["total"]), 2),
         "total_txns":     all_agg["count"] or 0,
@@ -5996,14 +5999,42 @@ def api_edit_expense(request: HttpRequest, pk: int) -> JsonResponse:
 
 @api_login_required
 def api_delete_expense(request: HttpRequest, pk: int) -> JsonResponse:
-    """JSON API for deleting an expense from Mobile/PWA."""
+    """JSON API for soft-deleting an expense from Mobile/PWA (supports Undo)."""
     if request.method not in ["POST", "DELETE"]:
         return JsonResponse({"error": "POST or DELETE only"}, status=405)
-        
+
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
-    expense.delete()
+    expense.is_deleted = True
+    expense.deleted_at = timezone.now()
+    expense.save(update_fields=['is_deleted', 'deleted_at'])
     invalidate_user_caches(request.user)
-    return JsonResponse({"status": "success", "message": "Expense deleted."})
+    return JsonResponse({
+        "status": "success",
+        "message": "Expense deleted.",
+        "id": expense.id,
+        "can_undo": True,
+    })
+
+
+@api_login_required
+def api_restore_expense(request: HttpRequest, pk: int) -> JsonResponse:
+    """Restore a soft-deleted expense (Undo)."""
+    if request.method != "POST":
+        return JsonResponse({"error": "POST only"}, status=405)
+
+    expense = Expense.all_objects.filter(pk=pk, user=request.user, is_deleted=True).first()
+    if not expense:
+        return JsonResponse({"error": "Deleted expense not found."}, status=404)
+
+    expense.is_deleted = False
+    expense.deleted_at = None
+    expense.save(update_fields=['is_deleted', 'deleted_at'])
+    invalidate_user_caches(request.user)
+    return JsonResponse({
+        "status": "success",
+        "message": "Expense restored.",
+        "id": expense.id,
+    })
 
 
 @login_required
@@ -8046,8 +8077,12 @@ class CustomAuthToken(ObtainAuthToken):
             return Response({'error': 'Incorrect password. Please check your password.', 'code': 'INVALID_PASSWORD'}, status=401)
         clear_failed_login(identifier)
             
-        token, created = Token.objects.get_or_create(user=authenticated_user)
-        touch_token_activity(token)
+        if request.META.get('HTTP_X_DEVICE_NAME') or (isinstance(request.data, dict) and request.data.get('device_name')):
+            from tracker.authentication import issue_device_token
+            token = issue_device_token(authenticated_user, request=request)
+        else:
+            token, created = Token.objects.get_or_create(user=authenticated_user)
+            touch_token_activity(token)
         
         # Auto-verify email and ensure profile exists on successful password login
         phone_dummy = f"g_{uuid.uuid4().hex[:12]}"
@@ -8070,6 +8105,7 @@ class CustomAuthToken(ObtainAuthToken):
             'email': authenticated_user.email,
             'username': authenticated_user.username,
             'email_verified': profile.email_verified,
+            'phone_verified': profile.phone_verified,
             'phone_number': profile.phone_number if not str(profile.phone_number).startswith('g_') else None
         })
 
@@ -8511,7 +8547,7 @@ def api_send_otp(request):
                 'code': 'NO_CONTACT_METHOD'
             }, status=400)
 
-    elif action == 'link_phone':
+    elif action in ('link_phone', 'change_phone'):
         if not phone_target:
             return Response({'error': 'A valid 10-digit mobile number is required.'}, status=400)
         existing_profile = UserProfile.objects.filter(phone_number__in=phone_lookup_variants(phone_target)).first()
@@ -8975,6 +9011,7 @@ def api_complete_google_profile(request):
             defaults={'phone_number': phone_target, 'email_verified': True, 'whatsapp_linked': False}
         )
         profile.phone_number = phone_target
+        profile.phone_verified = True
         profile.whatsapp_linked = False
         profile.whatsapp_number = None
         profile.email_verified = True
@@ -9091,14 +9128,187 @@ def api_reset_password(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def api_logout(request):
-    """Real server-side logout: Invalidates DRF auth token and clears session."""
+    """Real server-side logout: Invalidates current device token (or legacy DRF token) and clears session."""
     try:
-        Token.objects.filter(user=request.user).delete()
+        from tracker.models import UserDeviceToken
+        if isinstance(request.auth, UserDeviceToken):
+            request.auth.delete()
+        else:
+            Token.objects.filter(user=request.user).delete()
         from django.contrib.auth import logout
         logout(request)
         return Response({'status': 'success', 'message': 'Logged out successfully.'})
     except Exception as e:
         return Response({'error': str(e)}, status=500)
+
+
+def _is_user_verified_for_sensitive_action(user) -> bool:
+    profile = getattr(user, 'profile', None) or UserProfile.objects.filter(user=user).first()
+    if not profile:
+        return True
+    if getattr(profile, 'phone_verified', False) or getattr(profile, 'email_verified', False):
+        return True
+    # Only gate unverified accounts without a real phone number (e.g. incomplete Google signups)
+    phone = str(getattr(profile, 'phone_number', '') or '')
+    return bool(phone and not phone.startswith('g_'))
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_change_password(request):
+    """Change password for authenticated user (requires old password + verified contact)."""
+    user = request.user
+    if not _is_user_verified_for_sensitive_action(user):
+        return Response(
+            {'error': 'Please verify your phone number or email before changing your password.', 'code': 'VERIFICATION_REQUIRED'},
+            status=403,
+        )
+
+    old_password = request.data.get('old_password') or ''
+    new_password = request.data.get('new_password') or ''
+    if not old_password or not new_password:
+        return Response({'error': 'Current password and new password are required.'}, status=400)
+
+    if not user.check_password(old_password):
+        return Response({'error': 'Current password is incorrect.', 'code': 'INVALID_PASSWORD'}, status=400)
+
+    from django.contrib.auth.password_validation import validate_password as _validate_pw
+    from django.core.exceptions import ValidationError as _DjangoValidationError
+    try:
+        _validate_pw(new_password, user=user)
+    except _DjangoValidationError as exc:
+        return Response({'error': exc.messages[0] if exc.messages else 'Password is too weak.'}, status=400)
+
+    user.set_password(new_password)
+    user.save(update_fields=['password'])
+
+    # Revoke other device tokens while keeping current session active
+    from tracker.models import UserDeviceToken
+    if isinstance(request.auth, UserDeviceToken):
+        UserDeviceToken.objects.filter(user=user).exclude(pk=request.auth.pk).delete()
+    return Response({'status': 'success', 'message': 'Password updated successfully.'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_change_phone(request):
+    """Change authenticated user's phone number after verifying OTP (action='change_phone')."""
+    user = request.user
+    raw_phone = request.data.get('phone_number')
+    otp_code = str(request.data.get('otp') or '').strip()
+
+    phone_target = normalize_phone(raw_phone)
+    if not phone_target or phone_target.startswith('g_') or len(phone_target) < 10:
+        return Response({'error': 'Please provide a valid 10-digit mobile number.'}, status=400)
+    if not otp_code:
+        return Response({'error': '6-digit verification OTP is required.'}, status=400)
+
+    existing = UserProfile.objects.filter(phone_number__in=phone_lookup_variants(phone_target)).exclude(user=user).first()
+    if existing:
+        return Response({'error': 'This mobile number is already registered with another account.', 'code': 'PHONE_ALREADY_EXISTS'}, status=400)
+
+    records = OTPVerification.objects.filter(
+        identifier__in=phone_lookup_variants(phone_target),
+        action='change_phone',
+        is_verified=False,
+        created_at__gte=timezone.now() - timedelta(minutes=10),
+    ).order_by('-created_at')
+
+    matched_rec = None
+    for rec in records:
+        if rec.attempts >= rec.max_attempts:
+            continue
+        if _verify_otp_record(rec, otp_code, 'change_phone'):
+            matched_rec = rec
+            break
+        rec.attempts += 1
+        rec.save(update_fields=['attempts'])
+
+    if not matched_rec:
+        return Response({'error': 'Invalid or expired OTP code.', 'code': 'OTP_INVALID'}, status=400)
+
+    with transaction.atomic():
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.phone_number = phone_target
+        profile.phone_verified = True
+        profile.whatsapp_linked = False
+        profile.whatsapp_number = None
+        profile.save(update_fields=['phone_number', 'phone_verified', 'whatsapp_linked', 'whatsapp_number'])
+        matched_rec.delete()
+
+    invalidate_user_caches(user)
+    return Response({
+        'status': 'success',
+        'message': 'Phone number updated and verified.',
+        'phone_number': profile.phone_number,
+        'phone_verified': True,
+    })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_list_sessions(request):
+    """List active device tokens and legacy primary token for the authenticated user."""
+    from tracker.models import UserDeviceToken
+    current_key = getattr(request.auth, 'key', None)
+    sessions = []
+    for dt in UserDeviceToken.objects.filter(user=request.user, is_active=True).order_by('-last_used_at'):
+        sessions.append({
+            'id': dt.id,
+            'type': 'device',
+            'device_name': dt.device_name,
+            'platform': dt.platform,
+            'created_at': dt.created_at.isoformat(),
+            'last_used_at': dt.last_used_at.isoformat(),
+            'is_current': current_key == dt.key,
+        })
+
+    legacy_tok = Token.objects.filter(user=request.user).first()
+    if legacy_tok:
+        sessions.append({
+            'id': 0,
+            'type': 'primary',
+            'device_name': 'Primary Device',
+            'platform': 'legacy',
+            'created_at': legacy_tok.created.isoformat(),
+            'last_used_at': legacy_tok.created.isoformat(),
+            'is_current': current_key == legacy_tok.key,
+        })
+
+    return Response({'status': 'success', 'sessions': sessions})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_revoke_session(request, pk: int):
+    """Revoke a specific device session (or legacy primary token if pk == 0)."""
+    from tracker.models import UserDeviceToken
+    if int(pk) == 0:
+        deleted, _ = Token.objects.filter(user=request.user).delete()
+        if not deleted:
+            return Response({'error': 'Session not found.'}, status=404)
+        return Response({'status': 'success', 'message': 'Primary session revoked.'})
+
+    dt = UserDeviceToken.objects.filter(pk=pk, user=request.user).first()
+    if not dt:
+        return Response({'error': 'Session not found.'}, status=404)
+    dt.delete()
+    return Response({'status': 'success', 'message': 'Device session revoked.'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_logout_all(request):
+    """Revoke all device tokens and legacy tokens for the current user."""
+    from tracker.authentication import revoke_all_user_tokens
+    from django.contrib.auth import logout
+    revoked = revoke_all_user_tokens(request.user)
+    logout(request)
+    return Response({
+        'status': 'success',
+        'message': 'Logged out from all devices.',
+        'revoked_count': revoked,
+    })
 
 
 @api_view(['POST'])
@@ -9766,6 +9976,8 @@ def api_submit_feedback(request):
 
 @api_login_required
 def export_csv(request):
+    if not _is_user_verified_for_sensitive_action(request.user):
+        return JsonResponse({"error": "Please verify your phone or email before exporting data.", "code": "VERIFICATION_REQUIRED"}, status=403)
     expenses = Expense.objects.filter(user=request.user).order_by('-date')
     month = request.GET.get('month')
     year = request.GET.get('year')
@@ -9808,6 +10020,8 @@ def export_csv(request):
 
 @api_login_required
 def export_json(request):
+    if not _is_user_verified_for_sensitive_action(request.user):
+        return JsonResponse({"error": "Please verify your phone or email before exporting data.", "code": "VERIFICATION_REQUIRED"}, status=403)
     expenses = Expense.objects.filter(user=request.user).order_by('-date')
     month = request.GET.get('month')
     year = request.GET.get('year')
@@ -9839,6 +10053,8 @@ def export_json(request):
 
 @api_login_required
 def export_pdf(request):
+    if not _is_user_verified_for_sensitive_action(request.user):
+        return JsonResponse({"error": "Please verify your phone or email before exporting data.", "code": "VERIFICATION_REQUIRED"}, status=403)
     try:
         from reportlab.lib.pagesizes import letter
         from reportlab.lib import colors
