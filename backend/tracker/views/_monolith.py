@@ -9898,12 +9898,17 @@ def api_admin_users(request):
         return JsonResponse({"error": "Access Denied: Admin permissions required."}, status=403)
     
     from django.contrib.auth.models import User
-    from tracker.models import Feedback
+    from tracker.models import Feedback, AppErrorLog, OTPVerification
     all_users = (
         User.objects
         .values('id', 'username', 'email', 'date_joined', 'is_superuser', 'is_staff', 'is_active')
         .order_by('-date_joined')[:200]
     )
+    otp_fail_map = {}
+    for rec in OTPVerification.objects.filter(attempts__gt=0).values('identifier', 'attempts'):
+        ident = str(rec['identifier'] or '').lower()
+        otp_fail_map[ident] = otp_fail_map.get(ident, 0) + int(rec['attempts'] or 0)
+
     data = [
         {
             "id": u["id"],
@@ -9913,10 +9918,12 @@ def api_admin_users(request):
             "is_superuser": u["is_superuser"],
             "is_staff": u["is_staff"],
             "is_active": u["is_active"],
+            "otp_failures": otp_fail_map.get(str(u["username"] or "").lower(), 0)
+            + otp_fail_map.get(str(u["email"] or "").lower(), 0),
         }
         for u in all_users
     ]
-        
+
     feedbacks = Feedback.objects.select_related('user').order_by('-created_at')[:50]
     feedback_data = []
     for f in feedbacks:
@@ -9927,8 +9934,62 @@ def api_admin_users(request):
             "source": f.source,
             "created_at": f.created_at.strftime("%Y-%m-%d %H:%M:%S"),
         })
-        
-    return JsonResponse({"status": "success", "users": data, "feedbacks": feedback_data})
+
+    cutoff_24h = timezone.now() - timedelta(hours=24)
+    errors_24h = AppErrorLog.objects.filter(created_at__gte=cutoff_24h).count()
+    recent_errors = [
+        {
+            "id": e.id,
+            "message": str(e.error_message)[:200],
+            "created_at": e.created_at.strftime("%Y-%m-%d %H:%M:%S") if e.created_at else "",
+        }
+        for e in AppErrorLog.objects.order_by('-created_at')[:20]
+    ]
+
+    return JsonResponse({
+        "status": "success",
+        "users": data,
+        "feedbacks": feedback_data,
+        "error_summary": {
+            "errors_24h": errors_24h,
+            "recent_errors": recent_errors,
+        },
+    })
+
+
+@api_login_required
+def api_admin_toggle_user_active(request, user_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+    if not is_super_admin(request.user):
+        return JsonResponse({"error": "Access Denied"}, status=403)
+    from django.contrib.auth.models import User
+    from tracker.authentication import revoke_all_user_tokens
+    target = User.objects.filter(id=user_id).first()
+    if not target:
+        return JsonResponse({"error": "User not found"}, status=404)
+    if target.is_superuser:
+        return JsonResponse({"error": "Cannot disable superuser."}, status=400)
+    target.is_active = not target.is_active
+    target.save(update_fields=['is_active'])
+    if not target.is_active:
+        revoke_all_user_tokens(target)
+    return JsonResponse({"status": "success", "user_id": target.id, "is_active": target.is_active})
+
+
+@api_login_required
+def api_admin_revoke_user_tokens(request, user_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+    if not is_super_admin(request.user):
+        return JsonResponse({"error": "Access Denied"}, status=403)
+    from django.contrib.auth.models import User
+    from tracker.authentication import revoke_all_user_tokens
+    target = User.objects.filter(id=user_id).first()
+    if not target:
+        return JsonResponse({"error": "User not found"}, status=404)
+    revoked = revoke_all_user_tokens(target)
+    return JsonResponse({"status": "success", "user_id": target.id, "revoked_count": revoked})
 
 @api_login_required
 def api_admin_delete_user(request, user_id):

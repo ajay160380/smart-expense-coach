@@ -101,6 +101,7 @@ if SENTRY_DSN:
             traces_sample_rate=float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0.1')),
             send_default_pii=False,
             environment=os.getenv('ENVIRONMENT', 'production' if not DEBUG else 'development'),
+            release=os.getenv('RENDER_GIT_COMMIT') or os.getenv('APP_RELEASE', '1.4.2'),
         )
     except ImportError:
         import logging
@@ -137,6 +138,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'tracker.middleware.RequestIDMiddleware',
     'tracker.middleware.SlowRequestMiddleware',
     'django.middleware.gzip.GZipMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -346,9 +348,15 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'formatters': {
+        'json': {
+            '()': 'tracker.logging_utils.JsonLogFormatter',
+        },
+    },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
+            'formatter': 'json',
         },
     },
     'loggers': {
@@ -360,6 +368,16 @@ LOGGING = {
         'django.server': {
             'handlers': ['console'],
             'level': 'ERROR',
+            'propagate': False,
+        },
+        'tracker.performance': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'tracker.auth': {
+            'handlers': ['console'],
+            'level': 'WARNING',
             'propagate': False,
         },
     },

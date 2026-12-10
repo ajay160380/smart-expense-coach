@@ -8,6 +8,7 @@
 
 import api from '../api/config';
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { getUpdateMetadata, recordBootStartAndCheckRollback, markBootHealthy } from './updates';
 
 let sentryClient = null;
@@ -31,8 +32,11 @@ export async function initErrorTracking() {
   const sentry = getSentry();
   if (sentry && process.env.EXPO_PUBLIC_SENTRY_DSN) {
     try {
+      const appVersion = Constants?.expoConfig?.version || '1.4.2';
+      const versionCode = Constants?.expoConfig?.android?.versionCode || 12;
       sentry.init({
         dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+        release: `${appVersion}+${versionCode}`,
         tracesSampleRate: 0.1,
         enableNative: true,
       });
@@ -62,6 +66,24 @@ export async function initErrorTracking() {
 }
 
 export { markBootHealthy };
+
+export function setErrorUser(userId) {
+  const sentry = getSentry();
+  if (sentry && sentry.setUser) {
+    try {
+      sentry.setUser(userId ? { id: String(userId) } : null);
+    } catch {}
+  }
+}
+
+export function addErrorBreadcrumb(category, message, data = {}) {
+  const sentry = getSentry();
+  if (sentry && sentry.addBreadcrumb) {
+    try {
+      sentry.addBreadcrumb({ category, message, data, level: 'info' });
+    } catch {}
+  }
+}
 
 export function captureException(error, context = {}) {
   try {

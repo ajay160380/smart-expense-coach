@@ -165,6 +165,7 @@ urlpatterns = [
     # HEALTH CHECK (no auth required — for uptime monitoring)
     # ══════════════════════════════════════════════════════════════════════
     path('health/',                    views.health_check,         name='health_check'),
+    path('ready/',                     views.health_check,         name='ready_check'),
     path('health/live/',               views.health_live,          name='health_live'),
     path('qr/',                        views.bot_qr_proxy,         name='bot_qr_proxy'),
     path('api/check-updates/', views.check_updates, name='check_updates'),
@@ -265,6 +266,8 @@ urlpatterns = [
     path('admin-panel/delete-user/<int:user_id>/', views.admin_delete_user, name='admin_delete_user'),
     path('api/admin/users/', views.api_admin_users, name='api_admin_users'),
     path('api/admin/delete-user/<int:user_id>/', views.api_admin_delete_user, name='api_admin_delete_user'),
+    path('api/admin/users/<int:user_id>/toggle-active/', views.api_admin_toggle_user_active, name='api_admin_toggle_user_active'),
+    path('api/admin/users/<int:user_id>/revoke-tokens/', views.api_admin_revoke_user_tokens, name='api_admin_revoke_user_tokens'),
     path('api/submit-feedback/', views.api_submit_feedback, name='api_submit_feedback'),
     path('api/feedback/', views.api_submit_feedback, name='api_feedback'),
     path('api/report-auth-bug/', views.api_report_auth_bug, name='api_report_auth_bug'),
