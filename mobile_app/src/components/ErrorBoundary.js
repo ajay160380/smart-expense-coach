@@ -49,10 +49,10 @@ export default class ErrorBoundary extends React.Component {
             <Text style={styles.subtitle}>
               An unexpected error occurred while displaying this screen. Our automated error tracker has recorded the issue.
             </Text>
-            {__DEV__ && this.state.error?.message && (
+            {this.state.error?.message && (
               <View style={styles.devErrorBox}>
-                <Text style={styles.devErrorText} numberOfLines={3}>
-                  {this.state.error.message}
+                <Text style={styles.devErrorText} numberOfLines={4}>
+                  {String(this.state.error.message)}
                 </Text>
               </View>
             )}
