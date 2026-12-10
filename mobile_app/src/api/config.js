@@ -6,8 +6,8 @@
  */
 
 import axios from 'axios';
-import { DeviceEventEmitter } from 'react-native';
 import { getToken, clearAuthData } from '../utils/auth';
+import { reportNetworkSuccess, reportNetworkFailure } from '../utils/network';
 
 // ── Base URL — configurable for environment ──
 export const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://expense-coach-prxm.onrender.com';
@@ -90,7 +90,7 @@ api.interceptors.response.use(
       clearTimeout(response.config.__warmTimer);
     }
     notifyServerWarming(false);
-    DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', false);
+    reportNetworkSuccess();
     return response;
   },
   async (error) => {
@@ -147,10 +147,10 @@ api.interceptors.response.use(
 
     // ── Network Error ──
     if (!error.response && error.message === 'Network Error') {
-      DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', true);
+      reportNetworkFailure();
       console.warn('🔴 Network error — no connection. URL WAS:', error.config ? error.config.url : 'UNKNOWN');
     } else if (error.response) {
-      DeviceEventEmitter.emit('NETWORK_STATUS_CHANGED', false);
+      reportNetworkSuccess();
     }
 
     // ── Timeout ──

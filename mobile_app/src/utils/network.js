@@ -1,8 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { AppState, DeviceEventEmitter } from 'react-native';
-import { BASE_URL } from '../api/config';
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://expense-coach-prxm.onrender.com';
 
 export const NETWORK_STATUS_EVENT = 'NETWORK_STATUS_CHANGED';
+const MIN_PROBE_INTERVAL_MS = 30000;
+const FAILURE_THRESHOLD = 2;
 
 let _NetInfo = null;
 try {
@@ -12,12 +15,26 @@ try {
 }
 
 let _isOffline = false;
+let _consecutiveFailures = 0;
+let _lastProbeAt = 0;
 
-export function reportNetworkStatus(isOffline) {
-  const next = Boolean(isOffline);
-  if (next !== _isOffline) {
-    _isOffline = next;
+function setOfflineState(next) {
+  const boolNext = Boolean(next);
+  if (boolNext !== _isOffline) {
+    _isOffline = boolNext;
     DeviceEventEmitter.emit(NETWORK_STATUS_EVENT, _isOffline);
+  }
+}
+
+export function reportNetworkSuccess() {
+  _consecutiveFailures = 0;
+  setOfflineState(false);
+}
+
+export function reportNetworkFailure() {
+  _consecutiveFailures += 1;
+  if (_consecutiveFailures >= FAILURE_THRESHOLD) {
+    setOfflineState(true);
   }
 }
 
@@ -25,12 +42,26 @@ export function getIsOffline() {
   return _isOffline;
 }
 
-export async function probeConnectivity() {
+export async function probeConnectivity({ force = false } = {}) {
+  if (!force && AppState.currentState !== 'active') {
+    return !_isOffline;
+  }
+
+  const now = Date.now();
+  if (!force && now - _lastProbeAt < MIN_PROBE_INTERVAL_MS) {
+    return !_isOffline;
+  }
+  _lastProbeAt = now;
+
   if (_NetInfo?.fetch) {
     try {
       const state = await _NetInfo.fetch();
       const offline = state.isConnected === false || state.isInternetReachable === false;
-      reportNetworkStatus(offline);
+      if (offline) {
+        setOfflineState(true);
+      } else {
+        reportNetworkSuccess();
+      }
       return !offline;
     } catch {}
   }
@@ -43,11 +74,15 @@ export async function probeConnectivity() {
       signal: controller.signal,
     });
     clearTimeout(timer);
-    reportNetworkStatus(!res.ok && res.status >= 500);
-    return true;
+    if (res.ok) {
+      reportNetworkSuccess();
+      return true;
+    }
+    setOfflineState(true);
+    return false;
   } catch {
     clearTimeout(timer);
-    reportNetworkStatus(true);
+    setOfflineState(true);
     return false;
   }
 }
@@ -56,7 +91,7 @@ export function useNetworkStatus() {
   const [isOffline, setIsOffline] = useState(_isOffline);
 
   const retry = useCallback(() => {
-    return probeConnectivity();
+    return probeConnectivity({ force: true });
   }, []);
 
   useEffect(() => {
@@ -68,11 +103,21 @@ export function useNetworkStatus() {
     if (_NetInfo?.addEventListener) {
       netInfoUnsub = _NetInfo.addEventListener((state) => {
         const offline = state.isConnected === false || state.isInternetReachable === false;
-        reportNetworkStatus(offline);
+        if (offline) {
+          setOfflineState(true);
+        } else {
+          reportNetworkSuccess();
+        }
       });
-    } else {
+    } else if (AppState.currentState === 'active') {
       probeConnectivity();
     }
+
+    const intervalId = setInterval(() => {
+      if (AppState.currentState === 'active') {
+        probeConnectivity();
+      }
+    }, MIN_PROBE_INTERVAL_MS);
 
     const appSub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
@@ -83,6 +128,7 @@ export function useNetworkStatus() {
     return () => {
       sub.remove();
       if (netInfoUnsub) netInfoUnsub();
+      clearInterval(intervalId);
       appSub.remove();
     };
   }, []);

@@ -33,3 +33,10 @@ class RemoteConfigAppVersionTests(TestCase):
             self.assertEqual(data['min_supported_version_code'], 11)
             self.assertTrue(data['maintenance_mode'])
             self.assertEqual(data['maintenance_message'], 'Upgrading DB')
+
+    def test_health_endpoints_never_throttled(self):
+        for _ in range(35):
+            r_live = self.client.get('/health/live/')
+            self.assertEqual(r_live.status_code, 200)
+            r_health = self.client.get('/health/')
+            self.assertEqual(r_health.status_code, 200)

@@ -1,6 +1,7 @@
 import { Linking, Alert, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { BASE_URL } from '../api/config';
+import { evaluateRemoteGate } from './remoteGate';
 
 // Current App Version dynamically read from installed app config
 export const CURRENT_APP_VERSION = Constants?.expoConfig?.version || '1.4.2';
@@ -52,25 +53,21 @@ export async function checkAppVersion(silent = true) {
 
     const latestCode = Number(data.latest_version_code || 0);
     const latestVersion = data.latest_version || CURRENT_APP_VERSION;
-    const minSupportedCode = Number(data.min_supported_version_code || 1);
-    const minSupportedVersion = data.min_supported_version || '1.0.0';
-    const maintenanceMode = Boolean(data.maintenance_mode);
-    const maintenanceMessage = data.maintenance_message || '';
+    const gate = evaluateRemoteGate(data, CURRENT_VERSION_CODE);
     const directUrl = data.direct_expo_url || FALLBACK_APK_URL;
     const apkUrl = directUrl || data.apk_url || FALLBACK_APK_URL;
     const releaseNotes = data.release_notes || 'New features and performance improvements.';
 
     // Has update if server version code is greater than current device's version code
     const hasUpdate = latestCode > CURRENT_VERSION_CODE;
-    const forceUpdate = minSupportedCode > CURRENT_VERSION_CODE;
 
     const result = {
       hasUpdate,
-      forceUpdate,
-      maintenanceMode,
-      maintenanceMessage,
-      minSupportedVersion,
-      minSupportedCode,
+      forceUpdate: gate.forceUpdate,
+      maintenanceMode: gate.maintenanceMode,
+      maintenanceMessage: gate.maintenanceMessage,
+      minSupportedVersion: gate.minSupportedVersion || '1.0.0',
+      minSupportedCode: gate.minSupportedCode || 1,
       latestVersion,
       latestCode,
       currentVersion: CURRENT_APP_VERSION,
