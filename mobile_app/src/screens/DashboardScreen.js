@@ -2205,42 +2205,44 @@ export default function DashboardScreen({ navigation, route }) {
 
             {/* ── SECTION 7: TRANSACTIONS SECTION (At Bottom, with Download PDF / CSV) ── */}
             <Animated.View style={{ opacity: animListsOpacity, transform: [{ translateY: animListsY }], marginTop: 18 }}>
-              {/* Header: Transactions | PDF ↓ | CSV ↓ | All > */}
+              {/* Header: Transactions | All > */}
               <View style={styles.txHeaderRow}>
                 <Text style={[styles.txHeaderTitle, isDark && { color: colors.textPrimary }]}>Transactions</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <TouchableOpacity
-                    onPress={() => exportData('pdf')}
-                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
-                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>PDF</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => exportData('csv')}
-                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
-                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => exportData('json')}
-                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
-                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>JSON</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate('History')}
-                    style={[styles.forThePeriodPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={[styles.forThePeriodText, isDark && { color: colors.primary }]}>All &gt;</Text>
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('History')}
+                  style={[styles.forThePeriodPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
+                  activeOpacity={0.75}
+                >
+                  <Text style={[styles.forThePeriodText, isDark && { color: colors.primary }]}>All &gt;</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Export Pills Row: PDF | CSV | JSON */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                <TouchableOpacity
+                  onPress={() => exportData('pdf')}
+                  style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>PDF</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => exportData('csv')}
+                  style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => exportData('json')}
+                  style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>JSON</Text>
+                </TouchableOpacity>
               </View>
 
               {/* Date line: "Monday, 22 October, 2026" • Total ₹900 */}
