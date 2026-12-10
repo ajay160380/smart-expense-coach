@@ -9,14 +9,14 @@ import time
 from functools import wraps
 from typing import Tuple
 
-logger = logging.getLogger("tracker.auth")
-
 from django.conf import settings
 from django.core.cache import cache
 from django.http import JsonResponse, HttpResponse
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 
 from tracker.services.identity import normalize_email, normalize_phone, normalize_username
+
+logger = logging.getLogger("tracker.auth")
 
 
 def get_client_ip(request) -> str:
