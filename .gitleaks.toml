@@ -9,5 +9,6 @@ paths = [
   '''^mobile_app/google-services\.json$''',
   '''^mobile_app/android/app/google-services\.json$''',
   '''^backend/tracker/tests.*\.py$''',
+  '''^mobile_app/.*\.test\.js$''',
   '''^BASELINE\.md$''',
 ]
