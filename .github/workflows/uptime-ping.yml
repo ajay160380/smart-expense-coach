@@ -12,3 +12,10 @@ jobs:
       - name: Ping /health/ endpoint
         run: |
           curl -fsS --max-time 30 https://expense-coach-prxm.onrender.com/health/
+
+      - name: Alert on downtime (Telegram)
+        if: failure() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
+        run: |
+          curl -fsS -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
+            -d text="🚨 PaisaMitra /health/ check failed on Render! Check https://dashboard.render.com"

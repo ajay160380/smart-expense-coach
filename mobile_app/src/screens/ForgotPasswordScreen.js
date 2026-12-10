@@ -21,6 +21,7 @@ import Logo from '../components/Logo';
 import api from '../api/config';
 import { formatApiError } from '../utils/errors';
 import { validatePassword } from '../utils/validation';
+import analytics from '../utils/analytics';
 
 export default function ForgotPasswordScreen({ navigation }) {
   const [step, setStep] = useState(1); // 1=Identifier, 2=OTP, 3=New Password
@@ -52,6 +53,7 @@ export default function ForgotPasswordScreen({ navigation }) {
         action: 'reset'
       });
       Alert.alert('Code Sent! 📬', res.data?.message || 'Verification code sent. Please enter the OTP.');
+      analytics.track('otp_sent', { action: 'reset' });
       setOtp('');
       setStep(2);
       setResendCooldown(60);
@@ -74,6 +76,7 @@ export default function ForgotPasswordScreen({ navigation }) {
         otp: otp.trim(),
         action: 'reset',
       });
+      analytics.track('otp_verified', { action: 'reset' });
       setStep(3);
     } catch (error) {
       Alert.alert('Verification Failed', formatApiError(error));
@@ -185,8 +188,14 @@ export default function ForgotPasswordScreen({ navigation }) {
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
                   </LinearGradient>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleSendOTP} style={{alignItems: 'center', marginTop: 15}}>
-                  <Text style={styles.linkText}>Resend OTP</Text>
+                <TouchableOpacity
+                  onPress={handleSendOTP}
+                  disabled={loading || resendCooldown > 0}
+                  style={{alignItems: 'center', marginTop: 15}}
+                >
+                  <Text style={[styles.linkText, resendCooldown > 0 && { color: '#9CA3AF' }]}>
+                    {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                  </Text>
                 </TouchableOpacity>
               </>
             )}

@@ -52,6 +52,7 @@ import { formatApiError } from '../utils/errors';
 import { validateEmail } from '../utils/validation';
 import WidgetSelectionModal from '../components/WidgetSelectionModal';
 import DeleteAccountModal from '../components/DeleteAccountModal';
+import { ChangePasswordModal, ChangePhoneModal, ActiveSessionsModal } from '../components/AccountSecurityModals';
 
 export default function ProfileScreen({ navigation }) {
   const { isDark, colors, toggleTheme } = useTheme();
@@ -85,7 +86,17 @@ export default function ProfileScreen({ navigation }) {
   const [pendingVerifyEmail, setPendingVerifyEmail] = useState('');
   const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
   const [verifyingEmail, setVerifyingEmail] = useState(false);
+  const [emailCooldown, setEmailCooldown] = useState(0);
+  const [changePwVisible, setChangePwVisible] = useState(false);
+  const [changePhoneVisible, setChangePhoneVisible] = useState(false);
+  const [sessionsVisible, setSessionsVisible] = useState(false);
   const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    if (emailCooldown <= 0) return;
+    const t = setTimeout(() => setEmailCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [emailCooldown]);
 
   const fetchProfile = async () => {
     setLoadError(false);
@@ -702,6 +713,29 @@ export default function ProfileScreen({ navigation }) {
               onPress={toggleTheme}
             />
             <SettingsRow
+              icon={profile?.phone_verified ? 'call' : 'call-outline'}
+              iconColor={profile?.phone_verified ? '#10B981' : '#F59E0B'}
+              title="Mobile Number"
+              subtitle={profile?.phone_number && !String(profile.phone_number).startsWith('g_') ? `+${String(profile.phone_number).replace(/^\+/, '')}` : 'Tap to link & verify mobile'}
+              badge={profile?.phone_verified ? 'Verified' : 'Verify'}
+              badgeColor={profile?.phone_verified ? '#10B981' : '#F59E0B'}
+              onPress={() => setChangePhoneVisible(true)}
+            />
+            <SettingsRow
+              icon="key-outline"
+              iconColor="#6366F1"
+              title="Change Password"
+              subtitle="Update your account password"
+              onPress={() => setChangePwVisible(true)}
+            />
+            <SettingsRow
+              icon="phone-portrait-outline"
+              iconColor="#0EA5E9"
+              title="Active Sessions & Devices"
+              subtitle="View signed-in devices or logout all"
+              onPress={() => setSessionsVisible(true)}
+            />
+            <SettingsRow
               icon={profile?.email_verified ? 'shield-checkmark' : 'mail'}
               iconColor={profile?.email_verified ? '#10B981' : (profile?.email ? '#F59E0B' : '#38BDF8')}
               title="Email Verification"
@@ -1031,16 +1065,40 @@ export default function ProfileScreen({ navigation }) {
 
             <TouchableOpacity
               style={{ marginTop: 14, alignItems: 'center', padding: 8 }}
-              onPress={() => handleSendEmailVerification(pendingVerifyEmail || profile?.email)}
-              disabled={sendingEmailOtp}
+              onPress={() => {
+                setEmailCooldown(30);
+                handleSendEmailVerification(pendingVerifyEmail || profile?.email);
+              }}
+              disabled={sendingEmailOtp || emailCooldown > 0}
             >
-              <Text style={{ color: isDark ? '#60A5FA' : '#2563EB', fontSize: 13, fontWeight: '700' }}>
-                {sendingEmailOtp ? 'Sending code...' : 'Didn’t receive code? Resend OTP'}
+              <Text style={{ color: emailCooldown > 0 ? '#94A3B8' : (isDark ? '#60A5FA' : '#2563EB'), fontSize: 13, fontWeight: '700' }}>
+                {sendingEmailOtp ? 'Sending code...' : emailCooldown > 0 ? `Resend OTP in ${emailCooldown}s` : 'Didn’t receive code? Resend OTP'}
               </Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <ChangePasswordModal
+        visible={changePwVisible}
+        onClose={() => setChangePwVisible(false)}
+        isDark={isDark}
+        colors={colors}
+      />
+      <ChangePhoneModal
+        visible={changePhoneVisible}
+        onClose={() => setChangePhoneVisible(false)}
+        onUpdated={() => fetchProfile()}
+        isDark={isDark}
+        colors={colors}
+      />
+      <ActiveSessionsModal
+        visible={sessionsVisible}
+        onClose={() => setSessionsVisible(false)}
+        onLoggedOutAll={() => DeviceEventEmitter.emit('AUTH_STATE_CHANGED', false)}
+        isDark={isDark}
+        colors={colors}
+      />
 
       <WidgetSelectionModal
         visible={widgetModalVisible}

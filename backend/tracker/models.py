@@ -48,9 +48,29 @@ class UserProfile(models.Model):
     auto_capture_enabled = models.BooleanField(default=False)
     timezone_name = models.CharField(max_length=50, default='Asia/Kolkata')
 
-    # --- Verification & Token Activity ---
+    # --- Verification, Consent & Token Activity ---
     email_verified = models.BooleanField(default=False)
+    phone_verified = models.BooleanField(default=False)
+    consent_at = models.DateTimeField(null=True, blank=True)
+    consent_version = models.CharField(max_length=20, null=True, blank=True)
     last_token_activity = models.DateTimeField(null=True, blank=True)
+
+
+class UserDeviceToken(models.Model):
+    """Multi-device authentication token (keeps existing DRF Token working as fallback)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='device_tokens')
+    key = models.CharField(max_length=40, unique=True, db_index=True)
+    device_name = models.CharField(max_length=100, default='Mobile Device')
+    platform = models.CharField(max_length=30, default='unknown')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(default=timezone.now)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-last_used_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.device_name} ({self.platform})"
 
     def __str__(self):
         return f"{self.user.username} - {self.phone_number}"
@@ -133,6 +153,12 @@ class Note(models.Model):
         return f"Note by {self.user.username} at {self.updated_at.strftime('%Y-%m-%d %H:%M')}"
 
 
+class ActiveExpenseManager(models.Manager):
+    """Default manager excluding soft-deleted expenses from all queries/totals."""
+    def get_queryset(self):
+        return super().get_queryset().filter(is_deleted=False)
+
+
 # ─── PURANE MODELS (Unchanged) ───
 class Expense(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -151,12 +177,18 @@ class Expense(models.Model):
     dedupe_hash = models.CharField(max_length=64, blank=True, null=True, db_index=True)
     receipt_b64 = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(default=timezone.now, null=True, blank=True, db_index=True)
+    is_deleted = models.BooleanField(default=False, db_index=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    objects = ActiveExpenseManager()
+    all_objects = models.Manager()
 
     def __str__(self):
         return f"{self.category} - ₹{self.amount} ({self.user.username})"
 
     class Meta:
         ordering = ['-date', '-id']
+        base_manager_name = 'all_objects'
         indexes = [
             models.Index(fields=['user', 'date']),
             models.Index(fields=['user', '-date', '-id']),

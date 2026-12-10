@@ -3,6 +3,7 @@ Expiring Token Authentication and Token Inactivity Management.
 Implements a 30-day inactivity timeout with a grace period for pre-existing tokens.
 """
 
+import secrets
 from datetime import datetime, timedelta
 from django.utils import timezone
 from django.core.cache import cache
@@ -51,11 +52,57 @@ def touch_token_activity(token: Token):
             pass
 
 
+def issue_device_token(user, request=None, device_name: str = 'Mobile Device', platform: str = 'unknown'):
+    """Create a per-device UserDeviceToken for multi-device session management."""
+    from .models import UserDeviceToken
+    if request is not None:
+        hdr_name = request.META.get('HTTP_X_DEVICE_NAME') or (request.data.get('device_name') if hasattr(request, 'data') and isinstance(request.data, dict) else None)
+        hdr_plat = request.META.get('HTTP_X_DEVICE_PLATFORM') or (request.data.get('platform') if hasattr(request, 'data') and isinstance(request.data, dict) else None)
+        if hdr_name:
+            device_name = str(hdr_name)[:100]
+        if hdr_plat:
+            platform = str(hdr_plat)[:30]
+    key = secrets.token_hex(20)
+    return UserDeviceToken.objects.create(
+        user=user,
+        key=key,
+        device_name=device_name,
+        platform=platform,
+        last_used_at=timezone.now(),
+        is_active=True,
+    )
+
+
+def revoke_all_user_tokens(user) -> int:
+    """Revoke all device tokens and legacy DRF Tokens for the given user."""
+    from .models import UserDeviceToken
+    dev_count, _ = UserDeviceToken.objects.filter(user=user).delete()
+    drf_count, _ = Token.objects.filter(user=user).delete()
+    return dev_count + drf_count
+
+
 def validate_and_touch_token(token_key: str):
     """
     Validates token existence and 30-day inactivity expiry.
+    Checks UserDeviceToken first, then falls back to legacy DRF Token so existing
+    logged-in users remain authenticated.
     Returns: (user, token) on success, or (None, 'expired') if expired, or (None, None).
     """
+    from .models import UserDeviceToken
+
+    dev_token = UserDeviceToken.objects.select_related('user').filter(key=token_key, is_active=True).first()
+    if dev_token is not None:
+        now = timezone.now()
+        if now - dev_token.last_used_at > timedelta(days=TOKEN_INACTIVITY_LIMIT_DAYS):
+            dev_token.delete()
+            cache.delete(f"token_last_used_{token_key}")
+            return None, "expired"
+        sync_key = f"devtoken_db_sync_{token_key}"
+        if not cache.get(sync_key):
+            UserDeviceToken.objects.filter(pk=dev_token.pk).update(last_used_at=now)
+            cache.set(sync_key, 1, timeout=3600)
+        return dev_token.user, dev_token
+
     try:
         token = Token.objects.select_related('user').get(key=token_key)
     except Token.DoesNotExist:

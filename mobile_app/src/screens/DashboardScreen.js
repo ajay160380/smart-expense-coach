@@ -25,6 +25,7 @@ import { requestWidgetUpdate } from '../utils/widgetCompat';
 import { AddExpenseWidget } from '../widgets/AddExpenseWidget';
 import { WideExpenseWidget } from '../widgets/WideExpenseWidget';
 import DashboardTransactionList from '../components/dashboard/DashboardTransactionList';
+import UndoToast from '../components/UndoToast';
 import { TOUR_STORAGE_KEY, getTourKeyForUser } from '../components/FeatureTourModal';
 const WidgetSelectionModal = React.lazy(() => import('../components/WidgetSelectionModal'));
 const FeatureTourModal = React.lazy(() => import('../components/FeatureTourModal'));
@@ -112,6 +113,8 @@ export default function DashboardScreen({ navigation, route }) {
   const [hideMicroSavingsWidget, setHideMicroSavingsWidget] = useState(false);
   const [hideRecurringRadarWidget, setHideRecurringRadarWidget] = useState(false);
   const [widgetModalVisible, setWidgetModalVisible] = useState(false);
+  const [undoExpenseId, setUndoExpenseId] = useState(null);
+  const undoTimerRef = useRef(null);
   const [tourModalVisible, setTourModalVisible] = useState(false);
   const [waLinkModalVisible, setWaLinkModalVisible] = useState(false);
   const [affordModalVisible, setAffordModalVisible] = useState(false);
@@ -588,6 +591,9 @@ export default function DashboardScreen({ navigation, route }) {
               };
             });
             await deleteExpenseOfflineFirst(expenseId);
+            setUndoExpenseId(expenseId);
+            if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+            undoTimerRef.current = setTimeout(() => setUndoExpenseId(null), 5500);
             fetchDashboardData(false, true);
           }
         }
@@ -888,8 +894,18 @@ export default function DashboardScreen({ navigation, route }) {
       if (downloadRes.status === 200) {
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {
-          const mimeType = format === 'pdf' ? 'application/pdf' : 'text/csv';
-          const uti = format === 'pdf' ? 'com.adobe.pdf' : 'public.comma-separated-values-text';
+          const mimeType =
+            format === 'pdf'
+              ? 'application/pdf'
+              : format === 'json'
+              ? 'application/json'
+              : 'text/csv';
+          const uti =
+            format === 'pdf'
+              ? 'com.adobe.pdf'
+              : format === 'json'
+              ? 'public.json'
+              : 'public.comma-separated-values-text';
           await Sharing.shareAsync(downloadRes.uri, {
             mimeType: mimeType,
             dialogTitle: `Download Expense ${format.toUpperCase()}`,
@@ -2210,6 +2226,14 @@ export default function DashboardScreen({ navigation, route }) {
                     <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    onPress={() => exportData('json')}
+                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
+                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>JSON</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
                     onPress={() => navigation.navigate('History')}
                     style={[styles.forThePeriodPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
                     activeOpacity={0.75}
@@ -2797,6 +2821,23 @@ export default function DashboardScreen({ navigation, route }) {
         visible={affordModalVisible}
         onClose={() => setAffordModalVisible(false)}
         navigation={navigation}
+      />
+
+      <UndoToast
+        visible={Boolean(undoExpenseId)}
+        message="Expense moved to trash"
+        onDismiss={() => setUndoExpenseId(null)}
+        onUndo={async () => {
+          const targetId = undoExpenseId;
+          setUndoExpenseId(null);
+          if (!targetId) return;
+          try {
+            await api.post(`/api/expenses/${targetId}/restore/`);
+            fetchDashboardData(false, true);
+          } catch (e) {
+            Alert.alert('Undo Failed', 'Could not restore expense.');
+          }
+        }}
       />
     </View>
   );

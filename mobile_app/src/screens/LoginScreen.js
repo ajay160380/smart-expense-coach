@@ -109,6 +109,10 @@ export default function LoginScreen({ navigation }) {
       navigation.replace('MainTabs', { isNewUser: !hasSeen, showTour: !hasSeen });
     } catch (error) {
       await recordLoginAttempt(false);
+      analytics.track('login_failed', {
+        method: 'password',
+        reason: error.response?.data?.code || String(error.response?.status || 'network'),
+      });
       console.warn('Login error:', error);
       const isNotFound = error.response?.status === 404 || error.response?.data?.code === 'ACCOUNT_NOT_FOUND';
       if (isNotFound) {
@@ -148,6 +152,7 @@ export default function LoginScreen({ navigation }) {
         action: 'login',
       });
       setOtpSent(true);
+      analytics.track('otp_sent', { action: 'login' });
       setOtpStatusMsg(res.data?.message || 'Verification OTP sent. Enter the 6-digit code:');
       setResendTimer(30);
       Alert.alert(
@@ -208,6 +213,7 @@ export default function LoginScreen({ navigation }) {
       await recordLoginAttempt(true);
       await saveAuthData(token, user_id, apiUsername || cleanUsername);
       DeviceEventEmitter.emit('AUTH_STATE_CHANGED', true);
+      analytics.track('otp_verified', { action: 'login' });
       analytics.track('login_otp_success', { user_id });
 
       const userTourKey = `@has_seen_tour_user_${user_id}`;
@@ -217,6 +223,10 @@ export default function LoginScreen({ navigation }) {
       }
       navigation.replace('MainTabs', { isNewUser: !hasSeen, showTour: !hasSeen });
     } catch (error) {
+      analytics.track('login_failed', {
+        method: 'otp',
+        reason: error.response?.data?.code || String(error.response?.status || 'network'),
+      });
       console.warn('Login OTP error:', error);
       Alert.alert('Verification Failed', formatApiError(error, 'Invalid or expired OTP code.'));
     } finally {

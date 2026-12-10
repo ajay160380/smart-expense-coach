@@ -35,6 +35,8 @@ import { initErrorTracking, markBootHealthy } from './src/utils/errorTracking';
 import OfflineBanner from './src/components/OfflineBanner';
 import RemoteGateModal from './src/components/RemoteGateModal';
 import NotificationPermissionModal from './src/components/NotificationPermissionModal';
+import ConsentPromptModal from './src/components/ConsentPromptModal';
+import api from './src/api/config';
 
 let SplashScreen = null;
 try {
@@ -471,6 +473,7 @@ export default function App() {
   const [notifModalVisible, setNotifModalVisible] = useState(false);
   const [notifPermanentlyDenied, setNotifPermanentlyDenied] = useState(false);
   const [pendingNotifToken, setPendingNotifToken] = useState(null);
+  const [consentModalVisible, setConsentModalVisible] = useState(false);
   const setupFcmRef = React.useRef(null);
 
   const parseShakeThreshold = (val) => {
@@ -641,6 +644,7 @@ export default function App() {
     });
     const task = InteractionManager.runAfterInteractions(() => {
       initErrorTracking().catch(() => {});
+      analytics.track('app_open');
       processMutationQueue().catch(() => {});
       checkAppVersion(true).catch(() => {});
     });
@@ -848,6 +852,17 @@ export default function App() {
               NativeModules.AutoCaptureModule.saveAuthToken?.(String(token));
               NativeModules.AutoCaptureModule.saveBackendUrl?.(BASE_URL);
             }
+            try {
+              const consentDone = await AsyncStorage.getItem('consent_prompt_v2026_12_done');
+              if (consentDone !== 'true') {
+                const profRes = await api.get('/api/profile/');
+                if (profRes?.data && !profRes.data.consent_at) {
+                  setConsentModalVisible(true);
+                } else if (profRes?.data?.consent_at) {
+                  await AsyncStorage.setItem('consent_prompt_v2026_12_done', 'true');
+                }
+              }
+            } catch {}
           });
         } else {
           setIsAuthenticated(false);
@@ -970,6 +985,14 @@ export default function App() {
               await AsyncStorage.setItem('notif_rationale_shown', 'true').catch(() => {});
               setNotifModalVisible(false);
             }}
+            consentModalVisible={consentModalVisible}
+            onAcceptConsent={async () => {
+              try {
+                await api.post('/api/profile/', { consent_accepted: true, consent_version: '2026-12' });
+              } catch {}
+              await AsyncStorage.setItem('consent_prompt_v2026_12_done', 'true').catch(() => {});
+              setConsentModalVisible(false);
+            }}
             onRetryAuth={() => {
               setIsLoading(true);
               getToken()
@@ -996,6 +1019,8 @@ function RootThemedShell({
   notifPermanentlyDenied,
   onAllowNotifications,
   onDismissNotifications,
+  consentModalVisible,
+  onAcceptConsent,
   onRetryAuth,
   onSplashFinish,
 }) {
@@ -1033,6 +1058,16 @@ function RootThemedShell({
         permanentlyDenied={notifPermanentlyDenied}
         onAllow={onAllowNotifications}
         onDismiss={onDismissNotifications}
+      />
+      <ConsentPromptModal
+        visible={consentModalVisible}
+        onAccept={onAcceptConsent}
+        onViewTerms={() => {
+          try { navigationRef.current?.navigate('Terms'); } catch {}
+        }}
+        onViewPrivacy={() => {
+          try { navigationRef.current?.navigate('PrivacyPolicy'); } catch {}
+        }}
       />
       <RemoteGateModal remoteConfig={remoteConfig} onRetry={onRetryRemoteConfig} />
       {showSplash && (

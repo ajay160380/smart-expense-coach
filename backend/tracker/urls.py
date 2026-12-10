@@ -136,6 +136,7 @@ urlpatterns = [
     path('api/quick-add/',             views.api_quick_add,        name='api_quick_add'),
     path('api/edit-expense/<int:pk>/', views.api_edit_expense,     name='api_edit_expense'),
     path('api/delete-expense/<int:pk>/', views.api_delete_expense, name='api_delete_expense'),
+    path('api/expenses/<int:pk>/restore/', views.api_restore_expense, name='api_restore_expense'),
 
     # User profile + lifetime stats
     path('api/profile/',               views.api_user_profile,     name='api_user_profile'),
@@ -164,6 +165,7 @@ urlpatterns = [
     # HEALTH CHECK (no auth required — for uptime monitoring)
     # ══════════════════════════════════════════════════════════════════════
     path('health/',                    views.health_check,         name='health_check'),
+    path('ready/',                     views.health_check,         name='ready_check'),
     path('health/live/',               views.health_live,          name='health_live'),
     path('qr/',                        views.bot_qr_proxy,         name='bot_qr_proxy'),
     path('api/check-updates/', views.check_updates, name='check_updates'),
@@ -175,6 +177,11 @@ urlpatterns = [
     path('api/logout/', views.api_logout, name='api_logout'),
     path('api/auth/delete-account/', views.api_delete_account, name='api_delete_account'),
     path('api/auth/send-delete-account-otp/', views.api_send_delete_account_otp, name='api_send_delete_account_otp'),
+    path('api/auth/change-password/', views.api_change_password, name='api_change_password'),
+    path('api/auth/change-phone/', views.api_change_phone, name='api_change_phone'),
+    path('api/auth/sessions/', views.api_list_sessions, name='api_list_sessions'),
+    path('api/auth/sessions/<int:pk>/revoke/', views.api_revoke_session, name='api_revoke_session'),
+    path('api/auth/logout-all/', views.api_logout_all, name='api_logout_all'),
     
     # ─── OTP, Password Recovery & Email Verification ───
     path('api/auth/send-otp/', views.api_send_otp, name='api_send_otp'),
@@ -259,11 +266,14 @@ urlpatterns = [
     path('admin-panel/delete-user/<int:user_id>/', views.admin_delete_user, name='admin_delete_user'),
     path('api/admin/users/', views.api_admin_users, name='api_admin_users'),
     path('api/admin/delete-user/<int:user_id>/', views.api_admin_delete_user, name='api_admin_delete_user'),
+    path('api/admin/users/<int:user_id>/toggle-active/', views.api_admin_toggle_user_active, name='api_admin_toggle_user_active'),
+    path('api/admin/users/<int:user_id>/revoke-tokens/', views.api_admin_revoke_user_tokens, name='api_admin_revoke_user_tokens'),
     path('api/submit-feedback/', views.api_submit_feedback, name='api_submit_feedback'),
     path('api/feedback/', views.api_submit_feedback, name='api_feedback'),
     path('api/report-auth-bug/', views.api_report_auth_bug, name='api_report_auth_bug'),
     path('api/export/csv/', views.export_csv, name='export_csv'),
     path('api/export/pdf/', views.export_pdf, name='export_pdf'),
+    path('api/export/json/', views.export_json, name='export_json'),
     path('api/import-statement/', views.api_import_statement, name='api_import_statement'),
     path('api/trigger-test-push/', views.api_trigger_test_push, name='api_trigger_test_push'),
     path('api/send-admin-push/', views.api_send_admin_push, name='api_send_admin_push'),

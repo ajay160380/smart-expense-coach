@@ -5,6 +5,9 @@ on:
     branches: [ main, prod-hardening, phase9-features ]
   pull_request:
     branches: [ main, prod-hardening, phase9-features ]
+  schedule:
+    # Weekly dependency & security audit (Sundays 04:00 UTC)
+    - cron: '0 4 * * 0'
 
 jobs:
   backend-test:
@@ -35,10 +38,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Django system check
+      - name: Django system check & Ruff lint
         run: |
+          pip install ruff pip-audit
+          ruff check backend/tracker/services/ backend/tracker/authentication.py backend/tracker/tests_phase7_*.py
           cd backend
           python manage.py check
+
+      - name: Security dependency audit (pip-audit)
+        if: github.event_name == 'schedule'
+        run: |
+          pip-audit -r backend/requirements.txt
 
       - name: Run Django Tests
         run: |
@@ -67,12 +77,16 @@ jobs:
         run: |
           node --check whatsapp_bot/bot.js
           node --check whatsapp_bot/postgresAuthState.js
+          npm install --prefix /tmp/ci-tools --no-save @babel/parser
+          NODE_PATH=/tmp/ci-tools/node_modules node mobile_app/scripts/syntax-check.js
+          node mobile_app/src/utils/tokenStorage.test.js
+          node mobile_app/src/utils/remoteGate.test.js
           node mobile_app/src/utils/notificationParser.test.js
 
       - name: Audit NPM Dependencies
         run: |
           cd whatsapp_bot
-          npm audit --audit-level=critical || true
+          npm audit --audit-level=critical
 
   mobile-ota-guard:
     name: Mobile OTA & Syntax Guard
@@ -100,6 +114,10 @@ jobs:
             echo "ERROR: Updates.reloadAsync must only be called inside mobile_app/src/utils/updates.js (found: $RELOAD_FILES)"
             exit 1
           fi
+          npm install --prefix /tmp/ci-tools --no-save @babel/parser
+          NODE_PATH=/tmp/ci-tools/node_modules node mobile_app/scripts/syntax-check.js
+          node mobile_app/src/utils/tokenStorage.test.js
+          node mobile_app/src/utils/remoteGate.test.js
           node mobile_app/src/utils/notificationParser.test.js
 
   secret-scan:

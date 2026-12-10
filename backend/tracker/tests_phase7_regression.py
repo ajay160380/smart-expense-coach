@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from django.utils import timezone
 from datetime import timedelta
-from tracker.models import UserProfile, WhatsAppSession
+from tracker.models import UserProfile
 import json
 
 class Phase7RegressionTests(TestCase):

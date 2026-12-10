@@ -36,6 +36,14 @@ export default function RegisterScreen({ navigation, route }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
 
   const [completeProfileVisible, setCompleteProfileVisible] = useState(false);
   const [googleUserData, setGoogleUserData] = useState(null);
@@ -87,6 +95,10 @@ export default function RegisterScreen({ navigation, route }) {
 
     const passCheck = validatePassword(password, confirmPassword);
     if (!passCheck.isValid) { Alert.alert('Password Error', passCheck.error); return; }
+    if (!consentAccepted) {
+      Alert.alert('Consent Required', 'Please accept the Terms of Service and Privacy Policy to create an account.');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -100,6 +112,8 @@ export default function RegisterScreen({ navigation, route }) {
       });
       const destText = cleanEmail ? `WhatsApp (${phoneVal}) & Email (${cleanEmail})` : `WhatsApp (${phoneVal})`;
       Alert.alert('OTP Sent 📬', res.data?.message || `Verification code sent to ${destText}. Please enter the OTP.`);
+      analytics.track('otp_sent', { action: 'register' });
+      setResendCooldown(30);
       setOtp('');
       setStep(2);
     } catch (error) {
@@ -136,8 +150,11 @@ export default function RegisterScreen({ navigation, route }) {
         phone_number: phoneCheck.value,
         email: cleanEmail,
         password: password,
-        otp: otp.trim()
+        otp: otp.trim(),
+        consent_accepted: true,
+        consent_version: '2026-12',
       });
+      analytics.track('otp_verified', { action: 'register' });
 
       const loginRes = await api.post('/api/login/', {
         username: userCheck.value,
@@ -299,17 +316,31 @@ export default function RegisterScreen({ navigation, route }) {
                   </View>
                   {passwordsMismatch && <Text style={styles.mismatchText}>Passwords don't match</Text>}
 
-                  {/* Legal notice */}
-                  <View style={{ marginTop: 2, marginBottom: 4, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#9CA3AF' }}>By continuing, you agree to our </Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('Terms')}>
-                      <Text style={{ fontSize: 11, color: '#FF6B35', fontWeight: '600' }}>Terms</Text>
-                    </TouchableOpacity>
-                    <Text style={{ fontSize: 11, color: '#9CA3AF' }}> & </Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('PrivacyPolicy')}>
-                      <Text style={{ fontSize: 11, color: '#FF6B35', fontWeight: '600' }}>Privacy Policy</Text>
-                    </TouchableOpacity>
-                  </View>
+                  {/* Interactive Consent Checkbox */}
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => setConsentAccepted((prev) => !prev)}
+                    style={{ marginTop: 4, marginBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: consentAccepted }}
+                    accessibilityLabel="Accept Terms and Privacy Policy"
+                  >
+                    <Ionicons
+                      name={consentAccepted ? 'checkbox' : 'square-outline'}
+                      size={20}
+                      color={consentAccepted ? '#2563EB' : '#9CA3AF'}
+                    />
+                    <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 12, color: '#6B7280' }}>I agree to the </Text>
+                      <TouchableOpacity onPress={() => navigation.navigate('Terms')}>
+                        <Text style={{ fontSize: 12, color: '#FF6B35', fontWeight: '600' }}>Terms</Text>
+                      </TouchableOpacity>
+                      <Text style={{ fontSize: 12, color: '#6B7280' }}> &amp; </Text>
+                      <TouchableOpacity onPress={() => navigation.navigate('PrivacyPolicy')}>
+                        <Text style={{ fontSize: 12, color: '#FF6B35', fontWeight: '600' }}>Privacy Policy</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </TouchableOpacity>
 
                   <TouchableOpacity activeOpacity={0.85} onPress={handleSendOTP} disabled={loading || googleLoading}>
                     <LinearGradient
@@ -345,8 +376,14 @@ export default function RegisterScreen({ navigation, route }) {
                     </LinearGradient>
                   </TouchableOpacity>
                   
-                  <TouchableOpacity onPress={handleSendOTP} style={{alignItems: 'center', marginTop: 15}}>
-                    <Text style={styles.linkText}>Resend OTP</Text>
+                  <TouchableOpacity
+                    onPress={handleSendOTP}
+                    disabled={loading || resendCooldown > 0}
+                    style={{alignItems: 'center', marginTop: 15}}
+                  >
+                    <Text style={[styles.linkText, resendCooldown > 0 && { color: '#9CA3AF' }]}>
+                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                    </Text>
                   </TouchableOpacity>
                 </>
               )}

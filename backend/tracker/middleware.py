@@ -1,11 +1,55 @@
+import json
 import logging
 import time
+import uuid
+from datetime import datetime, timezone as dt_timezone
 from django.db import connection
 from django.http import HttpResponseRedirect
 from rest_framework.authtoken.models import Token
 from django.contrib.auth.models import AnonymousUser
 
 slow_logger = logging.getLogger("tracker.performance")
+
+
+class JsonLogFormatter(logging.Formatter):
+    """Structured single-line JSON log formatter for production observability."""
+
+    def format(self, record):
+        payload = {
+            "ts": datetime.fromtimestamp(record.created, tz=dt_timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            payload["exc"] = self.formatException(record.exc_info)
+        return json.dumps(payload, ensure_ascii=False)
+
+
+class RequestIDMiddleware:
+    """Attaches X-Request-ID to every request/response and sets non-PII Sentry user id."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        req_id = (request.META.get("HTTP_X_REQUEST_ID") or "").strip()[:64] or uuid.uuid4().hex[:16]
+        request.request_id = req_id
+
+        user = getattr(request, "user", None)
+        if user is not None and getattr(user, "is_authenticated", False):
+            try:
+                import sentry_sdk
+                sentry_sdk.set_user({"id": str(user.id)})
+            except Exception:
+                pass
+
+        response = self.get_response(request)
+        try:
+            response["X-Request-ID"] = req_id
+        except Exception:
+            pass
+        return response
 
 
 class SlowRequestMiddleware:
