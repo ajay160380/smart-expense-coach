@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils import timezone
 from .models import Expense, Subscription, UserProfile
 from tracker.services.identity import normalize_phone, normalize_email, normalize_username
 
@@ -65,6 +66,8 @@ class CustomRegistrationForm(UserCreationForm):
                 user.save()
                 UserProfile.objects.create(
                     user=user,
-                    phone_number=self.cleaned_data['phone_number']
+                    phone_number=self.cleaned_data['phone_number'],
+                    consent_at=timezone.now(),
+                    consent_version='2026-12',
                 )
         return user

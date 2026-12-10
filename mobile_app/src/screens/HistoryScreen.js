@@ -139,6 +139,10 @@ export default function HistoryScreen({ navigation }) {
           onPress: () => exportData('csv'),
         },
         {
+          text: '📦 Export JSON Data',
+          onPress: () => exportData('json'),
+        },
+        {
           text: 'Cancel',
           style: 'cancel',
         },
@@ -162,8 +166,18 @@ export default function HistoryScreen({ navigation }) {
       });
 
       if (downloadRes.status === 200) {
-        const mimeType = format === 'pdf' ? 'application/pdf' : 'text/csv';
-        const uti = format === 'pdf' ? 'com.adobe.pdf' : 'public.comma-separated-values-text';
+        const mimeType =
+          format === 'pdf'
+            ? 'application/pdf'
+            : format === 'json'
+            ? 'application/json'
+            : 'text/csv';
+        const uti =
+          format === 'pdf'
+            ? 'com.adobe.pdf'
+            : format === 'json'
+            ? 'public.json'
+            : 'public.comma-separated-values-text';
         await Sharing.shareAsync(downloadRes.uri, {
           mimeType: mimeType,
           dialogTitle: `Expense Tracker ${format.toUpperCase()} Statement`,

@@ -48,8 +48,10 @@ class UserProfile(models.Model):
     auto_capture_enabled = models.BooleanField(default=False)
     timezone_name = models.CharField(max_length=50, default='Asia/Kolkata')
 
-    # --- Verification & Token Activity ---
+    # --- Verification, Consent & Token Activity ---
     email_verified = models.BooleanField(default=False)
+    consent_at = models.DateTimeField(null=True, blank=True)
+    consent_version = models.CharField(max_length=20, null=True, blank=True)
     last_token_activity = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):

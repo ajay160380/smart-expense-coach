@@ -43,6 +43,7 @@ export default function CompleteProfileModal({
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const wasVisibleRef = useRef(false);
 
@@ -133,6 +134,10 @@ export default function CompleteProfileModal({
       setErrorMessage('Please enter the 6-digit OTP code.');
       return;
     }
+    if (!consentAccepted) {
+      setErrorMessage('Please accept the Terms of Service and Privacy Policy to continue.');
+      return;
+    }
 
     const cleanDigits = phone.replace(/[^0-9]/g, '');
     setLoading(true);
@@ -142,6 +147,8 @@ export default function CompleteProfileModal({
         phone_number: `91${cleanDigits}`,
         otp: cleanOtp,
         name: name.trim(),
+        consent_accepted: true,
+        consent_version: '2026-12',
       });
 
       const { token, user_id, username } = res.data;
@@ -339,6 +346,24 @@ export default function CompleteProfileModal({
                       </Text>
                     </TouchableOpacity>
                   </View>
+
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => setConsentAccepted((prev) => !prev)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: consentAccepted }}
+                    accessibilityLabel="Accept Terms and Privacy Policy"
+                  >
+                    <Ionicons
+                      name={consentAccepted ? 'checkbox' : 'square-outline'}
+                      size={20}
+                      color={consentAccepted ? '#10B981' : '#9CA3AF'}
+                    />
+                    <Text style={{ flex: 1, fontSize: 12, color: '#6B7280' }}>
+                      I agree to the Terms of Service &amp; Privacy Policy
+                    </Text>
+                  </TouchableOpacity>
 
                   <TouchableOpacity
                     activeOpacity={0.85}

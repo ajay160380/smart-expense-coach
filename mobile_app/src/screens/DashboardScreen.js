@@ -888,8 +888,18 @@ export default function DashboardScreen({ navigation, route }) {
       if (downloadRes.status === 200) {
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {
-          const mimeType = format === 'pdf' ? 'application/pdf' : 'text/csv';
-          const uti = format === 'pdf' ? 'com.adobe.pdf' : 'public.comma-separated-values-text';
+          const mimeType =
+            format === 'pdf'
+              ? 'application/pdf'
+              : format === 'json'
+              ? 'application/json'
+              : 'text/csv';
+          const uti =
+            format === 'pdf'
+              ? 'com.adobe.pdf'
+              : format === 'json'
+              ? 'public.json'
+              : 'public.comma-separated-values-text';
           await Sharing.shareAsync(downloadRes.uri, {
             mimeType: mimeType,
             dialogTitle: `Download Expense ${format.toUpperCase()}`,
@@ -2208,6 +2218,14 @@ export default function DashboardScreen({ navigation, route }) {
                   >
                     <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
                     <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => exportData('json')}
+                    style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 3 }} />
+                    <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>JSON</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => navigation.navigate('History')}

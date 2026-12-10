@@ -55,8 +55,10 @@ def send_transactional_email(to_email, subject, body, html_body=None):
                 timeout=5,
             )
             if resp.status_code in (200, 201):
+                from tracker.services.privacy import mask_email
                 data = resp.json()
-                print(f"✅ Email delivered via Brevo HTTP API (id: {data.get('messageId')}) to {recipients}", flush=True)
+                masked = [mask_email(r) for r in recipients]
+                print(f"✅ Email delivered via Brevo HTTP API (id: {data.get('messageId')}) to {masked}", flush=True)
                 return True, {'provider': 'brevo', 'id': data.get('messageId')}
             else:
                 error_detail = resp.text
@@ -89,8 +91,10 @@ def send_transactional_email(to_email, subject, body, html_body=None):
                 timeout=5,
             )
             if resp.status_code in (200, 201):
+                from tracker.services.privacy import mask_email
                 data = resp.json()
-                print(f"✅ Email delivered via Resend HTTP API (id: {data.get('id')}) to {recipients}", flush=True)
+                masked = [mask_email(r) for r in recipients]
+                print(f"✅ Email delivered via Resend HTTP API (id: {data.get('id')}) to {masked}", flush=True)
                 return True, {'provider': 'resend', 'id': data.get('id')}
             else:
                 error_detail = resp.text
@@ -120,7 +124,9 @@ def send_transactional_email(to_email, subject, body, html_body=None):
             html_message=html_body,
             fail_silently=False
         )
-        print(f"✅ Email delivered via SMTP to {smtp_recipients}", flush=True)
+        from tracker.services.privacy import mask_email
+        masked = [mask_email(r) for r in smtp_recipients]
+        print(f"✅ Email delivered via SMTP to {masked}", flush=True)
         return True, {'provider': 'smtp'}
     except Exception as e:
         print(f"⚠️ SMTP send failed: {e}", flush=True)

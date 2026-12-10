@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils import timezone
 from .models import UserProfile
 from tracker.services.identity import normalize_phone, normalize_email, normalize_username
 
@@ -11,10 +12,17 @@ class RegisterSerializer(serializers.ModelSerializer):
     phone_number = serializers.CharField(max_length=20, write_only=True)
     email = serializers.EmailField(required=False, allow_blank=True, default='')
     password = serializers.CharField(write_only=True, min_length=6)
+    consent_accepted = serializers.BooleanField(required=False, default=True, write_only=True)
+    consent_version = serializers.CharField(required=False, allow_blank=True, default='2026-12', write_only=True)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password', 'phone_number']
+        fields = ['username', 'email', 'password', 'phone_number', 'consent_accepted', 'consent_version']
+
+    def validate_consent_accepted(self, value):
+        if value is False:
+            raise serializers.ValidationError("You must accept the Terms of Service and Privacy Policy.")
+        return value
 
     def validate_username(self, value):
         clean_user = normalize_username(value)
@@ -49,6 +57,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         email = normalize_email(validated_data.get('email', ''))
+        consent_accepted = validated_data.get('consent_accepted', True)
+        consent_version = str(validated_data.get('consent_version') or '2026-12')[:20]
         with transaction.atomic():
             user = User.objects.create_user(
                 username=normalize_username(validated_data['username']),
@@ -59,6 +69,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             UserProfile.objects.create(
                 user=user,
                 phone_number=validated_data['phone_number'],
-                email_verified=bool(email)
+                email_verified=bool(email),
+                consent_at=timezone.now() if consent_accepted else None,
+                consent_version=consent_version if consent_accepted else None,
             )
         return user
