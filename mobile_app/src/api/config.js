@@ -14,7 +14,7 @@ export const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://expense-coac
 // ── Axios Instance ──
 const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 30000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -23,8 +23,7 @@ const api = axios.create({
   },
 });
 
-// ── Cold-Start & Server Warming State ──
-let isFirstRequest = true;
+// ── Server Warming State ──
 let serverWarmingListeners = [];
 
 export function subscribeServerWarming(listener) {
@@ -43,12 +42,6 @@ function notifyServerWarming(isWarming) {
 // ── Request Interceptor ──
 api.interceptors.request.use(
   async (config) => {
-    // ── First request cold-start tolerance: allow up to 60s for Render free-tier spin-up ──
-    if (isFirstRequest) {
-      config.timeout = Math.max(config.timeout || 30000, 60000);
-      isFirstRequest = false;
-    }
-
     // ── Notify if request takes longer than 3.5s (server waking up) ──
     const warmTimer = setTimeout(() => {
       notifyServerWarming(true);

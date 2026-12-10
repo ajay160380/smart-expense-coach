@@ -1,7 +1,5 @@
 import { Linking, Alert, Platform } from 'react-native';
 import Constants from 'expo-constants';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Updates from 'expo-updates';
 import { BASE_URL } from '../api/config';
 
 // Current App Version dynamically read from installed app config
@@ -79,48 +77,6 @@ export async function checkAppVersion(silent = true) {
     console.log('App version check error:', error);
     if (!silent) Alert.alert('Connection Error', 'Could not reach update server.');
     return { hasUpdate: false };
-  }
-}
-
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Update check timed out')), ms)),
-  ]);
-}
-
-/**
- * Unified manual update check for Profile & Menu screens (OTA first, then APK fallback).
- */
-export async function runManualUpdateCheck() {
-  try {
-    if (!__DEV__ && Updates.isEnabled && Updates.checkForUpdateAsync) {
-      const ota = await withTimeout(Updates.checkForUpdateAsync(), 8000);
-      if (ota?.isAvailable) {
-        await withTimeout(Updates.fetchUpdateAsync(), 25000);
-        Alert.alert(
-          'Update Ready! 🎉',
-          'Latest update downloaded. Restart app now to apply?',
-          [
-            { text: 'Later', style: 'cancel' },
-            { text: 'Restart Now', onPress: () => Updates.reloadAsync() },
-          ]
-        );
-        return;
-      }
-    }
-  } catch (otaErr) {
-    console.log('Manual OTA check error:', otaErr);
-  }
-
-  const res = await checkAppVersion(false);
-  if (res?.hasUpdate) {
-    downloadAndInstallLatestApk(res.apkUrl);
-  } else {
-    Alert.alert(
-      'App Up to Date! 🎉',
-      `You are running the latest version (v${CURRENT_APP_VERSION}) with all live patches.`
-    );
   }
 }
 

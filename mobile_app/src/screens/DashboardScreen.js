@@ -24,8 +24,10 @@ import * as Haptics from 'expo-haptics';
 import { requestWidgetUpdate } from '../utils/widgetCompat';
 import { AddExpenseWidget } from '../widgets/AddExpenseWidget';
 import { WideExpenseWidget } from '../widgets/WideExpenseWidget';
-import WidgetSelectionModal from '../components/WidgetSelectionModal';
-import FeatureTourModal, { TOUR_STORAGE_KEY, getTourKeyForUser } from '../components/FeatureTourModal';
+import DashboardTransactionList from '../components/dashboard/DashboardTransactionList';
+import { TOUR_STORAGE_KEY, getTourKeyForUser } from '../components/FeatureTourModal';
+const WidgetSelectionModal = React.lazy(() => import('../components/WidgetSelectionModal'));
+const FeatureTourModal = React.lazy(() => import('../components/FeatureTourModal'));
 import WhatsAppLinkModal from '../components/WhatsAppLinkModal';
 import AffordabilitySimulatorModal from '../components/AffordabilitySimulatorModal';
 import AnimatedBotAvatar from '../components/AnimatedBotAvatar';
@@ -2227,77 +2229,17 @@ export default function DashboardScreen({ navigation, route }) {
                 </Text>
               </View>
 
-              {/* Transaction Cards */}
-              {recentExpenses.length > 0 ? (
-                <View style={{ marginTop: 8 }}>
-                  {recentExpenses.slice(0, 6).map((exp, idx) => {
-                    const catKey = (exp.category || 'other').toLowerCase();
-                    const catColor = CAT_COLORS[catKey] || '#2563EB';
-                    const catIcon = CAT_ICONS[catKey] || 'pricetag';
-
-                    return (
-                      <TouchableOpacity
-                        key={exp.id || idx}
-                        style={[styles.txCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
-                        onPress={() => navigation.navigate('AddExpense', { expense: exp })}
-                        onLongPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                          Alert.alert(
-                            'Expense Actions',
-                            `₹${Number(exp.amount).toLocaleString('en-IN')} - ${exp.description || exp.category}`,
-                            [
-                              { text: '✏️ Edit', onPress: () => navigation.navigate('AddExpense', { expense: exp }) },
-                              {
-                                text: '🗑️ Delete',
-                                style: 'destructive',
-                                onPress: () => {
-                                  handleDeleteExpense(exp.id);
-                                }
-                              },
-                              { text: 'Cancel', style: 'cancel' }
-                            ]
-                          );
-                        }}
-                        activeOpacity={0.8}
-                      >
-                        {/* Left: Soft colored rounded-square icon box */}
-                        <View style={[styles.txIconBox, { backgroundColor: catColor + '18' }]}>
-                          <Ionicons name={catIcon} size={20} color={catColor} />
-                        </View>
-
-                        {/* Middle: Title & Tag pill subtext */}
-                        <View style={{ flex: 1, marginLeft: 12 }}>
-                          <Text style={[styles.txTitleText, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
-                            {exp.description
-                              ? exp.description.charAt(0).toUpperCase() + exp.description.slice(1)
-                              : catKey.charAt(0).toUpperCase() + catKey.slice(1)}
-                          </Text>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-                            <Ionicons name="pricetag-outline" size={10} color={isDark ? colors.textSecondary : '#94A3B8'} style={{ marginRight: 3 }} />
-                            <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{catKey.charAt(0).toUpperCase() + catKey.slice(1)}</Text>
-                            <Text style={[styles.txDotSeparator, isDark && { color: colors.textSecondary }]}>•</Text>
-                            <Text style={[styles.txSubtagText, isDark && { color: colors.textSecondary }]}>{formatDate(exp.date)}</Text>
-                          </View>
-                        </View>
-
-                        {/* Right: Red Bold Amount & Safe Balance */}
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={styles.txAmountNegative}>-₹{Number(exp.amount).toLocaleString('en-IN')}</Text>
-                          <Text style={[styles.txSubBalance, isDark && { color: colors.textSecondary }]}>₹{remaining.toLocaleString('en-IN')}</Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              ) : (
-                <EmptyState
-                  icon="📝"
-                  title="No expenses yet"
-                  message="Start tracking your expenses to see transactions"
-                  actionText="Add First Expense"
-                  onAction={() => navigation.navigate('AddExpense')}
-                />
-              )}
+              {/* Transaction Cards (memoized FlatList) */}
+              <DashboardTransactionList
+                expenses={recentExpenses}
+                isDark={isDark}
+                colors={colors}
+                remaining={remaining}
+                formatDate={formatDate}
+                onPressExpense={(exp) => navigation.navigate('AddExpense', { expense: exp })}
+                onDeleteExpense={handleDeleteExpense}
+                onAddFirstExpense={() => navigation.navigate('AddExpense')}
+              />
             </Animated.View>
 
             <View style={{ height: 110 }} />
@@ -2810,26 +2752,34 @@ export default function DashboardScreen({ navigation, route }) {
         </KeyboardAvoidingView>
       </Modal>
 
-      <WidgetSelectionModal
-        visible={widgetModalVisible}
-        onClose={() => setWidgetModalVisible(false)}
-        stats={stats}
-        isDark={isDark}
-        colors={colors}
-      />
+      {widgetModalVisible && (
+        <React.Suspense fallback={null}>
+          <WidgetSelectionModal
+            visible={widgetModalVisible}
+            onClose={() => setWidgetModalVisible(false)}
+            stats={stats}
+            isDark={isDark}
+            colors={colors}
+          />
+        </React.Suspense>
+      )}
 
       {/* 🚀 Interactive New User Feature Tour & Walkthrough */}
-      <FeatureTourModal
-        visible={tourModalVisible}
-        onClose={() => {
-          setTourModalVisible(false);
-          const isLinked = Boolean(stats?.whatsapp_linked || userProfile?.whatsapp_linked);
-          if (!isLinked) {
-            setTimeout(() => setWaLinkModalVisible(true), 600);
-          }
-        }}
-        userName={fullName || username}
-      />
+      {tourModalVisible && (
+        <React.Suspense fallback={null}>
+          <FeatureTourModal
+            visible={tourModalVisible}
+            onClose={() => {
+              setTourModalVisible(false);
+              const isLinked = Boolean(stats?.whatsapp_linked || userProfile?.whatsapp_linked);
+              if (!isLinked) {
+                setTimeout(() => setWaLinkModalVisible(true), 600);
+              }
+            }}
+            userName={fullName || username}
+          />
+        </React.Suspense>
+      )}
 
       {/* 🤖 WhatsApp Bot Linking Modal (Auto pops up until linked) */}
       <WhatsAppLinkModal

@@ -74,6 +74,34 @@ jobs:
           cd whatsapp_bot
           npm audit --audit-level=critical || true
 
+  mobile-ota-guard:
+    name: Mobile OTA & Syntax Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify runtimeVersion policy & single reloadAsync guard
+        run: |
+          node -e "
+            const fs = require('fs');
+            const app = JSON.parse(fs.readFileSync('mobile_app/app.json', 'utf8'));
+            if (app?.expo?.runtimeVersion?.policy !== 'fingerprint') {
+              console.error('app.json runtimeVersion must use policy: fingerprint');
+              process.exit(1);
+            }
+          "
+          RELOAD_FILES=$(grep -rl "Updates\.reloadAsync" mobile_app/App.js mobile_app/src/ || true)
+          if [ "$RELOAD_FILES" != "mobile_app/src/utils/updates.js" ]; then
+            echo "ERROR: Updates.reloadAsync must only be called inside mobile_app/src/utils/updates.js (found: $RELOAD_FILES)"
+            exit 1
+          fi
+          node mobile_app/src/utils/notificationParser.test.js
+
   secret-scan:
     name: Gitleaks Secret Scan
     runs-on: ubuntu-latest

@@ -5,7 +5,7 @@
  * Zero lag, zero heavy token loops, zero screen tearing/flicker.
  * ═══════════════════════════════════════════════════════════════
  */
-import React, { useEffect, useRef, memo } from 'react';
+import React, { useEffect, useRef, useState, memo } from 'react';
 import {
   View,
   Text,
@@ -16,12 +16,13 @@ import {
   Image,
   DeviceEventEmitter,
   ActivityIndicator,
+  TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 
-const MoneySplashScreen = memo(({ ready = true, onFinish }) => {
+const MoneySplashScreen = memo(({ ready = true, onFinish, onRetry }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const exitScale = useRef(new Animated.Value(1)).current;
   const logoScale = useRef(new Animated.Value(0.82)).current;
@@ -31,6 +32,7 @@ const MoneySplashScreen = memo(({ ready = true, onFinish }) => {
   const textFade = useRef(new Animated.Value(0)).current;
   const textY = useRef(new Animated.Value(12)).current;
   const finishedRef = useRef(false);
+  const [stalled, setStalled] = useState(false);
 
   const finishSplash = () => {
     if (finishedRef.current) return;
@@ -94,29 +96,32 @@ const MoneySplashScreen = memo(({ ready = true, onFinish }) => {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    const dissolveTimer = setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 150,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(exitScale, {
-          toValue: 1.04,
-          duration: 150,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]).start(finishSplash);
-    }, 80);
+    if (ready) {
+      setStalled(false);
+      const dissolveTimer = setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 150,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(exitScale, {
+            toValue: 1.04,
+            duration: 150,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+        ]).start(finishSplash);
+      }, 60);
+      return () => clearTimeout(dissolveTimer);
+    }
 
-    const fallback = setTimeout(finishSplash, 300);
-    return () => {
-      clearTimeout(dissolveTimer);
-      clearTimeout(fallback);
-    };
+    // Safe max timeout (~4s): show visible Retry / Continue fallback instead of hanging on empty dark view
+    const stallTimer = setTimeout(() => {
+      setStalled(true);
+    }, 4000);
+    return () => clearTimeout(stallTimer);
   }, [ready]);
 
   return (
@@ -191,8 +196,29 @@ const MoneySplashScreen = memo(({ ready = true, onFinish }) => {
             <View style={styles.liveDot} />
             <Text style={styles.taglineText}>Smart AI Expense Coach</Text>
           </View>
-          {!ready && (
-            <ActivityIndicator size="small" color="#60A5FA" style={{ marginTop: 18 }} />
+          {!ready && !stalled && (
+            <ActivityIndicator size="small" color="#2563EB" style={{ marginTop: 18 }} />
+          )}
+          {!ready && stalled && (
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+              {onRetry && (
+                <TouchableOpacity
+                  onPress={() => {
+                    setStalled(false);
+                    onRetry();
+                  }}
+                  style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: '#2563EB' }}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Retry</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                onPress={finishSplash}
+                style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E2E8F0' }}
+              >
+                <Text style={{ color: '#0F172A', fontWeight: '700', fontSize: 13 }}>Continue</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </Animated.View>
       </View>

@@ -63,11 +63,14 @@ export async function getToken() {
     let token = null;
     if (Platform.OS !== 'web') {
       try {
-        token = await SecureStore.getItemAsync(TOKEN_KEY);
+        token = await Promise.race([
+          SecureStore.getItemAsync(TOKEN_KEY),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('SecureStore read timeout')), 2500)),
+        ]);
       } catch (secErr) {
-        console.warn('SecureStore read failed, falling back to AsyncStorage:', secErr);
+        console.warn('SecureStore read failed or timed out, falling back to AsyncStorage:', secErr);
       }
-      // Fallback to AsyncStorage if SecureStore is empty or failed
+      // Fallback to AsyncStorage if SecureStore is empty, failed, or timed out
       if (!token) {
         token = await AsyncStorage.getItem(TOKEN_KEY);
         if (token) {
