@@ -1,10 +1,14 @@
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -263,3 +267,50 @@ class FinalAuditEndToEndAndGoogleTests(TestCase):
         self.assertEqual(res_del.status_code, 200)
         self.assertFalse(User.objects.filter(pk=old_user.pk).exists())
         self.assertFalse(Expense.all_objects.filter(user_id=old_user.pk).exists())
+
+    def test_otp_bypass_fails_in_production_and_requires_all_guards(self):
+        from tracker.views._monolith import _verify_otp_record
+
+        rec = OTPVerification.objects.create(
+            identifier='919800011122', otp_code='739182', action='register', is_verified=False
+        )
+        rf = RequestFactory()
+        local_req = rf.post('/', HTTP_HOST='localhost:8000')
+        prod_req = rf.post('/', HTTP_HOST='expense-coach-prxm.onrender.com')
+
+        # 1. Fails in production-like settings (DEBUG=False) even if ALLOW_TEST_OTP=true on localhost
+        with override_settings(DEBUG=False, IS_TESTING=False):
+            with patch.dict(os.environ, {'ALLOW_TEST_OTP': 'true'}, clear=False):
+                self.assertFalse(_verify_otp_record(rec, '123456', 'register', request=local_req))
+                self.assertFalse(_verify_otp_record(rec, '999999', 'register', request=local_req))
+
+        # 2. Fails when DEBUG=True without ALLOW_TEST_OTP=true
+        with override_settings(DEBUG=True, IS_TESTING=False):
+            with patch.dict(os.environ, {'ALLOW_TEST_OTP': 'false'}, clear=False):
+                self.assertFalse(_verify_otp_record(rec, '123456', 'register', request=local_req))
+
+        # 3. Fails when DEBUG=True + ALLOW_TEST_OTP=true but non-local host
+        with override_settings(DEBUG=True, IS_TESTING=False):
+            with patch.dict(os.environ, {'ALLOW_TEST_OTP': 'true'}, clear=False):
+                self.assertFalse(_verify_otp_record(rec, '123456', 'register', request=prod_req))
+                # Works only when all three guards hold (DEBUG=True + ALLOW_TEST_OTP=true + localhost)
+                self.assertTrue(_verify_otp_record(rec, '123456', 'register', request=local_req))
+
+    def test_settings_refuses_to_start_if_debug_true_and_render_set(self):
+        backend_dir = str(Path(__file__).resolve().parent.parent)
+        env = os.environ.copy()
+        env.update({
+            'DEBUG': 'True',
+            'RENDER': 'true',
+            'DJANGO_SECRET_KEY': 'test-only-key',
+        })
+        proc = subprocess.run(
+            [sys.executable, '-c', 'import expense_project.settings'],
+            cwd=backend_dir,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn('DEBUG=True is forbidden when running on Render', proc.stderr)

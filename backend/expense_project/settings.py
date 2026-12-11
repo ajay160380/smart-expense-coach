@@ -33,6 +33,11 @@ NUM_PROXIES = int(os.getenv('NUM_PROXIES', '1'))
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 't')
 IS_TESTING = 'test' in sys.argv
 
+if DEBUG and os.environ.get('RENDER') and not IS_TESTING:
+    raise ImproperlyConfigured(
+        "DEBUG=True is forbidden when running on Render (RENDER environment variable is set)."
+    )
+
 is_hf = bool(os.environ.get('SPACE_ID') or os.environ.get('HF_SPACE') or any('7860' in arg for arg in sys.argv))
 
 # SECURITY WARNING: keep the secret key used in production secret!

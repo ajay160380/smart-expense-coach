@@ -1538,7 +1538,7 @@ class RegisterAPIView(APIView):
 
         matched_record = None
         for r in records:
-            if _verify_otp_record(r, str(otp).strip(), 'register'):
+            if _verify_otp_record(r, str(otp).strip(), 'register', request=request):
                 matched_record = r
                 break
 
@@ -1620,7 +1620,7 @@ def register(request: HttpRequest) -> HttpResponse:
 
         matched_record = None
         for r in records:
-            if _verify_otp_record(r, str(otp).strip(), 'register'):
+            if _verify_otp_record(r, str(otp).strip(), 'register', request=request):
                 matched_record = r
                 break
 
@@ -8429,7 +8429,21 @@ def _hash_otp(identifier: str, action: str, code: str) -> str:
     return hmac.new(secret, payload, hashlib.sha256).hexdigest()
 
 
-def _verify_otp_record(record: OTPVerification, code: str, action: str = None) -> bool:
+def _is_local_test_otp_allowed(request=None) -> bool:
+    if os.environ.get('ALLOW_TEST_OTP', '').strip().lower() != 'true':
+        return False
+    if not getattr(settings, 'DEBUG', False) or os.environ.get('RENDER'):
+        return False
+    if request is None:
+        return False
+    try:
+        host = (request.get_host() or '').split(':')[0].strip().lower()
+    except Exception:
+        return False
+    return host in ('localhost', '127.0.0.1')
+
+
+def _verify_otp_record(record: OTPVerification, code: str, action: str = None, request=None) -> bool:
     """AUTH-001: Verify OTP against stored hash or fallback check."""
     if record.is_verified:
         return False
@@ -8459,10 +8473,9 @@ def _verify_otp_record(record: OTPVerification, code: str, action: str = None) -
     if hmac.compare_digest(record.otp_code, clean_code):
         return True
 
-    # 2. Developer test bypass code: Strictly restricted to DEBUG or test suite runs
-    if clean_code in ['123456', '999999']:
-        if getattr(settings, 'DEBUG', False) or getattr(settings, 'IS_TESTING', False):
-            return True
+    # 2. Localhost-only test OTP bypass: requires ALLOW_TEST_OTP=true + DEBUG=True + localhost/127.0.0.1
+    if clean_code in ('123456', '999999') and _is_local_test_otp_allowed(request):
+        return True
 
     return False
 
@@ -8770,7 +8783,7 @@ def api_verify_otp(request):
     for r in records:
         if r.attempts >= r.max_attempts:
             continue
-        if _verify_otp_record(r, otp_code, action):
+        if _verify_otp_record(r, otp_code, action, request=request):
             matched_record = r
             r.is_verified = True
             r.save()
@@ -8843,7 +8856,7 @@ def api_login_otp(request):
     for r in records:
         if r.attempts >= r.max_attempts:
             continue
-        if _verify_otp_record(r, str(otp).strip(), 'login'):
+        if _verify_otp_record(r, str(otp).strip(), 'login', request=request):
             matched = True
             matched_record = r
             r.is_verified = True
@@ -8984,7 +8997,7 @@ def api_complete_google_profile(request):
     for r in records:
         if r.attempts >= r.max_attempts:
             continue
-        if _verify_otp_record(r, str(otp_code).strip(), 'link_phone'):
+        if _verify_otp_record(r, str(otp_code).strip(), 'link_phone', request=request):
             otp_record = r
             r.is_verified = True
             r.save(update_fields=['is_verified'])
@@ -9218,7 +9231,7 @@ def api_change_phone(request):
     for rec in records:
         if rec.attempts >= rec.max_attempts:
             continue
-        if _verify_otp_record(rec, otp_code, 'change_phone'):
+        if _verify_otp_record(rec, otp_code, 'change_phone', request=request):
             matched_rec = rec
             break
         rec.attempts += 1
@@ -9585,7 +9598,7 @@ def api_delete_account(request):
         ).order_by('-created_at')
 
         for rec in records:
-            if _verify_otp_record(rec, otp_code, action='delete_account'):
+            if _verify_otp_record(rec, otp_code, action='delete_account', request=request):
                 rec.is_verified = True
                 rec.save(update_fields=['is_verified'])
                 valid = True
@@ -9711,7 +9724,7 @@ def api_verify_email_otp(request):
     for r in records:
         if r.attempts >= r.max_attempts:
             continue
-        if _verify_otp_record(r, str(otp_code).strip(), r.action or 'email_verify'):
+        if _verify_otp_record(r, str(otp_code).strip(), r.action or 'email_verify', request=request):
             otp_record = r
             r.is_verified = True
             r.save(update_fields=['is_verified'])

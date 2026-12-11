@@ -99,16 +99,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Verify runtimeVersion policy & single reloadAsync guard
+      - name: Verify runtimeVersion policy, SDK guard & single reloadAsync guard
         run: |
-          node -e "
-            const fs = require('fs');
-            const app = JSON.parse(fs.readFileSync('mobile_app/app.json', 'utf8'));
-            if (app?.expo?.runtimeVersion?.policy !== 'fingerprint') {
-              console.error('app.json runtimeVersion must use policy: fingerprint');
-              process.exit(1);
-            }
-          "
+          node mobile_app/scripts/check-ota-sdk-guard.js
           RELOAD_FILES=$(grep -rl "Updates\.reloadAsync" mobile_app/App.js mobile_app/src/ || true)
           if [ "$RELOAD_FILES" != "mobile_app/src/utils/updates.js" ]; then
             echo "ERROR: Updates.reloadAsync must only be called inside mobile_app/src/utils/updates.js (found: $RELOAD_FILES)"

@@ -33,6 +33,48 @@ npx eas-cli build --platform android --profile preview
 
 ---
 
+## 1A. Upgrading from SDK 57 (`1.3.x`) to SDK 58 Safely
+
+> **Rule:** Never run `eas update` from an SDK 58 `main` checkout with `runtimeVersion: "1.3.2"` or `"1.3.1"`. `scripts/check-ota-sdk-guard.js` and CI block this automatically.
+
+### Step 1: Build the SDK 58 Preview APK
+```bash
+cd mobile_app
+npm ci
+npm run lint && npm test
+node scripts/check-ota-sdk-guard.js
+npx eas-cli build --platform android --profile preview
+```
+Install the generated `.apk` on a test device and verify:
+- Cold start (no black screen), Login/Register, Google Sign-In, Dashboard, Profile, and Offline Sync.
+
+### Step 2: Build SDK 58 Production (Play Store `.aab`) & Record Fingerprint
+```bash
+cd mobile_app
+npx eas-cli build --platform android --profile production
+./publish_all_runtimes.sh --record-build
+```
+From this point forward, any JS-only fix for SDK 58 users ships via:
+```bash
+cd mobile_app
+./publish_all_runtimes.sh "fix: ..."
+```
+
+### Step 3: Keep Existing SDK 57 (`1.3.2` / `1.3.1`) Users Supported Until They Update
+If an urgent JS-only fix must reach legacy SDK 57 APKs before users upgrade to the SDK 58 build, **always** build the OTA in an isolated detached worktree using the SDK 57 `package.json` (`d0c9b5b0:mobile_app/package.json`), never from `main` SDK 58 `node_modules`:
+```bash
+git worktree add --detach /tmp/ota-sdk57 HEAD
+git show d0c9b5b0:mobile_app/package.json > /tmp/ota-sdk57/mobile_app/package.json
+cd /tmp/ota-sdk57/mobile_app
+rm -f package-lock.json && npm install --legacy-peer-deps
+# Set runtimeVersion to "1.3.2" (and/or "1.3.1") ONLY inside /tmp/ota-sdk57/mobile_app/app.json
+npx eas-cli update --branch production --environment production --platform android --message "SDK57 hotfix"
+cd - && git worktree remove --force /tmp/ota-sdk57
+```
+Once most users are on the SDK 58 build, set `min_supported_version_code` in backend remote config to retire `1.3.x` builds cleanly.
+
+---
+
 ## 2. How OTA Rollback Works
 
 1. **Automatic 2-Crash Boot Guard**:
