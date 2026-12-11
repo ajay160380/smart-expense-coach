@@ -13,15 +13,7 @@ set -euo pipefail
 FINGERPRINT_FILE=".eas-fingerprint"
 MESSAGE="${1:-ota update}"
 
-node -e "
-  const fs = require('fs');
-  const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-  const rv = app?.expo?.runtimeVersion;
-  if (!rv || typeof rv !== 'object' || rv.policy !== 'fingerprint') {
-    console.error('ERROR: app.json expo.runtimeVersion must be {\"policy\": \"fingerprint\"}');
-    process.exit(1);
-  }
-"
+node scripts/check-ota-sdk-guard.js
 
 CURRENT_FP=$(npx --yes expo-updates fingerprint:generate --platform android 2>/dev/null | node -e "
   let data = '';
