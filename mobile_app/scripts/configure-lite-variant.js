@@ -15,6 +15,7 @@ if (process.env.EXPO_APP_VARIANT !== 'lite') {
 
 const ROOT = path.resolve(__dirname, '..');
 const manifestPath = path.join(ROOT, 'android/app/src/main/AndroidManifest.xml');
+const stringsPath = path.join(ROOT, 'android/app/src/main/res/values/strings.xml');
 const mainAppPath = path.join(ROOT, 'android/app/src/main/java/com/ajay160380/paisamitra/MainApplication.kt');
 const appJsonPath = path.join(ROOT, 'app.json');
 const autoCaptureDir = path.join(ROOT, 'android/app/src/main/java/com/ajay160380/paisamitra/autocapture');
@@ -28,6 +29,16 @@ manifest = manifest
   .replace(/\s*<service[^>]*android:name="\.autocapture\.PaymentNotificationListener"[\s\S]*?<\/service>/g, '');
 fs.writeFileSync(manifestPath, manifest);
 
+// 1b. Give lite its own runtimeVersion so OTAs for full vs lite never cross
+if (fs.existsSync(stringsPath)) {
+  let stringsXml = fs.readFileSync(stringsPath, 'utf8');
+  stringsXml = stringsXml.replace(
+    /<string name="expo_runtime_version">[^<]*<\/string>/,
+    '<string name="expo_runtime_version">58.0.0-lite</string>'
+  );
+  fs.writeFileSync(stringsPath, stringsXml);
+}
+
 // 2. Remove AutoCapturePackage() registration from MainApplication.kt
 let mainApp = fs.readFileSync(mainAppPath, 'utf8');
 mainApp = mainApp.replace(/\s*add\(com\.ajay160380\.paisamitra\.autocapture\.AutoCapturePackage\(\)\)/g, '');
@@ -38,8 +49,10 @@ if (fs.existsSync(autoCaptureDir)) {
   fs.rmSync(autoCaptureDir, { recursive: true, force: true });
 }
 
-// 4. Strip expo-location & FOREGROUND_SERVICE_MEDIA_PLAYBACK from app.json
+// 4. Strip expo-location & FOREGROUND_SERVICE_MEDIA_PLAYBACK from app.json, set 58.0.0-lite runtimeVersion
 const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf8'));
+appJson.expo.runtimeVersion = '58.0.0-lite';
+appJson.expo.extra = { ...(appJson.expo.extra || {}), appVariant: 'lite' };
 if (Array.isArray(appJson?.expo?.android?.permissions)) {
   appJson.expo.android.permissions = appJson.expo.android.permissions.filter(
     (p) => p !== 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'

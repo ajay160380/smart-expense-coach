@@ -37,9 +37,17 @@ const targetRuntime =
   (argIdx !== -1 && process.argv[argIdx + 1]) || process.env.TARGET_RUNTIME || '';
 
 if (targetRuntime) {
-  if (expoMajor >= 58 && /^1\.[0-4]\./.test(targetRuntime.trim())) {
+  const tr = targetRuntime.trim();
+  if (expoMajor >= 58 && /^1\.[0-4]\./.test(tr)) {
     console.error(
-      `BLOCKED: Refusing to publish Expo SDK ${expoMajor} bundle to legacy SDK 57 runtime "${targetRuntime}".`
+      `BLOCKED: Refusing to publish Expo SDK ${expoMajor} bundle to legacy SDK 57 runtime "${tr}".`
+    );
+    process.exit(1);
+  }
+  const appRvStr = typeof rv === 'string' ? rv : '';
+  if (appRvStr && tr !== appRvStr) {
+    console.error(
+      `BLOCKED: Target runtime "${tr}" does not match app.json runtimeVersion "${appRvStr}" (full vs lite mismatch).`
     );
     process.exit(1);
   }
