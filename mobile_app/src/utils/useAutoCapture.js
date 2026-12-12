@@ -79,7 +79,7 @@ export function useAutoCapture(onCaptureSuccess) {
   }, [handleCapturedPayment]);
 
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
+    if (Platform.OS !== 'android' || !AutoCaptureModule) return;
 
     // 1. Initial check when hook mounts
     checkPending();
@@ -108,7 +108,7 @@ export function useAutoCapture(onCaptureSuccess) {
   }, [checkPending, handleCapturedPayment]);
 
   return {
-    isSupported: Platform.OS === 'android',
+    isSupported: Platform.OS === 'android' && Boolean(AutoCaptureModule),
     checkPermissions: async () => {
       if (Platform.OS !== 'android' || !AutoCaptureModule) {
         return { notification: false, accessibility: false, batteryIgnored: false };

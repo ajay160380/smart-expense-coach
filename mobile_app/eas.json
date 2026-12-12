@@ -9,6 +9,15 @@
         "buildType": "apk"
       }
     },
+    "lite": {
+      "channel": "preview",
+      "env": {
+        "EXPO_APP_VARIANT": "lite"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "production": {
       "channel": "production",
       "env": {
