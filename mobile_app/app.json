@@ -113,8 +113,6 @@
       }
     },
     "owner": "ajay1506s-team",
-    "runtimeVersion": {
-      "policy": "fingerprint"
-    }
+    "runtimeVersion": "58.0.0"
   }
 }

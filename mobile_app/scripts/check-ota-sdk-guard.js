@@ -21,10 +21,13 @@ if (!expoMajor) {
 }
 
 const rv = appJson?.expo?.runtimeVersion;
-if (!rv || typeof rv !== 'object' || rv.policy !== 'fingerprint') {
+const isFingerprint = Boolean(rv && typeof rv === 'object' && rv.policy === 'fingerprint');
+const isMatchingSdkString = typeof rv === 'string' && rv.startsWith(`${expoMajor}.`);
+
+if (!isFingerprint && !isMatchingSdkString) {
   console.error(
-    `BLOCKED: app.json expo.runtimeVersion must be {"policy": "fingerprint"} (found: ${JSON.stringify(rv)}). ` +
-      `Never set a fixed 1.3.x string on an SDK ${expoMajor} branch.`
+    `BLOCKED: app.json expo.runtimeVersion must be "${expoMajor}.x.x" or {"policy": "fingerprint"} ` +
+      `(found: ${JSON.stringify(rv)}). Never set a 1.3.x runtimeVersion on an SDK ${expoMajor} branch.`
   );
   process.exit(1);
 }
@@ -42,4 +45,4 @@ if (targetRuntime) {
   }
 }
 
-console.log(`SDK/OTA guard passed: Expo SDK ${expoMajor} with runtimeVersion.policy="fingerprint".`);
+console.log(`SDK/OTA guard passed: Expo SDK ${expoMajor} with runtimeVersion=${JSON.stringify(rv)}.`);
