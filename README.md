@@ -204,15 +204,30 @@ chmod +x start.sh
 
 ---
 
-## 📱 Mobile App Setup
+## 📱 Mobile App Setup & Download
 
-If you want to run the React Native mobile app:
+- **Latest Android APK (v1.4.2, SDK 58 / `58.1.0`):**
+  - GitHub Release (recommended): `https://github.com/ajay160380/smart-expense-coach/releases/latest/download/ExpenseTracker.apk`
+  - Web Download Page: `https://expense-coach-prxm.onrender.com/download-apk/`
+  - Direct EAS Build Mirror: `https://expo.dev/artifacts/eas/6pkns82JS_YqhLDls3Lqd2cB5ExDhC1X0hjgggoBR4Y.apk`
+
 ```bash
 cd mobile_app
-npm install
+npm ci
 npx expo start
 ```
-*Note: Make sure to scan the Expo QR code using the Expo Go app on your phone.*
+
+---
+
+## 🚀 Deployment & Operations
+
+- **Backend + WhatsApp Bot + Push Daemon**: Deployed on **Render** via `Dockerfile` + `supervisord.conf` (`gunicorn` 1 worker × 4 threads, Baileys `node --max-old-space-size=120 bot.js`, `random_push_daemon.py`), backed by **Neon PostgreSQL**.
+- **Mobile Builds & OTA**: Built with **Expo / EAS** (`eas.json`: `preview`, `production`, `production-apk`).
+- **Operational Docs**:
+  - [RELEASE.md](RELEASE.md) — OTA vs. native build rules, SDK 57 vs. 58, rollback steps
+  - [ENV.md](ENV.md) — All required environment variables (names & locations only)
+  - [RUNBOOK.md](RUNBOOK.md) — Incident playbooks, DB restore, secret rotation order
+  - [KNOWN_LIMITS.md](KNOWN_LIMITS.md) — Deferred items & known constraints
 
 ---
 

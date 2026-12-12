@@ -10348,7 +10348,7 @@ def download_apk(request):
         return get_apk_response()
     return render(request, 'tracker/download.html', {
         'direct_apk_url': GITHUB_APK_CDN_URL,
-        'mirror_apk_url': 'https://expo.dev/artifacts/eas/DkaXdqGuglhATyUMA2a-ZEVgyGKoncKtI2H90ld9PQY.apk',
+        'mirror_apk_url': 'https://expo.dev/artifacts/eas/6pkns82JS_YqhLDls3Lqd2cB5ExDhC1X0hjgggoBR4Y.apk',
     })
 
 @csrf_exempt
