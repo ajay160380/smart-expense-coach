@@ -23,3 +23,13 @@ allprojects {
 
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { sub ->
+  if (sub.name == 'react-native-async-storage_async-storage') {
+    sub.afterEvaluate {
+      sub.tasks.matching { it.name.contains('Kotlin') }.configureEach {
+        enabled = false
+      }
+    }
+  }
+}
