@@ -2,7 +2,7 @@
 
 ## 1. OTA Update vs. New Native Build
 
-`mobile_app/app.json` uses `"runtimeVersion": { "policy": "fingerprint" }`.
+`mobile_app/app.json` uses explicit SDK-scoped `"runtimeVersion": "58.0.0"` (matching `expo_runtime_version` in `mobile_app/android/app/src/main/res/values/strings.xml`), enforced by `scripts/check-ota-sdk-guard.js` and CI so an SDK 58 OTA can never reach SDK 57 (`1.3.x`) users.
 
 ### Ship an OTA Update (`eas update`) ONLY when:
 - You changed JS/TS/JSX code, styles, or JS-only assets inside `mobile_app/src/` or `mobile_app/App.js`.
@@ -15,10 +15,9 @@ cd mobile_app
 ```
 This script verifies the Android native fingerprint against `.eas-fingerprint` and **blocks** `eas update` if the fingerprint changed.
 
-### Ship a New Native Build (`eas build`) whenever ANY of these change:
-- `mobile_app/package.json` native packages or Expo SDK version
-- `mobile_app/app.json` plugins, permissions, icon/splash config, or Android/iOS native fields
-- `eas.json` native build settings
+### Mandatory Rule: Bump `runtimeVersion` & Ship a New Native Build (`eas build`) whenever ANY of these change:
+- **Any change to native dependencies (`mobile_app/package.json`), Expo config plugins, `mobile_app/android/` files, or `app.json` native fields => MUST bump `runtimeVersion` (e.g., `"58.0.0"` -> `"58.0.1"`) in both `app.json` and `android/app/src/main/res/values/strings.xml`, and ship a new native build (never an OTA).**
+- `eas.json` native build settings or Android permissions/icon/splash config
 
 Commands:
 ```bash
