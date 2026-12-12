@@ -848,10 +848,6 @@ export default function App() {
                 setNotifModalVisible(true);
               }
             } catch {}
-            if (Platform.OS === 'android' && NativeModules.AutoCaptureModule) {
-              NativeModules.AutoCaptureModule.saveAuthToken?.(String(token));
-              NativeModules.AutoCaptureModule.saveBackendUrl?.(BASE_URL);
-            }
             try {
               const consentDone = await AsyncStorage.getItem('consent_prompt_v2026_12_done');
               if (consentDone !== 'true') {

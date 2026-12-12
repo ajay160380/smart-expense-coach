@@ -41,7 +41,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
           <Text style={styles.bodyText}>
             When you register and use Expense Tracker, we collect:
             {'\n'}• Account identifiers: username, phone number, and optional email address.
-            {'\n'}• Transaction logs: amounts, categories, timestamps, notes, and optional location tags.
+            {'\n'}• Transaction logs: amounts, categories, timestamps, and notes.
             {'\n'}• Savings goals, budget targets, and recurring subscription reminders.
             {'\n'}• Device telemetry and crash reports strictly for service reliability.
           </Text>

@@ -25,9 +25,6 @@ import { useFocusEffect } from '@react-navigation/native';
 
 
 
-import Constants from 'expo-constants';
-import * as Location from 'expo-location';
-const isLiteVariant = Constants?.expoConfig?.extra?.appVariant === 'lite';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -173,39 +170,6 @@ export default function AddExpenseScreen({ route, navigation }) {
       ]).start();
     }, [])
   );
-  const [locationLoading, setLocationLoading] = useState(false);
-
-  const handleTagLocation = async () => {
-    setLocationLoading(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permission to access location was denied');
-        setLocationLoading(false);
-        return;
-      }
-
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const geocode = await Location.reverseGeocodeAsync({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-      });
-
-      if (geocode.length > 0) {
-        const place = geocode[0];
-        const locName = place.name || place.street || place.city || place.region;
-        if (locName) {
-          setDescription((prev) => prev ? `${prev} (at ${locName})` : `Expense at ${locName}`);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      Alert.alert('Error', 'Could not fetch location');
-    } finally {
-      setLocationLoading(false);
-    }
-  };
-
   const handleAddExpense = async () => {
     const cleanAmount = sanitizeAmount(amount);
     const amountVal = validateAmount(cleanAmount);
@@ -479,15 +443,6 @@ export default function AddExpenseScreen({ route, navigation }) {
             <View style={styles.fieldGroup}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={[styles.label, isDark && { color: colors.textSecondary }, { marginBottom: 0 }]}>DESCRIPTION</Text>
-                {!isLiteVariant && (
-                  <TouchableOpacity onPress={handleTagLocation} disabled={locationLoading} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    {locationLoading ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : (
-                      <Text style={{ color: colors.primary, fontSize: 12, fontWeight: 'bold' }}>📍 Tag Location</Text>
-                    )}
-                  </TouchableOpacity>
-                )}
               </View>
               <TextInput
                 style={[

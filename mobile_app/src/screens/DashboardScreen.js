@@ -37,7 +37,6 @@ import api, { BASE_URL } from '../api/config';
 import { getUsername, clearAuthData, getToken } from '../utils/auth';
 import { COLORS, CAT_COLORS, CAT_ICONS, RADIUS, SHADOW, getFallbackIcon } from '../utils/theme';
 import { formatApiError } from '../utils/errors';
-import { useAutoCapture } from '../utils/useAutoCapture';
 import { scheduleRandomNotifications } from '../utils/localNotifications';
 import { deleteExpenseOfflineFirst, processMutationQueue, mergePendingMutationsIntoStats } from '../utils/offlineSync';
 
@@ -814,11 +813,6 @@ export default function DashboardScreen({ navigation, route }) {
       fetchDashboardData(isInitial);
     }, [])
   );
-
-  // ── PHASE 9 AUTO-CAPTURE REALTIME SYNC ──
-  useAutoCapture(() => {
-    fetchDashboardData(false, true);
-  });
 
   const onRefresh = () => {
     setRefreshing(true);

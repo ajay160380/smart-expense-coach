@@ -24,8 +24,7 @@
         "NSCameraUsageDescription": "Expense Tracker uses the camera to scan bill receipts and invoices for expense logging.",
         "NSMicrophoneUsageDescription": "Expense Tracker uses the microphone to record voice notes to automatically log expenses.",
         "NSFaceIDUsageDescription": "Expense Tracker uses biometric authentication to secure your financial data.",
-        "NSPhotoLibraryUsageDescription": "Expense Tracker needs access to your photos to upload receipts and bills.",
-        "NSLocationWhenInUseUsageDescription": "Expense Tracker uses your location to auto-tag expense locations."
+        "NSPhotoLibraryUsageDescription": "Expense Tracker needs access to your photos to upload receipts and bills."
       }
     },
     "android": {
@@ -42,7 +41,6 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
         "android.permission.POST_NOTIFICATIONS"
       ]
     },
@@ -60,12 +58,6 @@
         "expo-camera",
         {
           "cameraPermission": "Expense Tracker uses the camera to scan bill receipts and invoices for expense logging."
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationAlwaysAndWhenInUsePermission": "Expense Tracker uses your location to auto-tag expense locations."
         }
       ],
       [
@@ -114,6 +106,6 @@
       }
     },
     "owner": "ajay1506s-team",
-    "runtimeVersion": "58.0.0"
+    "runtimeVersion": "58.1.0"
   }
 }

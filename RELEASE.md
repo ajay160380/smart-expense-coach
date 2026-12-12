@@ -2,7 +2,7 @@
 
 ## 1. OTA Update vs. New Native Build
 
-`mobile_app/app.json` uses explicit SDK-scoped `"runtimeVersion": "58.0.0"` (matching `expo_runtime_version` in `mobile_app/android/app/src/main/res/values/strings.xml`), enforced by `scripts/check-ota-sdk-guard.js` and CI so an SDK 58 OTA can never reach SDK 57 (`1.3.x`) users.
+`mobile_app/app.json` uses explicit SDK-scoped `"runtimeVersion": "58.1.0"` (matching `expo_runtime_version` in `mobile_app/android/app/src/main/res/values/strings.xml`), enforced by `scripts/check-ota-sdk-guard.js` and CI so an SDK 58 OTA can never reach SDK 57 (`1.3.x`) users.
 
 ### Ship an OTA Update (`eas update`) ONLY when:
 - You changed JS/TS/JSX code, styles, or JS-only assets inside `mobile_app/src/` or `mobile_app/App.js`.

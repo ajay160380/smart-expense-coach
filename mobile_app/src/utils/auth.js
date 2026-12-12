@@ -7,10 +7,8 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
-import { Platform, NativeModules } from 'react-native';
+import { Platform } from 'react-native';
 import { saveTokenSecurely, migrateAndReadToken } from './tokenStorage';
-
-const { AutoCaptureModule } = NativeModules;
 
 // ── Token Keys ──
 const TOKEN_KEY = 'userToken';
@@ -43,11 +41,6 @@ export async function saveAuthData(token, userId, username) {
       [USERNAME_KEY, String(username || 'User')],
       [LOGIN_TIME_KEY, String(Date.now())],
     ]);
-
-    // Keep native Kotlin auto-capture engine synced with active user token
-    if (Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
-      AutoCaptureModule.saveAuthToken(tokenStr);
-    }
     return true;
   } catch (e) {
     console.error('Failed to save auth data:', e);
@@ -75,10 +68,6 @@ export async function getToken() {
     if (now - lastSessionRefreshTs > 3600 * 1000) {
       lastSessionRefreshTs = now;
       AsyncStorage.setItem(LOGIN_TIME_KEY, String(now)).catch(() => {});
-    }
-
-    if (token && Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
-      AutoCaptureModule.saveAuthToken(String(token));
     }
     return token;
   } catch (e) {
@@ -118,9 +107,6 @@ export async function clearAuthData() {
       '@offline_mutation_queue_v1',
       'biometric_enabled',
     ]);
-    if (Platform.OS === 'android' && AutoCaptureModule?.saveAuthToken) {
-      AutoCaptureModule.saveAuthToken('');
-    }
     return true;
   } catch (e) {
     console.error('Failed to clear auth data:', e);
