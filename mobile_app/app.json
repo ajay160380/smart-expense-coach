@@ -30,8 +30,7 @@
     "android": {
       "versionCode": 12,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#F7F7FB"
       },
       "softwareKeyboardLayoutMode": "resize",
