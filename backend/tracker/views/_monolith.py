@@ -6456,7 +6456,7 @@ def contact_view(request: HttpRequest) -> HttpResponse:
         try:
             import threading, requests as _req
             bot_base = (os.environ.get("BOT_URL") or "http://127.0.0.1:3001").rstrip("/")
-            wa_target = os.environ.get('SUPPORT_WHATSAPP_NUMBER', '917379053923').strip()
+            wa_target = (os.environ.get('SUPPORT_WHATSAPP_NUMBER') or '917905398965').strip()
             bot_secret = (getattr(settings, 'INTERNAL_BOT_SECRET', '') or os.environ.get('INTERNAL_BOT_SECRET', '')).strip()
             wa_text = (
                 f"📩 *New Contact Support #{msg_obj.id}*\n"
