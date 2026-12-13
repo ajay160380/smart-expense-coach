@@ -731,10 +731,11 @@ app.post('/api/send-message', async (req, res) => {
             }
         }
 
-        if (altWa && String(altWa).replace(/[^0-9]/g, '') !== cleanPhone) {
+        if (!sent && altWa && String(altWa).replace(/[^0-9]/g, '') !== cleanPhone) {
             const altJid = normalizeJid(altWa);
             if (altJid) {
                 await globalSock.sendMessage(altJid, { text: message }).catch(() => {});
+                sent = true;
             }
         }
 
