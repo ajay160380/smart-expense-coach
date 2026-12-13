@@ -32,8 +32,8 @@ export async function initErrorTracking() {
   const sentry = getSentry();
   if (sentry && process.env.EXPO_PUBLIC_SENTRY_DSN) {
     try {
-      const appVersion = Constants?.expoConfig?.version || '1.4.2';
-      const versionCode = Constants?.expoConfig?.android?.versionCode || 12;
+      const appVersion = Constants?.expoConfig?.version || '1.4.3';
+      const versionCode = Constants?.expoConfig?.android?.versionCode || 13;
       sentry.init({
         dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
         release: `${appVersion}+${versionCode}`,

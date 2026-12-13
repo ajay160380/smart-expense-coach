@@ -10371,7 +10371,7 @@ def get_app_version(request):
     )
     return JsonResponse({
         "status": "success",
-        "latest_version": os.environ.get('APP_LATEST_VERSION', '1.4.2'),
+        "latest_version": os.environ.get('APP_LATEST_VERSION', '1.4.3'),
         "latest_version_code": int(os.environ.get('APP_LATEST_VERSION_CODE', '12') or 12),
         "min_supported_version": min_version,
         "min_supported_version_code": min_code,

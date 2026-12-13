@@ -4,8 +4,8 @@ import { BASE_URL } from '../api/config';
 import { evaluateRemoteGate } from './remoteGate';
 
 // Current App Version dynamically read from installed app config
-export const CURRENT_APP_VERSION = Constants?.expoConfig?.version || '1.4.2';
-export const CURRENT_VERSION_CODE = Number(Constants?.expoConfig?.android?.versionCode || 12);
+export const CURRENT_APP_VERSION = Constants?.expoConfig?.version || '1.4.3';
+export const CURRENT_VERSION_CODE = Number(Constants?.expoConfig?.android?.versionCode || 13);
 
 let _updateStatusCache = null;
 const listeners = new Set();
