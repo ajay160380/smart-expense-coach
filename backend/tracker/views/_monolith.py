@@ -10348,7 +10348,7 @@ def download_apk(request):
         return get_apk_response()
     return render(request, 'tracker/download.html', {
         'direct_apk_url': GITHUB_APK_CDN_URL,
-        'mirror_apk_url': 'https://expo.dev/artifacts/eas/6pkns82JS_YqhLDls3Lqd2cB5ExDhC1X0hjgggoBR4Y.apk',
+        'mirror_apk_url': 'https://expo.dev/artifacts/eas/lP2rFO11wqqNxtTdkLJlDrpS_I4mPYR4iGwKtVvDoLQ.apk',
     })
 
 @csrf_exempt
@@ -10372,7 +10372,7 @@ def get_app_version(request):
     return JsonResponse({
         "status": "success",
         "latest_version": os.environ.get('APP_LATEST_VERSION', '1.4.3'),
-        "latest_version_code": int(os.environ.get('APP_LATEST_VERSION_CODE', '12') or 12),
+        "latest_version_code": int(os.environ.get('APP_LATEST_VERSION_CODE', '13') or 13),
         "min_supported_version": min_version,
         "min_supported_version_code": min_code,
         "maintenance_mode": maintenance_mode,
