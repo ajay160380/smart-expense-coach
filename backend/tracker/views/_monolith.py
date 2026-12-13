@@ -6421,6 +6421,8 @@ def contact_view(request: HttpRequest) -> HttpResponse:
             status="new"
         )
 
+        sent_ok = False
+        send_info = {}
         try:
             from tracker.email_service import send_transactional_email
             support_email = (
@@ -6446,10 +6448,41 @@ def contact_view(request: HttpRequest) -> HttpResponse:
             if not sent_ok:
                 logger.warning("Contact support email failed for ticket #%s: %s", msg_obj.id, send_info)
         except Exception as e:
+            send_info = {"error": str(e)}
             logger.warning("Could not dispatch contact support notification email: %s", e)
 
+        # Also forward support ticket to admin WhatsApp in background (best effort)
+        try:
+            import threading, requests as _req
+            wa_target = os.environ.get('SUPPORT_WHATSAPP_NUMBER', '917379053923').strip()
+            bot_secret = (getattr(settings, 'INTERNAL_BOT_SECRET', '') or os.environ.get('INTERNAL_BOT_SECRET', '')).strip()
+            wa_text = (
+                f"📩 *New Contact Support #{msg_obj.id}*\n"
+                f"*From:* {name} ({email})\n"
+                f"*Subject:* {subject}\n\n"
+                f"{message[:1200]}"
+            )
+            def _notify_wa():
+                try:
+                    _req.post(
+                        "http://127.0.0.1:3001/send-message",
+                        json={"phone": wa_target, "message": wa_text},
+                        headers={"X-Internal-Secret": bot_secret} if bot_secret else {},
+                        timeout=3,
+                    )
+                except Exception:
+                    pass
+            threading.Thread(target=_notify_wa, daemon=True).start()
+        except Exception:
+            pass
+
         if request.headers.get("Accept") == "application/json":
-            return JsonResponse({"status": "success", "message": "Thank you! Your message has been received."})
+            return JsonResponse({
+                "status": "success",
+                "message": "Thank you! Your message has been received.",
+                "email_dispatched": sent_ok,
+                "email_info": send_info,
+            })
 
         messages.success(request, "Thank you! Your message has been sent to our support team.")
         return render(request, "tracker/contact.html", {"success": True})
