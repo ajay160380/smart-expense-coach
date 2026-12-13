@@ -19,6 +19,18 @@ This script verifies the Android native fingerprint against `.eas-fingerprint` a
 - **Any change to native dependencies (`mobile_app/package.json`), Expo config plugins, `mobile_app/android/` files, or `app.json` native fields => MUST bump `runtimeVersion` (e.g., `"58.0.0"` -> `"58.0.1"`) in both `app.json` and `android/app/src/main/res/values/strings.xml`, and ship a new native build (never an OTA).**
 - `eas.json` native build settings or Android permissions/icon/splash config
 
+### Mandatory Pre-Release / Pre-OTA Emulator Cold-Start Gate
+Before publishing **any** OTA or GitHub/Play release, the exact built APK (or dev/preview bundle for OTA) **must** be cold-started on an Android emulator and verified via `adb logcat` for zero `FATAL EXCEPTION`, `AndroidRuntime`, or `ReactNativeJS` startup errors:
+```bash
+adb uninstall com.ajay160380.paisamitra || true
+adb install /tmp/ExpenseTracker.apk
+adb logcat -c
+adb shell am start -n com.ajay160380.paisamitra/.MainActivity
+sleep 6
+adb shell pidof com.ajay160380.paisamitra
+adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION|ReactNativeJS.*(TypeError|Error)"
+```
+
 Commands:
 ```bash
 cd mobile_app
