@@ -15,7 +15,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261201a">
+    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261213a">
 </head>
 
 <body>
@@ -204,6 +204,75 @@
             </div>
         </section>
 
+        <!-- 1B. INTERACTIVE WHATSAPP BOT + LIVE BUDGET PREVIEW -->
+        <section class="noir-band noir-band--compact" id="live-preview">
+            <div class="container">
+                <div class="section-intro reveal">
+                    <h2 class="section-heading">See It Work in <span>Real Time</span></h2>
+                    <p class="section-lead">Tap any real Hinglish message below to see how ExpenseTracker parses it and updates your Safe-to-Spend runway.</p>
+                </div>
+
+                <div class="showcase-grid reveal">
+                    <div class="wa-sim-card">
+                        <div class="wa-sim-head">
+                            <div class="wa-sim-profile">
+                                <div class="wa-sim-avatar">₹</div>
+                                <div>
+                                    <div class="wa-sim-name">ExpenseTracker AI Bot</div>
+                                    <div class="wa-sim-status">● online · WhatsApp Sync</div>
+                                </div>
+                            </div>
+                            <span class="wa-sim-latency" id="waSimLatency">840ms parse</span>
+                        </div>
+                        <div class="wa-sim-thread">
+                            <div class="wa-bubble wa-bubble--user" id="waSimUserMsg">Bhai 250 ka petrol dalwaya</div>
+                            <div class="wa-bubble wa-bubble--bot" id="waSimBotMsg">✅ Logged ₹250.00 under Fuel (Necessary)
+📊 Today's Safe-to-Spend left: ₹580
+🔥 14-day streak active (+20 XP)</div>
+                        </div>
+                        <div class="wa-sim-chips" role="tablist" aria-label="Try sample WhatsApp messages">
+                            <button type="button" class="wa-chip active" data-wa="fuel">"250 ka petrol"</button>
+                            <button type="button" class="wa-chip" data-wa="voice">"🎤 50 chai 120 auto"</button>
+                            <button type="button" class="wa-chip" data-wa="split">"Goa hotel 2400 split"</button>
+                            <button type="button" class="wa-chip" data-wa="balance">"Aaj kitna bacha?"</button>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-panel">
+                        <div>
+                            <div class="telemetry-head">
+                                <span>LIVE SAFE-TO-SPEND RUNWAY</span>
+                                <span style="color:var(--accent-green);">SYNCED · WEB + APK</span>
+                            </div>
+                            <div class="telemetry-big" id="waSimSafe">₹580 <span style="font-size:15px; font-weight:500; color:var(--text-muted);">/ day left</span></div>
+                            <div class="telemetry-bar">
+                                <div class="telemetry-bar__fill" id="waSimBar" style="width: 68%;"></div>
+                            </div>
+                            <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between;">
+                                <span id="waSimCycle">Monthly Cycle: ₹14,022 / ₹20,000 left</span>
+                                <span id="waSimStreak">Streak: 14d · Lvl 12</span>
+                            </div>
+                        </div>
+
+                        <div class="telemetry-rows">
+                            <div class="telemetry-row">
+                                <span style="color:var(--text-muted);">Latest Category</span>
+                                <strong id="waSimCat" style="color:#93c5fd;">Fuel · Necessary</strong>
+                            </div>
+                            <div class="telemetry-row">
+                                <span style="color:var(--text-muted);">AI Coach Note</span>
+                                <strong id="waSimCoach" style="color:#e4e4e7;">On track — daily limit safe</strong>
+                            </div>
+                            <div class="telemetry-row">
+                                <span style="color:var(--text-muted);">Cloud Backup</span>
+                                <strong style="color:var(--accent-green);">Encrypted · CSV / JSON Ready</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- 2. FEATURES BENTO GRID (Asymmetric 4-Column Noir Grid) -->
         <section class="bento-section" id="features">
             <div class="container">
@@ -328,6 +397,114 @@
                             spending spikes.
                         </p>
                     </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2B. HOW IT WORKS (3-STEP FLOW) -->
+        <section class="noir-band" id="how-it-works">
+            <div class="container">
+                <div class="section-intro reveal">
+                    <h2 class="section-heading">From Chat to Clarity in <span>30 Seconds</span></h2>
+                    <p class="section-lead">No complex onboarding or bank-password sharing. Connect your number once and start logging immediately.</p>
+                </div>
+
+                <div class="steps-3-grid reveal">
+                    <article class="step-noir-card">
+                        <span class="step-noir-num">STEP 01</span>
+                        <h3>Create Account &amp; Verify OTP</h3>
+                        <p>Sign up with your phone or Google account in seconds. Verify your WhatsApp number with a one-time 6-digit OTP so only you can log to your ledger.</p>
+                        <div class="step-noir-ex">Register → Verify +91 OTP → Ready</div>
+                    </article>
+
+                    <article class="step-noir-card">
+                        <span class="step-noir-num">STEP 02</span>
+                        <h3>Message or Speak Naturally</h3>
+                        <p>Drop a quick Hinglish text, voice note, or receipt photo right inside WhatsApp whenever you pay via UPI, cash, or card.</p>
+                        <div class="step-noir-ex">"50 chai, 180 blinkit, 450 uber"</div>
+                    </article>
+
+                    <article class="step-noir-card">
+                        <span class="step-noir-num">STEP 03</span>
+                        <h3>Track, Split &amp; Export</h3>
+                        <p>Watch your Safe-to-Spend allowance adjust automatically, split trip bills with friends via shareable links, and export CSV/JSON/PDF anytime.</p>
+                        <div class="step-noir-ex">Web Dashboard + Android v1.4.3 Synced</div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2C. DEEP CAPABILITIES MATRIX -->
+        <section class="noir-band noir-band--compact" id="capabilities">
+            <div class="container">
+                <div class="section-intro reveal">
+                    <h2 class="section-heading">Everything Built for <span>Indian Spenders</span></h2>
+                    <p class="section-lead">Designed around UPI habits, hostel/office splits, Hinglish voice notes, and strict personal privacy.</p>
+                </div>
+
+                <div class="cap-6-grid reveal">
+                    <article class="cap-card">
+                        <div class="cap-tag">01 · VOICE + TEXT AI</div>
+                        <h3>Multi-Item Hinglish Parsing</h3>
+                        <p>Log multiple items in a single WhatsApp message or voice note — ExpenseTracker splits amounts, tags categories, and separates Needs vs Wants.</p>
+                    </article>
+                    <article class="cap-card">
+                        <div class="cap-tag">02 · RECEIPT OCR &amp; IMPORTS</div>
+                        <h3>Scan Bills &amp; Statements</h3>
+                        <p>Snap a photo of restaurant bills in the Android app or import CSV/PDF statements on the web to backfill your monthly ledger in one click.</p>
+                    </article>
+                    <article class="cap-card">
+                        <div class="cap-tag">03 · OFFLINE-FIRST ANDROID</div>
+                        <h3>Works Even Without Signal</h3>
+                        <p>Log expenses in basements or flights using the Android app or Home Screen Widget; pending entries queue safely and auto-sync when online.</p>
+                    </article>
+                    <article class="cap-card">
+                        <div class="cap-tag">04 · GROUP SETTLEMENTS</div>
+                        <h3>Zero-Signup Trip Splits</h3>
+                        <p>Create a Goa trip or flatmate split and share one live link — friends can check exact "who owes whom" balances in any browser.</p>
+                    </article>
+                    <article class="cap-card">
+                        <div class="cap-tag">05 · GOALS &amp; NOTEPAD</div>
+                        <h3>Savings Goals &amp; Reminders</h3>
+                        <p>Track emergency funds, gadget targets, and recurring subscriptions alongside quick financial notes synced between web and mobile.</p>
+                    </article>
+                    <article class="cap-card">
+                        <div class="cap-tag">06 · SMART UNDO &amp; LOCK</div>
+                        <h3>Biometric Lock &amp; Safe Undo</h3>
+                        <p>Protect your Android app with fingerprint/Face ID, and recover any accidentally deleted expense instantly with 1-tap Soft-Delete Undo.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2D. OLD WAY VS EXPENSETRACKER -->
+        <section class="noir-band" id="compare">
+            <div class="container">
+                <div class="section-intro reveal">
+                    <h2 class="section-heading">Why Users Ditch <span>Spreadsheets</span></h2>
+                    <p class="section-lead">Traditional finance apps fail because opening 5 screens for a ₹30 chai feels like homework.</p>
+                </div>
+
+                <div class="compare-grid reveal">
+                    <div class="compare-card">
+                        <h3 style="color:var(--text-muted);">Manual Apps &amp; Spreadsheets</h3>
+                        <ul class="compare-list">
+                            <li><span>✕</span><span>Open app → tap + → pick category → type note → save (25+ seconds per entry)</span></li>
+                            <li><span>✕</span><span>No Hinglish or voice note understanding — forces rigid English forms</span></li>
+                            <li><span>✕</span><span>Friends have to install the same app just to view a trip split</span></li>
+                            <li><span>✕</span><span>Cluttered with loan ads, credit card spam, or paywalled exports</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="compare-card compare-card--win">
+                        <h3 style="color:#93c5fd;">ExpenseTracker WhatsApp AI</h3>
+                        <ul class="compare-list">
+                            <li><span style="color:var(--accent-green);">✓</span><span>Send a 2-second WhatsApp text or voice note — logged &amp; categorized in ~840ms</span></li>
+                            <li><span style="color:var(--accent-green);">✓</span><span>Understands English, Hindi &amp; Hinglish naturally ("120 auto aur 40 chai")</span></li>
+                            <li><span style="color:var(--accent-green);">✓</span><span>Live browser Trip Split links — zero app install needed for friends</span></li>
+                            <li><span style="color:var(--accent-green);">✓</span><span>100% ad-free, free CSV/JSON/PDF export, and instant account deletion anytime</span></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </section>
@@ -476,6 +653,47 @@
                         </ul>
                         <a href="{% url 'download_apk' %}" class="surface-btn">Download Android APK</a>
                     </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4B. PRIVACY, SECURITY & ANDROID v1.4.3 RELEASE BAND -->
+        <section class="noir-band noir-band--compact" id="privacy-security">
+            <div class="container">
+                <div class="trust-strip-grid reveal" style="margin-bottom:32px;">
+                    <div class="trust-pill-card">
+                        <strong>Zero Ad Tracking</strong>
+                        <span>We never sell your spending history or push third-party loan spam.</span>
+                    </div>
+                    <div class="trust-pill-card">
+                        <strong>OTP &amp; Session Control</strong>
+                        <span>View active devices, revoke sessions, or change your verified number anytime.</span>
+                    </div>
+                    <div class="trust-pill-card">
+                        <strong>Full Data Portability</strong>
+                        <span>Download your complete ledger cleanly in CSV, JSON, or PDF format.</span>
+                    </div>
+                    <div class="trust-pill-card">
+                        <strong>1-Tap Hard Delete</strong>
+                        <span>Permanently wipe your account, receipts, and bot links whenever you want.</span>
+                    </div>
+                </div>
+
+                <div class="apk-banner-card reveal">
+                    <div>
+                        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.1em; color:#93c5fd; margin-bottom:8px;">
+                            ANDROID APP · v1.4.3 (42.1 MB)
+                        </div>
+                        <h3 style="font-family:var(--font-display); font-size:24px; margin:0 0 8px;">Prefer a Native App with Home Screen Widgets?</h3>
+                        <p style="color:var(--text-muted); margin:0; font-size:14.5px; max-width:580px; line-height:1.55;">
+                            Grab our signed Android APK with offline sync queue, biometric lock, receipt scanner, and instant quick-add home screen widgets.
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <a href="{% url 'download_apk' %}" class="shiny-cta">
+                            <span class="shiny-cta__inner">Download v1.4.3 APK</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -685,6 +903,70 @@
 
     {% include 'tracker/partials/app_download_popup.html' %}
     <script src="{% static 'tracker/js/landing.js' %}?v=20261128g" defer></script>
+    <script>
+        (function () {
+            var samples = {
+                fuel: {
+                    user: 'Bhai 250 ka petrol dalwaya',
+                    bot: "✅ Logged ₹250.00 under Fuel (Necessary)\n📊 Today's Safe-to-Spend left: ₹580\n🔥 14-day streak active (+20 XP)",
+                    latency: '840ms parse',
+                    safe: '₹580',
+                    bar: '68%',
+                    cycle: 'Monthly Cycle: ₹14,022 / ₹20,000 left',
+                    cat: 'Fuel · Necessary',
+                    coach: 'On track — daily limit safe'
+                },
+                voice: {
+                    user: '🎤 Voice Note: "50 rupay chai aur 120 auto"',
+                    bot: "✅ Transcribed & Logged 2 items (₹170.00)\n• ₹50 → Food & Chai\n• ₹120 → Travel / Auto\n📊 Safe-to-Spend left: ₹410",
+                    latency: '1.1s voice AI',
+                    safe: '₹410',
+                    bar: '54%',
+                    cycle: 'Monthly Cycle: ₹13,852 / ₹20,000 left',
+                    cat: 'Food + Travel (Multi-item)',
+                    coach: 'Auto + Chai logged in 1 voice note'
+                },
+                split: {
+                    user: 'Goa hotel 2400 split with Rahul, Aman, Neha',
+                    bot: "✅ Added ₹2,400 Goa Split (₹600 each)\n🔗 Live link ready: /splits/goa-trip\n💬 Friends owe you ₹1,800 total",
+                    latency: '790ms parse',
+                    safe: '₹620',
+                    bar: '72%',
+                    cycle: 'Your Share: ₹600 · Owed Back: ₹1,800',
+                    cat: 'Trip Split · Goa Hotel',
+                    coach: 'Share link on WhatsApp — zero signup'
+                },
+                balance: {
+                    user: 'Aaj kitna bacha aur budget kaisa chal raha?',
+                    bot: "📊 Safe-to-Spend Today: ₹580\n💰 Monthly Left: ₹14,022 (19 days)\n⚡ Top spend: Food (34%) · Streak: 14 days",
+                    latency: '310ms instant',
+                    safe: '₹580',
+                    bar: '70%',
+                    cycle: 'Monthly Cycle: ₹14,022 / ₹20,000 left',
+                    cat: 'Live Budget Summary',
+                    coach: '₹210 under yesterday pace — nice!'
+                }
+            };
+            var chips = document.querySelectorAll('.wa-chip[data-wa]');
+            if (!chips.length) return;
+            chips.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var s = samples[btn.getAttribute('data-wa')];
+                    if (!s) return;
+                    chips.forEach(function (c) { c.classList.remove('active'); });
+                    btn.classList.add('active');
+                    document.getElementById('waSimUserMsg').textContent = s.user;
+                    document.getElementById('waSimBotMsg').textContent = s.bot;
+                    document.getElementById('waSimLatency').textContent = s.latency;
+                    document.getElementById('waSimSafe').innerHTML = s.safe + ' <span style="font-size:15px; font-weight:500; color:var(--text-muted);">/ day left</span>';
+                    document.getElementById('waSimBar').style.width = s.bar;
+                    document.getElementById('waSimCycle').textContent = s.cycle;
+                    document.getElementById('waSimCat').textContent = s.cat;
+                    document.getElementById('waSimCoach').textContent = s.coach;
+                });
+            });
+        })();
+    </script>
 </body>
 
 </html>
