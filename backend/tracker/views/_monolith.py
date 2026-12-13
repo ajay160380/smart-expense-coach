@@ -6423,9 +6423,25 @@ def contact_view(request: HttpRequest) -> HttpResponse:
 
         try:
             from tracker.email_service import send_transactional_email
-            support_email = getattr(settings, 'SUPPORT_EMAIL', 'support@paisamitra.com')
-            email_body = f"Support Message #{msg_obj.id}\nFrom: {name} <{email}>\nSubject: {subject}\n\nMessage:\n{message}"
-            send_transactional_email(support_email, f"[Support Ticket #{msg_obj.id}] {subject}", email_body)
+            support_email = (
+                os.environ.get('SUPPORT_EMAIL')
+                or getattr(settings, 'SUPPORT_EMAIL', '')
+                or 'expensetracker.care@gmail.com'
+            )
+            email_body = (
+                f"Support Message #{msg_obj.id}\n"
+                f"From: {name} <{email}>\n"
+                f"Subject: {subject}\n\n"
+                f"Message:\n{message}"
+            )
+            sent_ok, send_info = send_transactional_email(
+                support_email,
+                f"[Support Ticket #{msg_obj.id}] {subject}",
+                email_body,
+                reply_to=email,
+            )
+            if not sent_ok:
+                logger.warning("Contact support email failed for ticket #%s: %s", msg_obj.id, send_info)
         except Exception as e:
             logger.warning("Could not dispatch contact support notification email: %s", e)
 

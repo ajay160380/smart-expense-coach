@@ -11,7 +11,7 @@ import requests
 from django.conf import settings
 from django.core.mail import send_mail
 
-def send_transactional_email(to_email, subject, body, html_body=None):
+def send_transactional_email(to_email, subject, body, html_body=None, reply_to=None):
     """
     Sends transactional email over HTTPS (Port 443) via Brevo or Resend API to bypass
     Render's firewall on SMTP ports (25, 465, 587).
@@ -43,6 +43,8 @@ def send_transactional_email(to_email, subject, body, html_body=None):
             }
             if html_body:
                 payload['htmlContent'] = html_body
+            if reply_to:
+                payload['replyTo'] = {'email': reply_to}
 
             resp = requests.post(
                 'https://api.brevo.com/v3/smtp/email',
@@ -80,6 +82,8 @@ def send_transactional_email(to_email, subject, body, html_body=None):
             }
             if html_body:
                 payload['html'] = html_body
+            if reply_to:
+                payload['reply_to'] = reply_to
                 
             resp = requests.post(
                 'https://api.resend.com/emails',
