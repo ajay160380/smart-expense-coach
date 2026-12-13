@@ -6427,7 +6427,9 @@ def contact_view(request: HttpRequest) -> HttpResponse:
                 os.environ.get('SUPPORT_EMAIL')
                 or getattr(settings, 'SUPPORT_EMAIL', '')
                 or 'expensetracker.care@gmail.com'
-            )
+            ).strip()
+            if support_email.lower() == 'support@paisamitra.com':
+                support_email = 'expensetracker.care@gmail.com'
             email_body = (
                 f"Support Message #{msg_obj.id}\n"
                 f"From: {name} <{email}>\n"
@@ -6440,6 +6442,7 @@ def contact_view(request: HttpRequest) -> HttpResponse:
                 email_body,
                 reply_to=email,
             )
+            print(f"📩 Contact #{msg_obj.id} email -> {support_email}: ok={sent_ok} info={send_info}", flush=True)
             if not sent_ok:
                 logger.warning("Contact support email failed for ticket #%s: %s", msg_obj.id, send_info)
         except Exception as e:
