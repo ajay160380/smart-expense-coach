@@ -15,10 +15,11 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261213a">
+    <link rel="stylesheet" href="{% static 'tracker/css/landing.css' %}?v=20261213b">
 </head>
 
 <body>
+    <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
     <!-- Global Blue Noir Animated Background -->
     <div class="noir-bg" aria-hidden="true">
         <div class="noir-bg__gradient"></div>
@@ -202,6 +203,24 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Live Parsed Feed Marquee -->
+            <div class="ticker-wrap" aria-hidden="true">
+                <div class="ticker-track">
+                    <span class="ticker-pill">"250 petrol" → <strong>Fuel · ₹250</strong></span>
+                    <span class="ticker-pill">"50 chai 120 auto" → <strong>Food + Travel · ₹170</strong></span>
+                    <span class="ticker-pill">"340 blinkit groceries" → <strong>Groceries · ₹340</strong></span>
+                    <span class="ticker-pill">"Goa hotel 2400 split 4" → <strong>Trip Split · ₹600 each</strong></span>
+                    <span class="ticker-pill">"1500 gym renewal" → <strong>Health · ₹1,500</strong></span>
+                    <span class="ticker-pill">"499 netflix + spotify" → <strong>Subscriptions · ₹499</strong></span>
+                    <span class="ticker-pill">"250 petrol" → <strong>Fuel · ₹250</strong></span>
+                    <span class="ticker-pill">"50 chai 120 auto" → <strong>Food + Travel · ₹170</strong></span>
+                    <span class="ticker-pill">"340 blinkit groceries" → <strong>Groceries · ₹340</strong></span>
+                    <span class="ticker-pill">"Goa hotel 2400 split 4" → <strong>Trip Split · ₹600 each</strong></span>
+                    <span class="ticker-pill">"1500 gym renewal" → <strong>Health · ₹1,500</strong></span>
+                    <span class="ticker-pill">"499 netflix + spotify" → <strong>Subscriptions · ₹499</strong></span>
+                </div>
+            </div>
         </section>
 
         <!-- 1B. INTERACTIVE WHATSAPP BOT + LIVE BUDGET PREVIEW -->
@@ -236,6 +255,11 @@
                             <button type="button" class="wa-chip" data-wa="split">"Goa hotel 2400 split"</button>
                             <button type="button" class="wa-chip" data-wa="balance">"Aaj kitna bacha?"</button>
                         </div>
+                        <form class="wa-custom-form" id="waCustomForm">
+                            <input type="text" class="wa-custom-input" id="waCustomInput" maxlength="90"
+                                placeholder="Try typing: 180 swiggy aur 40 chai..." aria-label="Type a sample Hinglish expense">
+                            <button type="submit" class="wa-custom-btn">Test Parse</button>
+                        </form>
                     </div>
 
                     <div class="telemetry-panel">
@@ -505,6 +529,80 @@
                             <li><span style="color:var(--accent-green);">✓</span><span>100% ad-free, free CSV/JSON/PDF export, and instant account deletion anytime</span></li>
                         </ul>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2E. INTERACTIVE PERSONA BUDGET BREAKDOWN & USE CASES -->
+        <section class="noir-band noir-band--compact" id="budget-breakdown">
+            <div class="container">
+                <div class="section-intro reveal">
+                    <h2 class="section-heading">Built for <span>Every Budget Style</span></h2>
+                    <p class="section-lead">Switch profiles to see how ExpenseTracker adapts daily allowances and category guardrails.</p>
+                </div>
+
+                <div class="persona-tabs reveal" role="tablist" aria-label="Budget profiles">
+                    <button type="button" class="persona-tab active" data-persona="student">Student · ₹12,000/mo</button>
+                    <button type="button" class="persona-tab" data-persona="pro">Working Pro · ₹35,000/mo</button>
+                    <button type="button" class="persona-tab" data-persona="freelancer">Freelancer · ₹50,000/mo</button>
+                </div>
+
+                <div class="budget-visual-card reveal">
+                    <div>
+                        <div style="font-family:var(--font-mono); font-size:11px; color:#93c5fd; letter-spacing:0.1em; margin-bottom:8px;">
+                            ADAPTIVE DAILY ALLOWANCE
+                        </div>
+                        <div class="telemetry-big" id="personaDaily">₹385 <span style="font-size:15px; font-weight:500; color:var(--text-muted);">/ day safe</span></div>
+                        <p id="personaSummary" style="color:var(--text-muted); font-size:14px; line-height:1.6; margin:10px 0 18px;">
+                            Keeps hostel canteen, chai, and weekend outings balanced while protecting ₹2,000 monthly savings.
+                        </p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <span class="usecase-chip" id="personaGoal">Savings Goal: ₹2,000/mo</span>
+                            <span class="usecase-chip" id="personaAlert">Spike Alert: &gt; ₹600/day</span>
+                        </div>
+                    </div>
+
+                    <div class="cat-bars" id="personaBars">
+                        <div>
+                            <div class="cat-bar-head"><span>Food, Chai &amp; Mess</span><strong id="barVal1">₹4,200 (35%)</strong></div>
+                            <div class="cat-bar-track"><div class="cat-bar-fill" id="barFill1" style="width:35%; background:#3b82f6;"></div></div>
+                        </div>
+                        <div>
+                            <div class="cat-bar-head"><span>Travel, Metro &amp; Fuel</span><strong id="barVal2">₹2,400 (20%)</strong></div>
+                            <div class="cat-bar-track"><div class="cat-bar-fill" id="barFill2" style="width:20%; background:#06b6d4;"></div></div>
+                        </div>
+                        <div>
+                            <div class="cat-bar-head"><span>Bills, Recharge &amp; Subscriptions</span><strong id="barVal3">₹1,800 (15%)</strong></div>
+                            <div class="cat-bar-track"><div class="cat-bar-fill" id="barFill3" style="width:15%; background:#8b5cf6;"></div></div>
+                        </div>
+                        <div>
+                            <div class="cat-bar-head"><span>Savings &amp; Emergency Goal</span><strong id="barVal4">₹3,600 (30%)</strong></div>
+                            <div class="cat-bar-track"><div class="cat-bar-fill" id="barFill4" style="width:30%; background:#22c55e;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="usecase-4-grid reveal" style="margin-top:24px;">
+                    <article class="usecase-card">
+                        <h3>Hostel &amp; College</h3>
+                        <p>Log ₹20 chai, canteen meals, and split late-night Zomato orders with roommates in seconds.</p>
+                        <span class="usecase-chip">Zero manual forms</span>
+                    </article>
+                    <article class="usecase-card">
+                        <h3>Working Professionals</h3>
+                        <p>Track daily UPI, metro/cab commutes, and export clean monthly PDF/CSV reports.</p>
+                        <span class="usecase-chip">Safe-to-Spend alerts</span>
+                    </article>
+                    <article class="usecase-card">
+                        <h3>Trip &amp; Flatmate Groups</h3>
+                        <p>Share one live settlement URL on WhatsApp — friends see exact balances without installing anything.</p>
+                        <span class="usecase-chip">1-tap split links</span>
+                    </article>
+                    <article class="usecase-card">
+                        <h3>Freelancers</h3>
+                        <p>Separate software subscriptions, client travel, and personal spends with instant search &amp; tags.</p>
+                        <span class="usecase-chip">JSON &amp; CSV export</span>
+                    </article>
                 </div>
             </div>
         </section>
@@ -965,6 +1063,89 @@
                     document.getElementById('waSimCoach').textContent = s.coach;
                 });
             });
+
+            // Custom Hinglish parser form
+            var customForm = document.getElementById('waCustomForm');
+            var customInput = document.getElementById('waCustomInput');
+            if (customForm && customInput) {
+                customForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var raw = (customInput.value || '').trim();
+                    if (!raw) return;
+                    var nums = raw.match(/\d+(?:\.\d+)?/g) || ['150'];
+                    var total = nums.reduce(function (acc, n) { return acc + parseFloat(n); }, 0);
+                    var lower = raw.toLowerCase();
+                    var cat = 'General · Discretionary';
+                    if (/chai|coffee|lunch|dinner|swiggy|zomato|food|pizza|burger/.test(lower)) cat = 'Food & Dining';
+                    else if (/petrol|diesel|uber|ola|auto|metro|cab|bus|train/.test(lower)) cat = 'Travel & Fuel · Necessary';
+                    else if (/blinkit|zepto|milk|sabzi|grocery|dmart/.test(lower)) cat = 'Groceries · Necessary';
+                    else if (/rent|bill|wifi|recharge|electricity|gym/.test(lower)) cat = 'Bills & Utilities · Necessary';
+                    else if (/split|goa|trip|friends/.test(lower)) cat = 'Group Trip Split';
+                    var left = Math.max(0, 830 - Math.round(total));
+                    chips.forEach(function (c) { c.classList.remove('active'); });
+                    document.getElementById('waSimUserMsg').textContent = raw;
+                    document.getElementById('waSimBotMsg').textContent =
+                        '✅ Logged ₹' + total.toLocaleString('en-IN') + ' under ' + cat +
+                        "\n📊 Today's Safe-to-Spend left: ₹" + left +
+                        '\n🔥 Instant parse complete (+15 XP)';
+                    document.getElementById('waSimLatency').textContent = '760ms live parse';
+                    document.getElementById('waSimSafe').innerHTML = '₹' + left + ' <span style="font-size:15px; font-weight:500; color:var(--text-muted);">/ day left</span>';
+                    document.getElementById('waSimCat').textContent = cat;
+                    document.getElementById('waSimCoach').textContent = left > 200 ? 'Healthy pace — budget safe' : 'Careful! Approaching today limit';
+                });
+            }
+
+            // Persona budget switcher
+            var personas = {
+                student: {
+                    daily: '₹385',
+                    summary: 'Keeps hostel canteen, chai, and weekend outings balanced while protecting ₹2,000 monthly savings.',
+                    goal: 'Savings Goal: ₹2,000/mo',
+                    alert: 'Spike Alert: > ₹600/day',
+                    bars: [['₹4,200 (35%)', '35%'], ['₹2,400 (20%)', '20%'], ['₹1,800 (15%)', '15%'], ['₹3,600 (30%)', '30%']]
+                },
+                pro: {
+                    daily: '₹920',
+                    summary: 'Balances daily metro/cab commutes, Swiggy lunches, and EMIs while locking in ₹10,500 monthly investments.',
+                    goal: 'Savings Goal: ₹10,500/mo',
+                    alert: 'Spike Alert: > ₹1,500/day',
+                    bars: [['₹9,800 (28%)', '28%'], ['₹6,300 (18%)', '18%'], ['₹8,400 (24%)', '24%'], ['₹10,500 (30%)', '30%']]
+                },
+                freelancer: {
+                    daily: '₹1,280',
+                    summary: 'Separates SaaS tools, coworking coffee, and travel from personal spending with instant CSV/JSON tax exports.',
+                    goal: 'Tax + Reserve: ₹17,500/mo',
+                    alert: 'Spike Alert: > ₹2,200/day',
+                    bars: [['₹11,000 (22%)', '22%'], ['₹7,500 (15%)', '15%'], ['₹14,000 (28%)', '28%'], ['₹17,500 (35%)', '35%']]
+                }
+            };
+            var pTabs = document.querySelectorAll('.persona-tab[data-persona]');
+            pTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var p = personas[tab.getAttribute('data-persona')];
+                    if (!p) return;
+                    pTabs.forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    document.getElementById('personaDaily').innerHTML = p.daily + ' <span style="font-size:15px; font-weight:500; color:var(--text-muted);">/ day safe</span>';
+                    document.getElementById('personaSummary').textContent = p.summary;
+                    document.getElementById('personaGoal').textContent = p.goal;
+                    document.getElementById('personaAlert').textContent = p.alert;
+                    for (var i = 1; i <= 4; i++) {
+                        document.getElementById('barVal' + i).textContent = p.bars[i - 1][0];
+                        document.getElementById('barFill' + i).style.width = p.bars[i - 1][1];
+                    }
+                });
+            });
+
+            // Top scroll progress bar
+            var progressEl = document.getElementById('scrollProgressBar');
+            if (progressEl) {
+                window.addEventListener('scroll', function () {
+                    var h = document.documentElement;
+                    var max = (h.scrollHeight - h.clientHeight) || 1;
+                    progressEl.style.width = Math.min(100, (h.scrollTop / max) * 100).toFixed(1) + '%';
+                }, { passive: true });
+            }
         })();
     </script>
 </body>
