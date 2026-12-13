@@ -6451,9 +6451,12 @@ def contact_view(request: HttpRequest) -> HttpResponse:
             send_info = {"error": str(e)}
             logger.warning("Could not dispatch contact support notification email: %s", e)
 
-        # Also forward support ticket to admin WhatsApp in background (best effort)
+        # Forward support ticket to admin WhatsApp via bot (/api/send-message)
+        wa_ok = False
+        wa_info = {}
         try:
-            import threading, requests as _req
+            import requests as _req
+            bot_base = (os.environ.get("BOT_URL") or "http://127.0.0.1:3001").rstrip("/")
             wa_target = os.environ.get('SUPPORT_WHATSAPP_NUMBER', '917379053923').strip()
             bot_secret = (getattr(settings, 'INTERNAL_BOT_SECRET', '') or os.environ.get('INTERNAL_BOT_SECRET', '')).strip()
             wa_text = (
@@ -6462,19 +6465,18 @@ def contact_view(request: HttpRequest) -> HttpResponse:
                 f"*Subject:* {subject}\n\n"
                 f"{message[:1200]}"
             )
-            def _notify_wa():
-                try:
-                    _req.post(
-                        "http://127.0.0.1:3001/send-message",
-                        json={"phone": wa_target, "message": wa_text},
-                        headers={"X-Internal-Secret": bot_secret} if bot_secret else {},
-                        timeout=3,
-                    )
-                except Exception:
-                    pass
-            threading.Thread(target=_notify_wa, daemon=True).start()
-        except Exception:
-            pass
+            wa_res = _req.post(
+                f"{bot_base}/api/send-message",
+                json={"phone_number": wa_target, "message": wa_text},
+                headers={"X-Internal-Secret": bot_secret} if bot_secret else {},
+                timeout=4,
+            )
+            wa_ok = wa_res.status_code == 200
+            wa_info = {"status": wa_res.status_code, "body": wa_res.text[:200]}
+            print(f"📲 Contact #{msg_obj.id} WhatsApp -> {wa_target}: ok={wa_ok} {wa_info}", flush=True)
+        except Exception as wa_ex:
+            wa_info = {"error": str(wa_ex)}
+            logger.warning("Contact WhatsApp notify failed for ticket #%s: %s", msg_obj.id, wa_ex)
 
         if request.headers.get("Accept") == "application/json":
             return JsonResponse({
@@ -6482,6 +6484,8 @@ def contact_view(request: HttpRequest) -> HttpResponse:
                 "message": "Thank you! Your message has been received.",
                 "email_dispatched": sent_ok,
                 "email_info": send_info,
+                "whatsapp_dispatched": wa_ok,
+                "whatsapp_info": wa_info,
             })
 
         messages.success(request, "Thank you! Your message has been sent to our support team.")
