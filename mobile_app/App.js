@@ -20,7 +20,25 @@ import React, { useEffect, useState } from 'react';
 import { NavigationContainer, createNavigationContainerRef, getFocusedRouteNameFromRoute, getStateFromPath as defaultGetStateFromPath, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules, InteractionManager } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules } from 'react-native';
+
+// InteractionManager was removed from react-native core in 0.88+; defer via rAF + macrotask.
+const runAfterFrame = (fn) => {
+  let cancelled = false;
+  let timerId = null;
+  const rafId = typeof requestAnimationFrame === 'function'
+    ? requestAnimationFrame(() => {
+        if (!cancelled) timerId = setTimeout(fn, 0);
+      })
+    : ((timerId = setTimeout(fn, 0)), null);
+  return {
+    cancel: () => {
+      cancelled = true;
+      if (rafId != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      if (timerId != null) clearTimeout(timerId);
+    },
+  };
+};
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -642,7 +660,7 @@ export default function App() {
     const unsubVersion = subscribeToUpdateStatus((status) => {
       setRemoteConfig(status);
     });
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = runAfterFrame(() => {
       initErrorTracking().catch(() => {});
       analytics.track('app_open');
       processMutationQueue().catch(() => {});
@@ -826,7 +844,7 @@ export default function App() {
         const token = await getToken();
         if (token) {
           setIsAuthenticated(true);
-          InteractionManager.runAfterInteractions(async () => {
+          runAfterFrame(async () => {
             try {
               const hasNativePerm =
                 Platform.OS === 'android' && Platform.Version >= 33
