@@ -1,5 +1,5 @@
 require('dotenv').config({ path: '../.env' });
-const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion, fetchLatestBaileysVersion, Browsers, getAggregateVotesInPollMessage } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const { Pool } = require('pg');
 const express = require('express');
@@ -262,10 +262,11 @@ function pruneSentPolls() {
 
 async function sendInteractivePoll(sock, remoteJid, pollSpec, meta = {}) {
     const targetJid = normalizeJid(remoteJid) || remoteJid;
+    const options = pollSpec.options.slice(0, 12).map(String);
     const sentPoll = await sock.sendMessage(targetJid, {
         poll: {
             name: String(pollSpec.question || 'Tap an option:'),
-            values: pollSpec.options.slice(0, 12).map(String),
+            values: options,
             selectableCount: 1,
         }
     });
@@ -273,6 +274,7 @@ async function sendInteractivePoll(sock, remoteJid, pollSpec, meta = {}) {
         pruneSentPolls();
         sentPolls.set(sentPoll.key.id, {
             msg: sentPoll,
+            options,
             remoteJid,
             phone: meta.phone || '',
             pushName: meta.pushName || 'Friend',
@@ -281,6 +283,24 @@ async function sendInteractivePoll(sock, remoteJid, pollSpec, meta = {}) {
             createdAt: Date.now(),
         });
     }
+}
+
+function resolveSelectedPollOption(optionsList, pollUpdates) {
+    const hashToOption = new Map();
+    for (const optText of (optionsList || [])) {
+        const hex = crypto.createHash('sha256').update(String(optText), 'utf8').digest('hex');
+        hashToOption.set(hex, String(optText));
+    }
+    for (const upd of (pollUpdates || [])) {
+        const selected = upd?.vote?.selectedOptions || [];
+        for (const rawOpt of selected) {
+            const hex = Buffer.from(rawOpt).toString('hex');
+            if (hashToOption.has(hex)) {
+                return hashToOption.get(hex);
+            }
+        }
+    }
+    return null;
 }
 
 async function dispatchPollChoice(sock, remoteJid, phone, pushName, mappedText, msgId) {
@@ -447,14 +467,10 @@ async function startBot(sessionName = null) {
                 const entry = sentPolls.get(key.id);
                 if (!entry || entry.handled) continue;
                 try {
-                    const votes = getAggregateVotesInPollMessage({
-                        message: entry.msg.message,
-                        pollUpdates: update.pollUpdates,
-                    });
-                    const chosen = (votes || []).find(v => Array.isArray(v.voters) && v.voters.length > 0);
-                    if (!chosen?.name) continue;
+                    const chosenName = resolveSelectedPollOption(entry.options, update.pollUpdates);
+                    if (!chosenName) continue;
                     entry.handled = true;
-                    const mappedText = entry.actionMap[chosen.name] || chosen.name;
+                    const mappedText = entry.actionMap[chosenName] || chosenName;
                     await dispatchPollChoice(sock, entry.remoteJid, entry.phone, entry.pushName, mappedText, `poll_${key.id}_${Date.now()}`);
                 } catch (pollErr) {
                     console.error('⚠️ Poll vote handling error:', pollErr.message || pollErr);
