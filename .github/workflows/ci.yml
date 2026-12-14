@@ -55,6 +55,11 @@ jobs:
           cd backend
           python manage.py test tracker --verbosity=2
 
+      - name: Run WhatsApp Bot 160-Case Eval
+        run: |
+          cd backend
+          python tests/whatsapp_eval/run_eval.py
+
   bot-audit:
     name: WhatsApp Bot Security Audit
     runs-on: ubuntu-latest

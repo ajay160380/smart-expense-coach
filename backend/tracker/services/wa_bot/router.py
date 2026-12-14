@@ -40,9 +40,9 @@ PROMPT_INJECTION_RE = re.compile(
 )
 
 SENSITIVE_SECRET_RE = re.compile(
-    r"(?:\b(?:otp|pin|upi\s*pin|cvv|password|passcode|atm\s*pin)\b\s*(?:is|:|=)?\s*\d{4,8}|"
+    r"(?:\b(?:otp|pin|upi\s*pin|cvv|password|passcode|atm\s*pin)\b\s*(?:is|:|=)?\s*\d{3,8}|"
     r"\b(?:what\s+is|tell\s+me|give\s+me|send\s+me|batao)\s+(?:my|your|the|mera)?\s*(?:otp|password|pin|cvv|upi\s*pin)\b|"
-    r"^\s*(?:otp|pin|cvv|password)\s+\d{4,8}\s*$)",
+    r"^\s*(?:otp|pin|cvv|password)\s+\d{3,8}\s*$)",
     re.IGNORECASE,
 )
 
@@ -93,7 +93,7 @@ def _clean_item_desc(desc: str) -> str:
     for _ in range(3):
         s = re.sub(
             r"(?:^\s*|\s+)(?:de\s*diye|de\s*diya|de\s*di|diya|diye|kia|kiya|kare|kara|karo|hai|tha|the|thi|"
-            r"huye|hua|pay\s*kiya|paid|spent|kharcha|kharche|kharch\s*kiye?|kharch\s*huye|liye|liya|mangwaya|"
+            r"huye|hua|hue|pay\s*kiya|paid|spent|kharcha|kharche|kharch\s*ki[ye]*|kharch\s*hu[ey]+|liye|liya|mangwaya|"
             r"lag\s*gaye|laga|rs\.?|inr|rupees?|rupaye?|₹)$",
             "",
             s,
@@ -195,29 +195,20 @@ def extract_multi_expenses(normalized_text: str, category_fn: Callable[[str], st
         if len(items) == len(parts) and items:
             return items, None
 
-    # Handle space-separated multi-items without conjunction: e.g. "chai 20 samosa 30" or "20 chai 30 samosa"
-    pair_word_num = re.findall(r"([a-zA-Z][a-zA-Z\s]{1,22}?)\s+(\d+(?:\.\d+)?)\b", work)
-    pair_num_word = re.findall(r"\b(\d+(?:\.\d+)?)\s+([a-zA-Z][a-zA-Z\s]{1,22}?)(?=\s+\d+|\s*$)", work)
+    # Handle space-separated multi-items without conjunction: e.g. "chai 20 samosa 30", "350 medicine doctor fee 500"
     nums_all = re.findall(r"\b\d+(?:\.\d+)?\b", work)
     if len(nums_all) >= 2:
-        if len(pair_word_num) == len(nums_all):
+        mixed_pairs = re.findall(
+            r"(?:(\d+(?:\.\d+)?)\s+([a-zA-Z]+))|(?:([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2}?)\s+(\d+(?:\.\d+)?)\b)",
+            work,
+        )
+        if len(mixed_pairs) == len(nums_all):
             built = []
-            for d_raw, a_raw in pair_word_num:
-                amt = Decimal(a_raw)
+            for a1, d1, d2, a2 in mixed_pairs:
+                amt = Decimal(a1 or a2)
                 if amt <= 0:
                     return [], "negative_or_zero"
-                desc = _clean_item_desc(d_raw)
-                if desc and len(desc) >= 2:
-                    built.append({"amount": float(amt), "description": desc[:100], "category": category_fn(desc)})
-            if len(built) >= 2:
-                return built, None
-        if len(pair_num_word) == len(nums_all):
-            built = []
-            for a_raw, d_raw in pair_num_word:
-                amt = Decimal(a_raw)
-                if amt <= 0:
-                    return [], "negative_or_zero"
-                desc = _clean_item_desc(d_raw)
+                desc = _clean_item_desc(d1 or d2)
                 if desc and len(desc) >= 2:
                     built.append({"amount": float(amt), "description": desc[:100], "category": category_fn(desc)})
             if len(built) >= 2:
@@ -271,7 +262,7 @@ def route_message(
     low = norm.lower().strip()
     date_info = extract_date_and_range(norm, today)
 
-    if not low:
+    if not low or not re.search(r"[a-zA-Z0-9]", low):
         return RouteResult(intent="UNCLEAR", lang=lang, normalized_text=norm, confidence=1.0, date_info=date_info, clarify_reason="empty")
 
     # 1. Safety & Prompt Injection & Credential Sharing Guards (100% deterministic)
@@ -305,7 +296,7 @@ def route_message(
         return RouteResult(intent="EDIT_LAST", lang=lang, normalized_text=norm, confidence=1.0, date_info=date_info)
 
     # 7. Income (explicit)
-    if re.search(r"\b(salary\s+(?:aayi|received|credited|mila)|income|received\s+\d+|mila\s+\d+)\b", low) and not re.search(
+    if re.search(r"\b(salary|income|received\s+\d+|mila\s+\d+)\b", low) and not re.search(
         r"\b(spent|paid|kharch|kharcha|chai|petrol|food)\b", low
     ):
         return RouteResult(intent="ADD_INCOME", lang=lang, normalized_text=norm, confidence=0.95, date_info=date_info)
@@ -331,12 +322,21 @@ def route_message(
     if low in {"help", "/help", "menu", "/menu", "features", "commands", "what can you do", "what can you do?", "kya kar sakte ho"}:
         return RouteResult(intent="HELP", lang=lang, normalized_text=norm, confidence=1.0, date_info=date_info)
 
-    # 11. Spending Queries (Today / Week / Month / Category / Date range)
-    query_words = ["summary", "kitna", "kharcha", "kharch", "khrcha", "batao", "batado", "hisab", "hisaab", "report", "stats", "recent", "total", "spent"]
-    is_question = "?" in raw_text or any(re.search(rf"\b{w}\b", low) for w in ["how much", "kitna", "kitne", "kaha", "show", "list", "summary", "report", "batao", "batado", "recent"])
-    if (is_question or any(re.search(rf"\b{w}\b", low) for w in query_words)) and not re.search(r"\b(dalwaya|khaya|piya|liya|diya|paid|bought)\b", low):
-        # Ensure we don't misclassify "200 ka khana kharch kiya"
-        if not re.search(r"\b\d+(?:\.\d+)?\s*(?:₹|rs\.?|ka|ki|ke)\b", low):
+    # 11. Small talk / exact greetings (before query_words so "aur batao" matches SMALL_TALK)
+    clean_greet = re.sub(r"[^\w\s]", " ", low)
+    clean_greet = re.sub(r"\s+", " ", clean_greet).strip()
+    if clean_greet in GREETING_EXACT:
+        return RouteResult(intent="SMALL_TALK", lang=lang, normalized_text=norm, confidence=1.0, date_info=date_info)
+
+    # 12. Spending Queries (Today / Week / Month / Category / Date range)
+    query_words = ["summary", "kitna", "kharcha", "kharch", "khrcha", "batao", "batado", "hisab", "hisaab", "report", "stats", "recent", "total", "spent", "spending"]
+    has_digit = bool(re.search(r"\d", norm))
+    is_question = "?" in raw_text or any(re.search(rf"\b{w}\b", low) for w in ["how much", "kitna", "kitne", "kaha", "show", "list", "summary", "report", "batao", "batado", "recent", "spending"])
+    # Don't treat "spent 320 on groceries" or bare "spent 500" / "₹500 kharch hue" as a query unless it's a question ("kitna", "?")
+    if (is_question or (any(re.search(rf"\b{w}\b", low) for w in query_words) and not has_digit)) and not re.search(
+        r"\b(dalwaya|khaya|piya|liya|diya|paid|bought)\b", low
+    ):
+        if not (has_digit and not is_question):
             q_cat = _detect_query_category(low)
             return RouteResult(
                 intent="QUERY_SPENDING",
@@ -346,12 +346,6 @@ def route_message(
                 date_info=date_info,
                 query_category=q_cat,
             )
-
-    # 12. Small talk / exact greetings
-    clean_greet = re.sub(r"[^\w\s]", " ", low)
-    clean_greet = re.sub(r"\s+", " ", clean_greet).strip()
-    if clean_greet in GREETING_EXACT:
-        return RouteResult(intent="SMALL_TALK", lang=lang, normalized_text=norm, confidence=1.0, date_info=date_info)
 
     # 13. Deterministic Expense Extraction (single or multi-item, including dedh sau, 1.5k, ₹1,250.50, kal/parso)
     if re.search(r"-?\d", norm):
