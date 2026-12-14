@@ -3122,59 +3122,314 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             target_user = profile.user
             _set_cached_wa_user(incoming_phone, target_user.id)
             
-    t_start_db = time.time()
-    budget = float(getattr(target_user.profile, 'monthly_budget', 20000))
-    t_budget = time.time()
+    from tracker.services.wa_bot.normalizer import detect_language, normalize_wa_text
+    from tracker.services.wa_bot.analytics import get_ist_today, compute_user_facts, query_range_summary
+    from tracker.services.wa_bot.router import route_message
+    from tracker.services.wa_bot.templates import (
+        render_expense_saved,
+        render_undo_confirm,
+        render_undo_done,
+        render_summary,
+        render_budget_status,
+        render_help_menu,
+        render_clarification,
+        render_safety_refusal,
+        render_server_busy,
+        render_rate_limited,
+    )
+    from tracker.services.wa_bot.ai_chat import (
+        build_phase4_system_prompt,
+        get_valid_session_history,
+        append_session_turn,
+        classify_with_llm,
+        generate_safe_chat_reply,
+    )
 
-    today = date.today()
+    # Per-user rate limit (30 messages/minute)
+    wa_rl_key = f"wa_user_rl_{target_user.id}_{int(time.time() // 60)}"
+    wa_rl_count = cache.get(wa_rl_key, 0) + 1
+    cache.set(wa_rl_key, wa_rl_count, timeout=70)
+    if wa_rl_count > 30:
+        return JsonResponse(
+            {"status": "error", "message": render_rate_limited(detect_language(spoken_text))},
+            status=429,
+        )
+
+    today = get_ist_today()
     first_day = today.replace(day=1)
-    
-    spent = Expense.objects.filter(user=target_user, date__gte=first_day).aggregate(Sum('amount'))['amount__sum'] or 0
-    t_spent = time.time()
-    
+    facts = compute_user_facts(target_user, today, CAT_ICONS)
+    budget = facts["budget"]
+    spent = facts["spent"]
     user_name = target_user.first_name.title() if target_user.first_name else target_user.username.title()
-    t_user = time.time()
-    
-    print(f"DEBUG TIMING: Auth/Budget: {t_budget - t_start_db:.3f}s | Spent Query: {t_spent - t_budget:.3f}s | User: {t_user - t_spent:.3f}s")
-    
+
+    def _mark_idempotent(reply_text: str):
+        if provider_message_id and sender_id:
+            try:
+                WhatsAppProcessedMessage.objects.update_or_create(
+                    provider_message_id=provider_message_id,
+                    sender_id=sender_id,
+                    defaults={"status": "success", "response_text": reply_text},
+                )
+            except Exception:
+                pass
+
     # ── AI Conversations & Expense Routing ────────────────────────────────────
     try:
         # ── RECEIPT / BILL IMAGE OCR & PARSING ──
         if image_base64:
-            logger.info("Processing receipt image for uid=%s...", target_user.id)
+            logger.info("Processing receipt image for uid=%s", target_user.id)
             ocr_text = _extract_text_from_receipt_image(image_base64)
             result = _parse_receipt_and_save_expense(ocr_text, spoken_text, target_user, image_base64=image_base64)
-            try:
-                sess = WhatsAppSession.objects.filter(user=target_user).order_by('-last_updated').first()
-                if not sess:
-                    sess, _ = WhatsAppSession.objects.get_or_create(
-                        phone_number=incoming_phone or str(target_user.id),
-                        defaults={'user': target_user}
-                    )
-                hist = list(sess.context) if isinstance(sess.context, list) else []
-                hist.append({"role": "user", "content": f"[User sent image/screenshot] {spoken_text}".strip()})
-                hist.append({"role": "assistant", "content": str(result.get("message", ""))[:400]})
-                sess.context = hist[-24:]
-                sess.save(update_fields=['context', 'last_updated'])
-            except Exception:
-                pass
             if provider_message_id and sender_id and result.get("status") == "success":
-                try:
-                    WhatsAppProcessedMessage.objects.create(
-                        provider_message_id=provider_message_id,
-                        sender_id=sender_id,
-                        status='success',
-                        response_text=result["message"]
-                    )
-                except Exception:
-                    pass
+                _mark_idempotent(result["message"])
+            return JsonResponse({"status": "success", "message": result["message"]})
+
+        session_id_str = incoming_phone if incoming_phone else str(target_user.id)
+        session = WhatsAppSession.objects.filter(user=target_user).order_by("-last_updated").first()
+        if not session:
+            session, _ = WhatsAppSession.objects.get_or_create(
+                phone_number=session_id_str,
+                defaults={"user": target_user},
+            )
+        chat_history = get_valid_session_history(session)
+        lang = detect_language(spoken_text)
+        def _append_wa_session_turn(u_msg, a_msg):
+            append_session_turn(session, u_msg, a_msg)
+
+        # Handle pending confirmations (Feedback or Undo/Delete)
+        if session.state == "AWAITING_FEEDBACK":
+            Feedback.objects.create(user=target_user, text=spoken_text, source="whatsapp")
+            session.state = "NORMAL"
+            session.save(update_fields=["state", "last_updated"])
+            reply_fb = "Dhanyawad! Aapka feedback submit ho gaya hai. 🙏" if lang != "en" else "Thank you! Your feedback has been submitted. 🙏"
+            _mark_idempotent(reply_fb)
+            return JsonResponse({"status": "success", "message": reply_fb})
+
+        if session.state == "AWAITING_UNDO_CONFIRM":
+            ans = (spoken_text or "").strip().lower()
+            pending_exp_id = cache.get(f"wa_pending_undo_{target_user.id}")
+            session.state = "NORMAL"
+            session.save(update_fields=["state", "last_updated"])
+            cache.delete(f"wa_pending_undo_{target_user.id}")
+            if ans in {"yes", "y", "haan", "ha", "han", "ok", "confirm", "karo", "delete"} and pending_exp_id:
+                exp_obj = Expense.objects.filter(id=pending_exp_id, user=target_user, is_deleted=False).first()
+                if exp_obj:
+                    exp_amt = float(exp_obj.amount)
+                    exp_desc = exp_obj.description or exp_obj.category.title()
+                    exp_obj.is_deleted = True
+                    exp_obj.deleted_at = timezone.now()
+                    exp_obj.save(update_fields=["is_deleted", "deleted_at"])
+                    invalidate_user_caches(target_user)
+                    new_facts = compute_user_facts(target_user, today, CAT_ICONS)
+                    undo_msg = render_undo_done(lang, exp_amt, exp_desc, new_facts["remaining"])
+                    _mark_idempotent(undo_msg)
+                    return JsonResponse({"status": "success", "message": undo_msg, "action": "undo_done"})
+            cancel_msg = "Thik hai, delete cancel kar diya gaya. 👍" if lang != "en" else "Cancelled — nothing was deleted. 👍"
+            _mark_idempotent(cancel_msg)
+            return JsonResponse({"status": "success", "message": cancel_msg})
+
+        if (spoken_text or "").strip().lower() in {"feedback", "/feedback"}:
+            session.state = "AWAITING_FEEDBACK"
+            session.save(update_fields=["state", "last_updated"])
+            return JsonResponse({"status": "success", "message": "Kripya apna feedback likhein:" if lang != "en" else "Please write your feedback:"})
+
+        def _llm_cls(txt: str):
+            return classify_with_llm(_groq_client(), _get_groq_model(), txt)
+
+        route = route_message(
+            spoken_text,
+            today=today,
+            category_fn=_keyword_category_fallback,
+            apk_detector=_is_apk_download_request,
+            llm_classifier=_llm_cls,
+        )
+        normalized_text = route.normalized_text or normalize_wa_text(spoken_text)
+        lower_text = normalized_text.lower().strip()
+        logger.info(
+            "wa_intent=%s lang=%s conf=%.2f used_llm=%s uid=%s",
+            route.intent, route.lang, route.confidence, route.used_llm, target_user.id,
+        )
+
+        # ── 1. Safety / Out-of-Scope ──
+        if route.intent == "OUT_OF_SCOPE":
+            refusal = render_safety_refusal(route.lang, route.safety_kind or "off_topic")
+            _mark_idempotent(refusal)
+            return JsonResponse({"status": "success", "message": refusal, "intent": "OUT_OF_SCOPE"})
+
+        # ── 2. Clarification (ambiguous or invalid amount) ──
+        if route.intent == "UNCLEAR":
+            bare_amt = route.items[0]["amount"] if route.items else None
+            clarify_msg = render_clarification(route.lang, route.clarify_reason or "unknown", bare_amt)
+            _mark_idempotent(clarify_msg)
+            return JsonResponse({"status": "success", "message": clarify_msg, "action": "ask_clarification", "intent": "UNCLEAR"})
+
+        # ── 3. Delete / Undo (with confirmation step) ──
+        if route.intent == "DELETE_OR_UNDO":
+            last_exp = Expense.objects.filter(user=target_user, is_deleted=False).order_by("-id").first()
+            if not last_exp:
+                no_exp = "Abhi delete karne ke liye koi recent kharcha nahi mila." if route.lang != "en" else "No recent expense found to undo."
+                _mark_idempotent(no_exp)
+                return JsonResponse({"status": "success", "message": no_exp})
+            session.state = "AWAITING_UNDO_CONFIRM"
+            session.save(update_fields=["state", "last_updated"])
+            cache.set(f"wa_pending_undo_{target_user.id}", last_exp.id, timeout=300)
+            conf_msg = render_undo_confirm(route.lang, float(last_exp.amount), last_exp.description or last_exp.category.title(), str(last_exp.date))
             return JsonResponse({
                 "status": "success",
-                "message": result["message"]
+                "message": conf_msg,
+                "action": "confirm_undo",
+                "poll": {
+                    "question": "👆 Confirm:",
+                    "options": ["✅ Yes, Delete", "❌ No, Keep"],
+                    "map": {"✅ Yes, Delete": "yes", "❌ No, Keep": "no"},
+                },
             })
 
-        normalized_text = normalize_hinglish_numbers(spoken_text)
-        lower_text = normalized_text.lower().strip()
+        # ── 4. Edit Last ──
+        if route.intent == "EDIT_LAST":
+            edit_msg = (
+                "Aakhiri kharcha badalne ke liye *undo* likh kar naya sahi kharcha bhejein, ya App me edit karein."
+                if route.lang != "en"
+                else "To fix your last entry, reply *undo* and resend the correct expense, or edit it in the app."
+            )
+            _mark_idempotent(edit_msg)
+            return JsonResponse({"status": "success", "message": edit_msg})
+
+        # ── 5. Help Menu ──
+        if route.intent == "HELP":
+            help_msg = render_help_menu(route.lang)
+            _mark_idempotent(help_msg)
+            return JsonResponse({
+                "status": "success",
+                "message": help_msg,
+                "poll": {
+                    "question": "👆 Tap an option:",
+                    "options": ["📊 Today Summary", "💰 Check Budget", "📝 Recent Expenses"],
+                    "map": {
+                        "📊 Today Summary": "today summary",
+                        "💰 Check Budget": "budget",
+                        "📝 Recent Expenses": "recent expenses",
+                    },
+                },
+            })
+
+        # ── 6. Budget Status / Safe-to-Spend ──
+        if route.intent == "BUDGET_STATUS":
+            b_msg = render_budget_status(route.lang, facts)
+            _mark_idempotent(b_msg)
+            append_session_turn(session, spoken_text, b_msg)
+            return JsonResponse({"status": "success", "message": b_msg, "intent": "BUDGET_STATUS"})
+
+        # ── 7. Deterministic Expense Save (Single or Multi-item, atomic + idempotent) ──
+        if route.intent == "ADD_EXPENSE" and route.items:
+            exp_date = route.date_info.get("target_date") or today
+            saved_items = []
+            with transaction.atomic():
+                for it in route.items:
+                    amt_dec = Decimal(str(it["amount"]))
+                    if amt_dec <= 0:
+                        continue
+                    cat = str(it.get("category") or "other").lower()
+                    desc = str(it.get("description") or cat.title()).strip()[:100]
+                    exp_obj = Expense.objects.create(
+                        user=target_user,
+                        amount=amt_dec,
+                        category=cat,
+                        icon=CAT_ICONS.get(cat, "📦"),
+                        date=exp_date,
+                        description=desc,
+                        source="whatsapp" if incoming_phone else "voice",
+                    )
+                    saved_items.append({
+                        "id": exp_obj.pk,
+                        "amount": float(exp_obj.amount),
+                        "category": exp_obj.category,
+                        "icon": CAT_ICONS.get(exp_obj.category, "📦"),
+                        "description": exp_obj.description or exp_obj.category.title(),
+                        "date": str(exp_obj.date),
+                    })
+                    try:
+                        from tracker.notification_engine import evaluate_expense_alerts
+                        evaluate_expense_alerts(target_user, exp_obj)
+                    except Exception:
+                        pass
+
+            if not saved_items:
+                clarify_msg = render_clarification(route.lang, "negative_or_zero")
+                return JsonResponse({"status": "error", "message": clarify_msg})
+
+            update_user_gamification(target_user, today)
+            invalidate_user_caches(target_user)
+            new_facts = compute_user_facts(target_user, today, CAT_ICONS)
+            heard = spoken_text if (bool(audio_base64) or content_type.startswith('multipart/form-data') and bool(request.FILES.get("audio"))) else None
+            final_message = render_expense_saved(
+                route.lang,
+                user_name,
+                saved_items,
+                new_facts["today_spent"],
+                new_facts,
+                heard_text=heard,
+            )
+            append_session_turn(session, spoken_text, final_message)
+            _mark_idempotent(final_message)
+            logger.info("wa_expense_saved uid=%s count=%s elapsed=%.3fs", target_user.id, len(saved_items), time.time() - start_time_view)
+            return JsonResponse({
+                "status": "success",
+                "message": final_message,
+                "expense_id": saved_items[0]["id"],
+                "transcription": spoken_text,
+                "action": "log_expenses",
+                "expense": {
+                    "id": saved_items[0]["id"],
+                    "amount": sum(i["amount"] for i in saved_items),
+                    "category": saved_items[0]["category"],
+                    "category_icon": saved_items[0]["icon"],
+                    "description": saved_items[0]["description"],
+                    "date": saved_items[0]["date"],
+                    "total_spent_month": new_facts["spent"],
+                    "remaining_budget": new_facts["remaining"],
+                },
+            })
+
+        # ── 8. Spending Query (Today / Week / Month / Category / Date Range) ──
+        if route.intent == "QUERY_SPENDING":
+            s_d = route.date_info.get("start_date") or first_day
+            e_d = route.date_info.get("end_date") or today
+            q_label = route.date_info.get("label") or today.strftime("%B %Y")
+            if route.query_category:
+                q_label = f"{route.query_category.title()} · {q_label}"
+            summary_data = query_range_summary(target_user, s_d, e_d, category=route.query_category, cat_icons=CAT_ICONS)
+            q_msg = render_summary(route.lang, q_label, summary_data, facts)
+            append_session_turn(session, spoken_text, q_msg)
+            _mark_idempotent(q_msg)
+            logger.info("wa_query uid=%s elapsed=%.3fs", target_user.id, time.time() - start_time_view)
+            return JsonResponse({"status": "success", "message": q_msg, "intent": "QUERY_SPENDING"})
+
+        # ── 9. Greeting / Small Talk (fast deterministic greetings first) ──
+        if route.intent == "SMALL_TALK":
+            greeting_reply = _get_smart_greeting_response(normalized_text, user_name, target_user, today, budget, spent)
+            if greeting_reply:
+                _mark_idempotent(greeting_reply)
+                return JsonResponse({
+                    "status": "success",
+                    "message": greeting_reply,
+                    "poll": {
+                        "question": "👆 Tap an option:",
+                        "options": ["📊 Today Summary", "💰 Check Budget", "📝 Recent Expenses"],
+                        "map": {
+                            "📊 Today Summary": "today summary",
+                            "💰 Check Budget": "budget",
+                            "📝 Recent Expenses": "recent expenses",
+                        },
+                    },
+                })
+            sys_prompt = build_phase4_system_prompt(user_name, facts)
+            ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text)
+            if not ai_reply:
+                ai_reply = render_server_busy(route.lang)
+            append_session_turn(session, spoken_text, ai_reply)
+            _mark_idempotent(ai_reply)
+            return JsonResponse({"status": "success", "message": ai_reply, "action": "chat", "is_chat": True})
 
         # ── 0. PHASE 9.7: DAILY BUDGET COMMANDS ("aaj ka budget", "today budget") ──
         is_daily_budget_cmd = bool(
@@ -3828,7 +4083,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 total_time = time.time() - start_time_view
                 return JsonResponse({
                     "status": "success",
-                    "message": msg_text + f"\n\n⏱️ `Total API Time: {total_time:.2f}s`",
+                    "message": msg_text,
                     "media": {
                         "mimetype": mimetype,
                         "filename": filename,
@@ -3836,8 +4091,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     }
                 })
 
-            total_time = time.time() - start_time_view
-            msg_lines.append(f"\n⏱️ `Total API Time: {total_time:.2f}s`")
+            logger.info("wa_summary uid=%s elapsed=%.3fs", target_user.id, time.time() - start_time_view)
             summary_reply = "\n".join(msg_lines)
             _append_wa_session_turn(normalized_text, summary_reply)
             return JsonResponse({
@@ -3846,313 +4100,21 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             })
 
         # ──────────────────────────────────────────────────────────────────────
-        # AI PATH (Fallback for chatting and unknown questions)
+        # AI PATH (Phase 4 Prompt, temp=0.2, 8s timeout + 1 retry)
         # ──────────────────────────────────────────────────────────────────────
-        recent_rows = list(
-            Expense.objects.filter(user=target_user)
-            .order_by('-date', '-id')
-            .values_list('date', 'category', 'amount', 'description')[:5]
-        )
-        recent_str = (
-            ", ".join(f"₹{float(a):g} {d or c} ({dt})" for dt, c, a, d in recent_rows)
-            if recent_rows else "No recent expenses"
-        )
-        user_context = {
-            "name": user_name,
-            "budget": budget,
-            "spent": float(spent),
-            "remaining": max(0, budget - float(spent)),
-            "recent_expenses": recent_str,
-            "category_breakdown": "Use summary command for full breakdown",
-            "recent_notes": "Check Dashboard for details"
-        }
-
-        system_prompt = build_conversational_ai_prompt(today, user_context)
-        
-        # Use WhatsAppSession for persistent memory
-        chat_history = session.context if isinstance(session.context, list) else []
-
-        messages = [{"role": "system", "content": system_prompt}]
-        messages.extend(chat_history)
-        messages.append({"role": "user", "content": normalized_text})
-
-        ai_start_time = time.time()
-        full_response = ""
-        try:
-            response = _groq_client().chat.completions.create(
-                messages=messages,
-                model=_get_groq_model(),
-                temperature=0.7,
-                max_tokens=800,
-            )
-            full_response = response.choices[0].message.content or ""
-        except Exception as e_groq:
-            logger.warning("Primary groq model error: %s, falling back to openai/gpt-oss-120b", e_groq)
-            try:
-                response = _groq_client().chat.completions.create(
-                    messages=messages,
-                    model="openai/gpt-oss-120b",
-                    temperature=0.7,
-                    max_tokens=800,
-                )
-                full_response = response.choices[0].message.content or ""
-            except Exception as e_fb:
-                logger.error("Fallback groq model also failed: %s", e_fb)
-                full_response = ""
-
-        ai_time = time.time() - ai_start_time
-        raw_response = re.sub(r"<think>(?:.*?</think>|.*$)", "", full_response, flags=re.DOTALL).strip()
-        print(f"DEBUG AI raw response: {raw_response!r}")
-
-        # Try finding JSON in stripped response first, then fall back to full response
-        json_source = raw_response
-        start_idx = raw_response.find('{')
-        end_idx = raw_response.rfind('}')
-        if start_idx == -1 or end_idx == -1:
-            json_source = full_response
-            start_idx = full_response.find('{')
-            end_idx = full_response.rfind('}')
-
-        ai_data = None
-        json_str = ""
-        if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
-            json_str = json_source[start_idx:end_idx+1]
-            try:
-                ai_data = json.loads(json_str, strict=False)
-            except Exception:
-                try:
-                    clean_str = json_str.replace('\n', '\\n').replace('\r', '')
-                    ai_data = json.loads(clean_str, strict=False)
-                except Exception:
-                    pass
-
-        # If model returned pure text (normal friendly chat) or failed JSON, handle gracefully!
-        if not ai_data or not isinstance(ai_data, dict):
-            fallback_text = raw_response if raw_response else re.sub(r"<think>.*?</think>", "", full_response, flags=re.DOTALL).strip()
-            if not fallback_text:
-                fallback_text = f"Haanji *{user_name}*! Main sun raha hoon. Kahiye, sab kaisa chal raha hai? 😊"
-            ai_data = {
-                "action": "chat",
-                "chat_response": fallback_text
-            }
-
-        action = ai_data.get("action", "chat")
-
-        # Safety net: If AI mistakenly flagged action as 'chat' but an amount/expense is clearly present:
-        if action == "chat":
-            has_num = bool(re.search(r'\b\d+(?:\.\d+)?\b', normalized_text or spoken_text))
-            if has_num:
-                s_amt, s_desc = _extract_single_expense(normalized_text or spoken_text)
-                if s_amt and s_desc:
-                    action = "log_expenses"
-                    ai_data["action"] = "log_expenses"
-                    ai_data["expenses"] = [{
-                        "amount": float(s_amt),
-                        "category": _keyword_category_fallback(s_desc),
-                        "description": s_desc
-                    }]
-
-        # Save history back to session (using conversational text for natural context)
-        saved_assistant = ai_data.get("chat_response") if action == "chat" else (json_str or json.dumps(ai_data))
-        _append_wa_session_turn(normalized_text, saved_assistant)
-
-        if action == "log_expenses":
-            expenses_list = ai_data.get("expenses", [])
-            if not expenses_list:
-                return JsonResponse({"status": "error", "message": "Could not extract any expenses. Try: '500 petrol, 200 chai' ⛽"})
-
-            created_expenses = []
-            total_logged = 0
-
-            for exp_data in expenses_list:
-                amount_raw = exp_data.get("amount", 0)
-                if isinstance(amount_raw, str):
-                    amount_raw = re.sub(r'[^0-9.]', '', amount_raw)
-                amount = Decimal(str(amount_raw or 0))
-
-                if amount <= 0:
-                    continue
-
-                category = str(exp_data.get("category", "other")).strip().lower()
-                # if category not in VALID_CATEGORIES:
-                #     category = _keyword_category_fallback(str(exp_data.get("description", "")))
-
-                expense = Expense.objects.create(
-                    user=target_user,
-                    amount=amount,
-                    category=category,
-                    icon=CAT_ICONS.get(category, "📦"),
-                    date=today,
-                    description=str(exp_data.get("description", "")).strip()[:100],
-                    source="whatsapp" if incoming_phone else "voice",
-                )
-                created_expenses.append(expense)
-                total_logged += amount
-
-            if not created_expenses:
-                # Try fallback: look for any digit in spoken_text or normalized_text
-                digits = re.findall(r'\b\d+(?:\.\d+)?\b', normalized_text or spoken_text)
-                if digits:
-                    try:
-                        fallback_amt = Decimal(digits[0])
-                        if fallback_amt > 0:
-                            cat = _keyword_category_fallback(spoken_text)
-                            exp = Expense.objects.create(
-                                user=target_user,
-                                amount=fallback_amt,
-                                category=cat,
-                                date=today,
-                                description=spoken_text[:100],
-                            )
-                            created_expenses.append(exp)
-                            total_logged += fallback_amt
-                    except Exception:
-                        pass
-
-            if not created_expenses:
-                return JsonResponse({
-                    "status": "error", 
-                    "message": "Could not detect the expense amount. Please include the amount (e.g. '500 petrol' or '200 coffee'). 🎙️"
-                })
-
-            new_spent = float(spent) + float(total_logged)
-            new_rem = max(0, budget - new_spent)
-            
-            month_name = today.strftime("%B")
-            
-            if len(created_expenses) == 1:
-                expense = created_expenses[0]
-                icon = CAT_ICONS.get(expense.category, "📦")
-                msg_lines = [
-                    f"✅ *Hi {user_name}, Expense Logged Successfully!*",
-                    f"━━━━━━━━━━━━━━━━━━",
-                    f"{icon} *Amount:* ₹{expense.amount:,}",
-                    f"🏷️ *Category:* {expense.category.title()}",
-                    f"📝 *Note:* {expense.description or 'None'}",
-                    f"━━━━━━━━━━━━━━━━━━"
-                ]
-            else:
-                msg_lines = [
-                    f"✅ *Hi {user_name}, {len(created_expenses)} Expenses Logged!*",
-                    f"━━━━━━━━━━━━━━━━━━"
-                ]
-                for expense in created_expenses:
-                    icon = CAT_ICONS.get(expense.category, "📦")
-                    msg_lines.append(f"• {icon} {expense.category.title()}: ₹{expense.amount:,} ({expense.description or 'None'})")
-                msg_lines.append(f"━━━━━━━━━━━━━━━━━━")
-                msg_lines.append(f"💵 *Total Logged Just Now:* ₹{total_logged:,}")
-                msg_lines.append(f"━━━━━━━━━━━━━━━━━━")
-
-            msg_lines.extend([
-                f"💰 *Total Spent ({month_name}):* ₹{new_spent:,.0f}",
-                f"🎯 *Remaining Budget:* ₹{new_rem:,.0f}"
-            ])
-            
-            if new_rem == 0:
-                msg_lines.append("⚠️ *Warning:* You have exceeded your monthly budget! 🛑")
-
-            # 🔔 Smart Spending Alert (only run on the first expense or largest for now to avoid spam)
-            smart_alert = check_and_generate_alert(target_user, created_expenses[0])
-            if smart_alert:
-                msg_lines.append("")
-                msg_lines.append(smart_alert)
-
-            web_alerts = []
-            try:
-                from tracker.notification_engine import evaluate_expense_alerts
-                for ce in created_expenses:
-                    web_alerts.extend(evaluate_expense_alerts(target_user, ce))
-            except Exception:
-                pass
-                
-            update_user_gamification(target_user, today)
-            invalidate_user_caches(target_user)
-            final_message = "\n".join(msg_lines)
-
-            if provider_message_id and sender_id:
-                try:
-                    WhatsAppProcessedMessage.objects.update_or_create(
-                        provider_message_id=provider_message_id,
-                        sender_id=sender_id,
-                        defaults={'status': 'success', 'response_text': final_message}
-                    )
-                except Exception:
-                    pass
-            
-            return JsonResponse({
-                "status": "success",
-                "message": final_message,
-                "expense_id": created_expenses[0].pk,
-                "transcription": spoken_text,
-                "action": "log_expenses",
-                "alerts": web_alerts,
-                "expense": {
-                    "id": created_expenses[0].pk,
-                    "amount": float(total_logged),
-                    "category": created_expenses[0].category,
-                    "category_icon": CAT_ICONS.get(created_expenses[0].category, "📦"),
-                    "description": created_expenses[0].description or created_expenses[0].category.title(),
-                    "date": str(created_expenses[0].date),
-                    "total_spent_month": new_spent,
-                    "remaining_budget": new_rem,
-                }
-            })
-            
-        elif action == "save_note":
-            note_text = str(ai_data.get("note", "")).strip()
-            if not note_text:
-                note_text = spoken_text
-                
-            note = Note.objects.create(user=target_user, text=note_text)
-            return JsonResponse({
-                "status": "success",
-                "message": f"📝 *Note Saved Successfully!*\n\n\"{note_text[:50]}...\"\n\nYou can view all your notes in the Web App or Mobile App.",
-                "transcription": spoken_text,
-                "action": "save_note",
-            })
-            
-        elif action == "ask_clarification":
-            chat_response = ai_data.get("chat_response", "Should I add this to your expenses or save it to Notepad?")
-            final_msg = f"🤔 *Ek minute...*\n\n{chat_response}"
-            if provider_message_id and sender_id:
-                try:
-                    WhatsAppProcessedMessage.objects.update_or_create(
-                        provider_message_id=provider_message_id,
-                        sender_id=sender_id,
-                        defaults={'status': 'success', 'response_text': final_msg}
-                    )
-                except Exception:
-                    pass
-            return JsonResponse({
-                "status": "success",
-                "message": final_msg,
-                "transcription": spoken_text,
-                "action": "ask_clarification",
-            })
-            
-        else:
-            chat_response = ai_data.get("chat_response")
-            if not chat_response or not str(chat_response).strip():
-                chat_response = f"Hello *{user_name}*! How is your day going? Would you like to log an expense or check your budget? 😊"
-            
-            final_chat_msg = str(chat_response).strip()
-            if provider_message_id and sender_id:
-                try:
-                    WhatsAppProcessedMessage.objects.update_or_create(
-                        provider_message_id=provider_message_id,
-                        sender_id=sender_id,
-                        defaults={'status': 'success', 'response_text': final_chat_msg}
-                    )
-                except Exception:
-                    pass
-
-            return JsonResponse({
-                "status": "success",
-                "message": final_chat_msg,
-                "transcription": spoken_text,
-                "action": "chat",
-                "is_chat": True
-            })
+        sys_prompt = build_phase4_system_prompt(user_name, facts)
+        ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text)
+        if not ai_reply:
+            ai_reply = render_server_busy(lang)
+        append_session_turn(session, spoken_text, ai_reply)
+        _mark_idempotent(ai_reply)
+        return JsonResponse({
+            "status": "success",
+            "message": ai_reply,
+            "transcription": spoken_text,
+            "action": "chat",
+            "is_chat": True,
+        })
 
     except json.JSONDecodeError as e:
         logger.error("Voice expense JSON parse error: %s", e)

@@ -488,7 +488,7 @@ async function startBot(sessionName = null) {
 }
 
 async function handleIncomingMessage(sock, msg) {
-    if (!msg.message || msg.key.fromMe || !msg.key.remoteJid || msg.key.remoteJid.includes('@g.us') || msg.key.remoteJid === 'status@broadcast') {
+    if (!msg.message || msg.key.fromMe || !msg.key.remoteJid || msg.key.remoteJid.includes('@g.us') || msg.key.remoteJid === 'status@broadcast' || msg.key.remoteJid.includes('@newsletter')) {
         return;
     }
 
