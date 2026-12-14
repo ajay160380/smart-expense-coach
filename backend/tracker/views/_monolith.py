@@ -3252,7 +3252,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 "status": "success",
                 "message": greeting_reply,
                 "poll": {
-                    "question": "👆 Tap an option (no typing needed):",
+                    "question": "👆 Tap an option:",
                     "options": ["📊 Today Summary", "💰 Check Budget", "📝 Recent Expenses"],
                     "map": {
                         "📊 Today Summary": "today summary",

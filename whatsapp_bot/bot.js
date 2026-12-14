@@ -364,6 +364,10 @@ async function startBot(sessionName = null) {
             syncFullHistory: false,
             markOnlineOnConnect: false,
             generateHighQualityLinkPreview: false,
+            getMessage: async (key) => {
+                const entry = sentPolls.get(key?.id);
+                return entry?.msg?.message || undefined;
+            },
         });
         globalSock = sock;
 
