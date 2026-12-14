@@ -1,5 +1,5 @@
 require('dotenv').config({ path: '../.env' });
-const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion, fetchLatestBaileysVersion, Browsers, getAggregateVotesInPollMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const { Pool } = require('pg');
 const express = require('express');
@@ -245,6 +245,68 @@ async function safeReply(jid, text, quotedMsg = null) {
     }
 }
 
+// ── Helper: Interactive Tap-to-Respond WhatsApp Polls ──
+const sentPolls = new Map();
+
+function pruneSentPolls() {
+    const cutoff = Date.now() - 30 * 60 * 1000;
+    for (const [k, v] of sentPolls.entries()) {
+        if (v.createdAt < cutoff) sentPolls.delete(k);
+    }
+    while (sentPolls.size > 300) {
+        const firstKey = sentPolls.keys().next().value;
+        if (!firstKey) break;
+        sentPolls.delete(firstKey);
+    }
+}
+
+async function sendInteractivePoll(sock, remoteJid, pollSpec, meta = {}) {
+    const targetJid = normalizeJid(remoteJid) || remoteJid;
+    const sentPoll = await sock.sendMessage(targetJid, {
+        poll: {
+            name: String(pollSpec.question || 'Tap an option:'),
+            values: pollSpec.options.slice(0, 12).map(String),
+            selectableCount: 1,
+        }
+    });
+    if (sentPoll?.key?.id) {
+        pruneSentPolls();
+        sentPolls.set(sentPoll.key.id, {
+            msg: sentPoll,
+            remoteJid,
+            phone: meta.phone || '',
+            pushName: meta.pushName || 'Friend',
+            actionMap: pollSpec.map || {},
+            handled: false,
+            createdAt: Date.now(),
+        });
+    }
+}
+
+async function dispatchPollChoice(sock, remoteJid, phone, pushName, mappedText, msgId) {
+    try {
+        const data = await callDjangoApi('/api/voice-expense/', {
+            method: 'POST',
+            body: JSON.stringify({
+                phone,
+                text: mappedText,
+                name: pushName,
+                message_id: msgId,
+                sender_id: remoteJid || phone,
+            })
+        });
+        if (data.message && !data.silent) {
+            await safeReply(remoteJid, data.message);
+        }
+        if (data.poll && Array.isArray(data.poll.options) && data.poll.options.length >= 2) {
+            await sendInteractivePoll(sock, remoteJid, data.poll, { phone, pushName }).catch(() => {});
+        }
+    } catch (err) {
+        console.error('❌ Error processing poll choice:', err.message || err);
+        await safeReply(remoteJid, '⚠️ Server was temporarily busy, please try tapping again.').catch(() => {});
+    }
+}
+
 async function startBot(sessionName = null) {
     if (isConnecting) {
         console.log('⏳ Already connecting, skipping duplicate startBot call...');
@@ -372,6 +434,27 @@ async function startBot(sessionName = null) {
                 await handleIncomingMessage(sock, msg).catch(err => {
                     console.error('❌ Unhandled message handler error:', err.message);
                 });
+            }
+        });
+
+        sock.ev.on('messages.update', async (updates) => {
+            for (const { key, update } of (updates || [])) {
+                if (!update?.pollUpdates || !key?.id) continue;
+                const entry = sentPolls.get(key.id);
+                if (!entry || entry.handled) continue;
+                try {
+                    const votes = getAggregateVotesInPollMessage({
+                        message: entry.msg.message,
+                        pollUpdates: update.pollUpdates,
+                    });
+                    const chosen = (votes || []).find(v => Array.isArray(v.voters) && v.voters.length > 0);
+                    if (!chosen?.name) continue;
+                    entry.handled = true;
+                    const mappedText = entry.actionMap[chosen.name] || chosen.name;
+                    await dispatchPollChoice(sock, entry.remoteJid, entry.phone, entry.pushName, mappedText, `poll_${key.id}_${Date.now()}`);
+                } catch (pollErr) {
+                    console.error('⚠️ Poll vote handling error:', pollErr.message || pollErr);
+                }
             }
         });
     } catch (err) {
@@ -620,6 +703,12 @@ async function handleIncomingMessage(sock, msg) {
             });
         } else if (data.message && !data.silent) {
             await safeReply(remoteJid, data.message, msg);
+        }
+
+        if (data.poll && Array.isArray(data.poll.options) && data.poll.options.length >= 2) {
+            await sendInteractivePoll(sock, remoteJid, data.poll, { phone, pushName }).catch(err => {
+                console.warn('⚠️ Failed to send poll:', err.message || err);
+            });
         }
     } catch (err) {
         console.error('❌ Error processing message:', err.message || err);

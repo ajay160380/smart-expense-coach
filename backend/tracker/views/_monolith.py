@@ -3250,7 +3250,16 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     pass
             return JsonResponse({
                 "status": "success",
-                "message": greeting_reply
+                "message": greeting_reply,
+                "poll": {
+                    "question": "👆 Tap an option (no typing needed):",
+                    "options": ["📊 Today Summary", "💰 Check Budget", "📝 Recent Expenses"],
+                    "map": {
+                        "📊 Today Summary": "today summary",
+                        "💰 Check Budget": "budget",
+                        "📝 Recent Expenses": "recent expenses",
+                    },
+                },
             })
 
         # ── 2. HYPER-FAST SINGLE EXPENSE LOGGING (0.015s) ──
