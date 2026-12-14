@@ -3205,6 +3205,67 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             _mark_idempotent(reply_fb)
             return JsonResponse({"status": "success", "message": reply_fb})
 
+        if session.state == "AWAITING_CLARIFY_ITEM":
+            pending_clarify = cache.get(f"wa_pending_clarify_{target_user.id}")
+            session.state = "NORMAL"
+            session.save(update_fields=["state", "last_updated"])
+            cache.delete(f"wa_pending_clarify_{target_user.id}")
+            ans_clean = (spoken_text or "").strip()
+            ans_low = ans_clean.lower()
+            if ans_low in {"no", "nahi", "nhi", "cancel", "mat karo", "chhodo"}:
+                c_msg = "Thik hai, cancel kar diya gaya. 👍" if lang != "en" else "Cancelled. 👍"
+                _mark_idempotent(c_msg)
+                return JsonResponse({"status": "success", "message": c_msg})
+            # If user didn't include a new number and didn't send a command word, combine pending amount + item!
+            if (
+                pending_clarify
+                and ans_clean
+                and not re.search(r"\d", ans_clean)
+                and ans_low not in {"undo", "help", "menu", "budget", "summary", "hi", "hello"}
+                and len(ans_clean) <= 80
+            ):
+                p_amt = Decimal(str(pending_clarify["amount"]))
+                try:
+                    p_date = date.fromisoformat(pending_clarify["date"])
+                except Exception:
+                    p_date = today
+                p_cat = _keyword_category_fallback(ans_clean)
+                p_desc = ans_clean[:100]
+                exp_obj = Expense.objects.create(
+                    user=target_user,
+                    amount=p_amt,
+                    category=p_cat,
+                    icon=CAT_ICONS.get(p_cat, "📦"),
+                    date=p_date,
+                    description=p_desc,
+                    source="whatsapp" if incoming_phone else "voice",
+                )
+                update_user_gamification(target_user, today)
+                invalidate_user_caches(target_user)
+                new_facts = compute_user_facts(target_user, today, CAT_ICONS)
+                saved_msg = render_expense_saved(
+                    lang,
+                    user_name,
+                    [{
+                        "id": exp_obj.pk,
+                        "amount": float(exp_obj.amount),
+                        "category": exp_obj.category,
+                        "icon": CAT_ICONS.get(exp_obj.category, "📦"),
+                        "description": p_desc,
+                        "date": str(exp_obj.date),
+                    }],
+                    new_facts["today_spent"],
+                    new_facts,
+                )
+                append_session_turn(session, spoken_text, saved_msg)
+                _mark_idempotent(saved_msg)
+                return JsonResponse({
+                    "status": "success",
+                    "message": saved_msg,
+                    "expense_id": exp_obj.pk,
+                    "action": "log_expenses",
+                })
+
         if session.state == "AWAITING_UNDO_CONFIRM":
             ans = (spoken_text or "").strip().lower()
             pending_exp_id = cache.get(f"wa_pending_undo_{target_user.id}")
@@ -3259,6 +3320,14 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         # ── 2. Clarification (ambiguous or invalid amount) ──
         if route.intent == "UNCLEAR":
             bare_amt = route.items[0]["amount"] if route.items else None
+            if route.clarify_reason == "missing_item" and bare_amt and bare_amt > 0:
+                session.state = "AWAITING_CLARIFY_ITEM"
+                session.save(update_fields=["state", "last_updated"])
+                cache.set(
+                    f"wa_pending_clarify_{target_user.id}",
+                    {"amount": bare_amt, "date": str(route.date_info.get("target_date") or today)},
+                    timeout=300,
+                )
             clarify_msg = render_clarification(route.lang, route.clarify_reason or "unknown", bare_amt)
             _mark_idempotent(clarify_msg)
             return JsonResponse({"status": "success", "message": clarify_msg, "action": "ask_clarification", "intent": "UNCLEAR"})

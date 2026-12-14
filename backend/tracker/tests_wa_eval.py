@@ -112,3 +112,16 @@ class WhatsAppBotEvaluationAndIntegrationTests(TestCase):
         self.assertEqual(r_neg.status_code, 200)
         self.assertEqual(r_neg.json().get("intent"), "UNCLEAR")
         self.assertEqual(Expense.objects.filter(user=self.user).count(), 0)
+
+    def test_clarify_missing_item_remembers_amount_across_turn(self):
+        r1 = self._post_wa("10", msg_id="c1")
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r1.json().get("action"), "ask_clarification")
+        self.assertIn("10", r1.json().get("message", ""))
+
+        r2 = self._post_wa("Samosa", msg_id="c2")
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.json().get("action"), "log_expenses")
+        self.assertTrue(
+            Expense.objects.filter(user=self.user, amount=Decimal("10.00"), description="Samosa", is_deleted=False).exists()
+        )
