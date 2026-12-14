@@ -118,29 +118,37 @@ export default function DashboardScreen({ navigation, route }) {
   const [waLinkModalVisible, setWaLinkModalVisible] = useState(false);
   const [affordModalVisible, setAffordModalVisible] = useState(false);
 
-  // ── AUTO-POPUP FOR UNLINKED WHATSAPP BOT USERS ──
+  // ── AUTO-POPUP ONLY FOR NEW USERS WHO HAVE NOT LINKED OR SEEN IT YET ──
   useEffect(() => {
-    if (!tourModalVisible && stats) {
+    let cancelled = false;
+    const maybeShowWaLinkModal = async () => {
+      if (tourModalVisible || !stats) return;
       const isLinked = Boolean(stats?.whatsapp_linked || userProfile?.whatsapp_linked);
-      if (!isLinked) {
-        const timer = setTimeout(() => {
-          setWaLinkModalVisible(true);
+      if (isLinked) return;
+      try {
+        const pendingTour = await AsyncStorage.getItem('pending_onboarding_tour');
+        const isNewUserFlow = Boolean(route?.params?.showTour || route?.params?.isNewUser || pendingTour === 'true');
+        if (!isNewUserFlow) return;
+        const userId = await AsyncStorage.getItem('userId');
+        const seenKey = `wa_link_prompt_seen_${userId || 'anon'}`;
+        const alreadySeen = await AsyncStorage.getItem(seenKey);
+        if (alreadySeen === 'true' || cancelled) return;
+        setTimeout(() => {
+          if (!cancelled) setWaLinkModalVisible(true);
         }, 1200);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [tourModalVisible, stats?.whatsapp_linked, userProfile?.whatsapp_linked]);
+      } catch {}
+    };
+    maybeShowWaLinkModal();
+    return () => { cancelled = true; };
+  }, [tourModalVisible, stats?.whatsapp_linked, userProfile?.whatsapp_linked, route?.params?.showTour, route?.params?.isNewUser]);
 
-  // ── ONBOARDING TOUR AUTOMATIC LAUNCH FOR NEW USERS ──
+  // ── ONBOARDING TOUR AUTOMATIC LAUNCH FOR NEW USERS ONLY ──
   useEffect(() => {
     const checkAndShowTour = async () => {
       try {
-        const userId = await AsyncStorage.getItem('userId');
-        const userTourKey = getTourKeyForUser(userId);
         const pendingTour = await AsyncStorage.getItem('pending_onboarding_tour');
-        const hasSeenTour = await AsyncStorage.getItem(userTourKey);
 
-        if (pendingTour === 'true' || !hasSeenTour || route?.params?.showTour || route?.params?.isNewUser) {
+        if (pendingTour === 'true' || route?.params?.showTour || route?.params?.isNewUser) {
           await AsyncStorage.removeItem('pending_onboarding_tour');
           setTimeout(() => {
             setTourModalVisible(true);
@@ -2801,14 +2809,24 @@ export default function DashboardScreen({ navigation, route }) {
         </React.Suspense>
       )}
 
-      {/* 🤖 WhatsApp Bot Linking Modal (Auto pops up until linked) */}
+      {/* 🤖 WhatsApp Bot Linking Modal (Auto pops up once for new unlinked users only) */}
       <WhatsAppLinkModal
         visible={waLinkModalVisible}
-        onClose={() => setWaLinkModalVisible(false)}
+        onClose={async () => {
+          setWaLinkModalVisible(false);
+          try {
+            const userId = await AsyncStorage.getItem('userId');
+            await AsyncStorage.setItem(`wa_link_prompt_seen_${userId || 'anon'}`, 'true');
+          } catch {}
+        }}
         userPhone={userProfile?.phone_number || stats?.user_phone}
-        onLinkedSuccess={() => {
+        onLinkedSuccess={async () => {
           if (stats) setStats({ ...stats, whatsapp_linked: true });
           if (userProfile) setUserProfile({ ...userProfile, whatsapp_linked: true });
+          try {
+            const userId = await AsyncStorage.getItem('userId');
+            await AsyncStorage.setItem(`wa_link_prompt_seen_${userId || 'anon'}`, 'true');
+          } catch {}
         }}
       />
 

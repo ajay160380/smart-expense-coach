@@ -2938,6 +2938,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
         if profile:
             target_name = (profile.user.first_name or profile.user.username or "Dost").strip().title()
+            was_already_linked = bool(profile.whatsapp_linked and profile.whatsapp_number == incoming_phone)
             profile.whatsapp_number = incoming_phone
             profile.whatsapp_linked = True
             profile.whatsapp_link_token = None
@@ -2945,9 +2946,20 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             profile.save(update_fields=['whatsapp_number', 'whatsapp_linked', 'whatsapp_link_token', 'whatsapp_link_expires'])
             cache.delete(link_cache_key)
             from tracker.services.privacy import mask_phone
-            logger.info("WhatsApp linked via code for uid=%s with WA ID=%s", profile.user.id, mask_phone(incoming_phone))
+            logger.info("WhatsApp linked via code for uid=%s with WA ID=%s (already=%s)", profile.user.id, mask_phone(incoming_phone), was_already_linked)
             
             _set_cached_wa_user(incoming_phone, profile.user.id)
+
+            if was_already_linked:
+                return JsonResponse({
+                    "status": "success",
+                    "already_linked": True,
+                    "message": (
+                        f"✅ *Already Linked!*\n\n"
+                        f"Hi *{target_name}*, your WhatsApp is already linked to your Expense Tracker account.\n\n"
+                        f"You can directly send expenses like *'150 chai'* or *'today summary'* anytime! 🚀"
+                    )
+                })
 
             return JsonResponse({
                 "status": "success",
@@ -2974,16 +2986,36 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
             if profile:
                 target_name = (profile.user.first_name or profile.user.username or "Dost").strip().title()
-                profile.whatsapp_number = clean_incoming or incoming_phone
+                target_wa = clean_incoming or incoming_phone
+                was_already_linked = bool(
+                    profile.whatsapp_linked
+                    and profile.whatsapp_number
+                    and (
+                        profile.whatsapp_number == target_wa
+                        or (search_digits and str(profile.whatsapp_number).endswith(search_digits))
+                    )
+                )
+                profile.whatsapp_number = target_wa
                 profile.whatsapp_linked = True
                 profile.save(update_fields=['whatsapp_number', 'whatsapp_linked'])
                 cache.delete(link_cache_key)
                 from tracker.services.privacy import mask_phone
-                logger.info("WhatsApp 1-tap linked for uid=%s with WA ID=%s", profile.user.id, mask_phone(incoming_phone))
+                logger.info("WhatsApp 1-tap linked for uid=%s with WA ID=%s (already=%s)", profile.user.id, mask_phone(incoming_phone), was_already_linked)
 
                 _set_cached_wa_user(incoming_phone, profile.user.id)
                 if clean_incoming:
                     _set_cached_wa_user(clean_incoming, profile.user.id)
+
+                if was_already_linked:
+                    return JsonResponse({
+                        "status": "success",
+                        "already_linked": True,
+                        "message": (
+                            f"✅ *Already Linked!*\n\n"
+                            f"Hi *{target_name}*, your WhatsApp is already linked to your Expense Tracker account.\n\n"
+                            f"You can directly send expenses like *'150 chai'* or *'today summary'* anytime! 🚀"
+                        )
+                    })
 
                 return JsonResponse({
                     "status": "success",
