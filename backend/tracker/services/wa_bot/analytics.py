@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 from django.db.models import Sum
 
+from .persona import format_date_human, format_inr
+
 IST = ZoneInfo("Asia/Kolkata")
 
 
@@ -24,7 +26,8 @@ def compute_user_facts(user, today: date | None = None, cat_icons: dict | None =
     icons = cat_icons or {}
 
     profile = getattr(user, "profile", None)
-    budget = float(getattr(profile, "monthly_budget", 20000) or 20000)
+    raw_budget = getattr(profile, "monthly_budget", None)
+    budget = float(raw_budget) if raw_budget is not None else 20000.0
     first_day = today.replace(day=1)
     days_in_month = calendar.monthrange(today.year, today.month)[1]
     days_left = max(1, (days_in_month - today.day) + 1)
@@ -41,7 +44,7 @@ def compute_user_facts(user, today: date | None = None, cat_icons: dict | None =
         month_qs.values("category").annotate(total=Sum("amount")).order_by("-total")[:5]
     )
     top_categories = (
-        ", ".join(f"{r['category'].title()} ₹{float(r['total']):,.0f}" for r in cat_rows)
+        ", ".join(f"{r['category'].title()} {format_inr(float(r['total']), decimals=0)}" for r in cat_rows)
         if cat_rows
         else "None"
     )
@@ -52,7 +55,10 @@ def compute_user_facts(user, today: date | None = None, cat_icons: dict | None =
         .values_list("date", "category", "amount", "description")[:5]
     )
     recent_str = (
-        "; ".join(f"{dt}: ₹{float(amt):,.0f} {desc or cat}" for dt, cat, amt, desc in recent_rows)
+        "; ".join(
+            f"{format_date_human(dt)}: {format_inr(float(amt), decimals=0)} {desc or cat}"
+            for dt, cat, amt, desc in recent_rows
+        )
         if recent_rows
         else "None"
     )

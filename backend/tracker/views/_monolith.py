@@ -3136,6 +3136,7 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         render_safety_refusal,
         render_server_busy,
         render_rate_limited,
+        render_greeting,
     )
     from tracker.services.wa_bot.ai_chat import (
         build_phase4_system_prompt,
@@ -3285,7 +3286,11 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                     undo_msg = render_undo_done(lang, exp_amt, exp_desc, new_facts["remaining"])
                     _mark_idempotent(undo_msg)
                     return JsonResponse({"status": "success", "message": undo_msg, "action": "undo_done"})
-            cancel_msg = "Thik hai, delete cancel kar diya gaya. 👍" if lang != "en" else "Cancelled — nothing was deleted. 👍"
+            cancel_msg = (
+                "ठीक है, यह प्रविष्टि सुरक्षित है।"
+                if lang == "hi"
+                else ("Thik hai, delete cancel kar diya gaya." if lang == "hinglish" else "Cancelled — nothing was deleted.")
+            )
             _mark_idempotent(cancel_msg)
             return JsonResponse({"status": "success", "message": cancel_msg})
 
@@ -3384,10 +3389,17 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
         # ── 6. Budget Status / Safe-to-Spend ──
         if route.intent == "BUDGET_STATUS":
+            daily_info = calculate_daily_budget(target_user, today)
             b_msg = render_budget_status(route.lang, facts)
             _mark_idempotent(b_msg)
             append_session_turn(session, spoken_text, b_msg)
-            return JsonResponse({"status": "success", "message": b_msg, "intent": "BUDGET_STATUS"})
+            return JsonResponse({
+                "status": "success",
+                "message": b_msg,
+                "intent": "BUDGET_STATUS",
+                "action": "daily_budget",
+                "daily_budget": daily_info,
+            })
 
         # ── 7. Deterministic Expense Save (Single or Multi-item, atomic + idempotent) ──
         if route.intent == "ADD_EXPENSE" and route.items:
@@ -3474,14 +3486,26 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
             logger.info("wa_query uid=%s elapsed=%.3fs", target_user.id, time.time() - start_time_view)
             return JsonResponse({"status": "success", "message": q_msg, "intent": "QUERY_SPENDING"})
 
-        # ── 9. Greeting / Small Talk (fast deterministic greetings first) ──
+        # ── 9. Greeting / Small Talk (PaisaMitra calm tone, greet by name once per day) ──
         if route.intent == "SMALL_TALK":
-            greeting_reply = _get_smart_greeting_response(normalized_text, user_name, target_user, today, budget, spent)
-            if greeting_reply:
-                _mark_idempotent(greeting_reply)
+            low_greet = re.sub(r"[^\w\s]", " ", (spoken_text or "").lower()).strip()
+            greet_cache_key = f"wa_greeted_{target_user.id}_{today.isoformat()}"
+            is_first_today = not bool(cache.get(greet_cache_key))
+            if any(w in low_greet for w in ("bye", "goodbye", "tata", "see you", "cya", "alvida")):
+                g_reply = render_greeting(route.lang, user_name, is_first_today=False, kind="goodbye")
+                _mark_idempotent(g_reply)
+                return JsonResponse({"status": "success", "message": g_reply})
+            if any(w in low_greet for w in ("thanks", "thank you", "thx", "shukriya", "dhanyawad", "dhanyavaad", "thanku", "tq")):
+                g_reply = render_greeting(route.lang, user_name, is_first_today=False, kind="thanks")
+                _mark_idempotent(g_reply)
+                return JsonResponse({"status": "success", "message": g_reply})
+            if _get_smart_greeting_response(normalized_text, user_name, target_user, today, budget, spent):
+                cache.set(greet_cache_key, True, timeout=86400)
+                g_reply = render_greeting(route.lang, user_name, is_first_today=is_first_today, kind="hello")
+                _mark_idempotent(g_reply)
                 return JsonResponse({
                     "status": "success",
-                    "message": greeting_reply,
+                    "message": g_reply,
                     "poll": {
                         "question": "👆 Tap an option:",
                         "options": ["📊 Today Summary", "💰 Check Budget", "📝 Recent Expenses"],
@@ -3492,8 +3516,8 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                         },
                     },
                 })
-            sys_prompt = build_phase4_system_prompt(user_name, facts)
-            ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text)
+            sys_prompt = build_phase4_system_prompt(user_name, facts, lang=route.lang)
+            ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text, lang=route.lang)
             if not ai_reply:
                 ai_reply = render_server_busy(route.lang)
             append_session_turn(session, spoken_text, ai_reply)
@@ -4171,8 +4195,8 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
         # ──────────────────────────────────────────────────────────────────────
         # AI PATH (Phase 4 Prompt, temp=0.2, 8s timeout + 1 retry)
         # ──────────────────────────────────────────────────────────────────────
-        sys_prompt = build_phase4_system_prompt(user_name, facts)
-        ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text)
+        sys_prompt = build_phase4_system_prompt(user_name, facts, lang=lang)
+        ai_reply = generate_safe_chat_reply(_groq_client(), _get_groq_model(), sys_prompt, chat_history, spoken_text, lang=lang)
         if not ai_reply:
             ai_reply = render_server_busy(lang)
         append_session_turn(session, spoken_text, ai_reply)
