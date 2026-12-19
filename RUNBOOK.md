@@ -42,3 +42,7 @@ Always rotate in this exact order: **Create new -> Update Render -> Redeploy -> 
    - Update in Render -> Redeploy (note: invalidates web sessions/CSRF cookies; DRF API tokens remain valid).
 4. **`DATABASE_URL`**:
    - Rotate password/role in Neon -> update `DATABASE_URL` in Render + `NEON_DATABASE_URL` in GitHub Secrets -> Redeploy -> verify `/ready/`.
+
+## 6. Keep-Alive Monitoring (`/ready/`)
+- **Primary**: Google Apps Script time-driven trigger (`pingRender`, every 5 minutes) pinging `https://expense-coach-prxm.onrender.com/ready/` so the Render free tier stays warm.
+- **Secondary**: `.github/workflows/uptime-ping.yml` (`*/10 * * * *`), with optional Telegram downtime alerts when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set.
