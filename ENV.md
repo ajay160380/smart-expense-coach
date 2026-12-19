@@ -51,3 +51,5 @@
 | `NEON_DATABASE_URL` | Read-only/backup connection string for `daily-backup.yml` `pg_dump` | GitHub Repo Secrets |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token for `/ready/` downtime alerts | GitHub Repo Secrets |
 | `TELEGRAM_CHAT_ID` | Telegram chat ID for `/ready/` downtime alerts | GitHub Repo Secrets |
+
+> Note: `DATABASE_URL` (for `daily-backup.yml`) and `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (for `uptime-ping.yml`) are optional — workflows skip gracefully when unset.
