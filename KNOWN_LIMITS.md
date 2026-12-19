@@ -11,3 +11,4 @@
 | **Staging Environment (E4)** | Not set up | Medium | Single Render production service + Neon DB; separate staging service and EAS `staging` channel are deferred. |
 | **Hindi i18n (F2)** | Not set up | Low | UI strings are currently English-only (`i18n` translation layer deferred). |
 | **Render Free Tier Limits** | 512MB RAM / 1 worker × 4 threads | Medium | Handles ~100 daily active users cleanly, but simultaneous heavy bursts (AI/PDF) queue; upgrade to Render Starter (`WEB_CONCURRENCY=2`) when concurrent traffic grows. |
+| **Live WhatsApp Device Smoke Test** | Manual | Low | NLU routing (160 cases) and PaisaMitra tone/formatting (60 cases) are automated in CI; live Baileys WhatsApp session & voice-note end-to-end checks remain manual. |
