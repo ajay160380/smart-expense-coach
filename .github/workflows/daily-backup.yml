@@ -10,7 +10,6 @@ jobs:
   backup:
     name: Backup Production Database
     runs-on: ubuntu-latest
-    if: ${{ secrets.DATABASE_URL != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +34,10 @@ jobs:
           ADMIN_PUSH_SECRET: ci-backup-placeholder
           INTERNAL_BOT_SECRET: ci-backup-placeholder
         run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret not configured; skipping backup."
+            exit 0
+          fi
           mkdir -p backups
           cd backend
           python manage.py backup_db --output-dir ../backups
@@ -46,3 +49,4 @@ jobs:
           name: db-backup-${{ github.run_number }}
           path: backups/
           retention-days: 30
+          if-no-files-found: ignore
