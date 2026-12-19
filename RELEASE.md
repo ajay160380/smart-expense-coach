@@ -114,3 +114,12 @@ All web views, DRF API views, serializers, forms, and `PhoneAuthBackend` use `tr
 - **Lookup (`authenticate_identifier`)**: Single shared lookup for username, email, or phone across web login, `CustomAuthToken`, and `PhoneAuthBackend`. Handles `MultipleObjectsReturned` explicitly and logs exceptions.
 - **Registration**: `User`, `UserProfile`, and `OTPVerification` consumption run inside `transaction.atomic()` and return stable JSON error codes (`PHONE_EXISTS`, `EMAIL_EXISTS`, `OTP_INVALID`, `OTP_EXPIRED`, `RATE_LIMITED` with `retry_after`).
 - **Rate Limiting**: Uses `get_client_ip()` (`X-Forwarded-For` aware via `NUM_PROXIES`), backed by Redis (`REDIS_URL`) or Django DB cache—never `LocMemCache` or `@ratelimit(key='ip')`.
+
+---
+
+## 4. Pre-Release Verification (`Production Hardening CI`)
+
+Before publishing any OTA or APK release from `main`:
+1. Confirm GitHub Actions `Production Hardening CI` is green (`ruff` lint, Django test suite, 160-case WhatsApp NLU eval, and mobile smoke tests).
+2. Run `cd mobile_app && node scripts/check-ota-sdk-guard.js --channel production --runtime 58.1.0` before any `eas update`.
+3. Cold-start the exact built APK on an Android emulator and verify `adb logcat` has zero `FATAL` / `AndroidRuntime` crashes.
