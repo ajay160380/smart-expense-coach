@@ -1,0 +1,31 @@
+# Historical secrets from June-Oct 2026 commits (already removed from HEAD and rotated on Render/providers).
+# Any NEW leak in current or future commits will still fail Gitleaks.
+ca7f73b5d797d96320197c0f3f6bbea4b5328e72:backend/expense_project/settings.py:generic-api-key:52
+49dfc805408edd4549aec5e8a8730a4e5c2c9b72:whatsapp_bot/bot.js:generic-api-key:469
+49dfc805408edd4549aec5e8a8730a4e5c2c9b72:whatsapp_bot/bot.js:generic-api-key:482
+0c98ffce33ec8c1eaadaf89d6ba65fdb826ba3a7:backend/expense_project/settings.py:generic-api-key:55
+0c98ffce33ec8c1eaadaf89d6ba65fdb826ba3a7:whatsapp_bot/bot.js:generic-api-key:246
+0c98ffce33ec8c1eaadaf89d6ba65fdb826ba3a7:whatsapp_bot/bot.js:generic-api-key:482
+0c98ffce33ec8c1eaadaf89d6ba65fdb826ba3a7:whatsapp_bot/bot.js:generic-api-key:495
+ca7f73b5d797d96320197c0f3f6bbea4b5328e72:whatsapp_bot/bot.js:generic-api-key:241
+ca7f73b5d797d96320197c0f3f6bbea4b5328e72:whatsapp_bot/bot.js:generic-api-key:255
+ca7f73b5d797d96320197c0f3f6bbea4b5328e72:whatsapp_bot/bot.js:generic-api-key:469
+ca7f73b5d797d96320197c0f3f6bbea4b5328e72:whatsapp_bot/bot.js:generic-api-key:482
+c273a786b32a6b4a9325f0677c37138b3f67aa0f:whatsapp_bot/bot.js:generic-api-key:228
+6ebf78d0254a9ab0460c1f5c3ae54449efc06e86:test_confirm.py:generic-api-key:5
+9e70a11393103db1e88c580bd52ec1b0415b40f0:whatsapp_bot/bot.js:generic-api-key:228
+9e70a11393103db1e88c580bd52ec1b0415b40f0:whatsapp_bot/bot.js:generic-api-key:242
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:whatsapp_bot/bot.js:generic-api-key:238
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:whatsapp_bot/bot.js:generic-api-key:415
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:whatsapp_bot/bot.js:generic-api-key:428
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:whatsapp_bot/bot.js:generic-api-key:448
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:whatsapp_bot/bot.js:generic-api-key:461
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:backend/tracker/views.py:generic-api-key:3265
+0c0c72283a122a61477cdb6780e4c4a69177b6ec:backend/tracker/views.py:generic-api-key:3292
+bb2bddaddf970c3e072520fcd7ed01ce32c664b1:whatsapp_bot/bot.js:generic-api-key:278
+bb2bddaddf970c3e072520fcd7ed01ce32c664b1:whatsapp_bot/bot.js:generic-api-key:301
+8bbd80062573a7cff6e9567ad0f9f2c7a00c278d:whatsapp_bot/bot.js:generic-api-key:348
+18fbfe5a153cce9b7fc54dfde2bdaeea02ce370f:whatsapp_bot/bot.js:generic-api-key:410
+da29ee623df18786f35d5243e0832107509faf51:mobile_app/src/reticle-dev.js:generic-api-key:3
+da29ee623df18786f35d5243e0832107509faf51:mobile_app/src/reticle-dev.js:generic-api-key:15
+b61ae9b7135729cf4d177e32b895061a150ebc85:tracker/views.py:generic-api-key:2374

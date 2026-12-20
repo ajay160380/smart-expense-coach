@@ -12,3 +12,4 @@
 | **Hindi i18n (F2)** | Not set up | Low | UI strings are currently English-only (`i18n` translation layer deferred). |
 | **Render Free Tier Limits** | 512MB RAM / 1 worker × 4 threads | Medium | Handles ~100 daily active users cleanly, but simultaneous heavy bursts (AI/PDF) queue; upgrade to Render Starter (`WEB_CONCURRENCY=2`) when concurrent traffic grows. |
 | **Live WhatsApp Device Smoke Test** | Manual | Low | NLU routing (160 cases) and PaisaMitra tone/formatting (60 cases) are automated in CI; live Baileys WhatsApp session & voice-note end-to-end checks remain manual. |
+| **Gitleaks Historical Fingerprints (`.gitleaksignore`)** | Rotated & ignored | Low | 29 historical findings from June–Oct 2026 commits (`paisamitra-...` fallbacks / old dev keys) were removed from `HEAD` and rotated; `.gitleaksignore` suppresses only those exact old commit fingerprints so scheduled full-history scans pass while new leaks still fail. |
