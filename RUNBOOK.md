@@ -25,10 +25,10 @@
 
 ## 4. Database Backup & Restore (Neon Postgres)
 Automated daily `pg_dump` runs via `.github/workflows/daily-backup.yml`. See [RESTORE.md](RESTORE.md) for the full restore drill. Quick steps:
-1. Download the latest `.sql.gz` artifact from GitHub Actions (`Daily DB Backup`).
+1. Download the latest `pg_YYYYMMDD_HHMMSS.dump` (or `backup_YYYYMMDD_HHMMSS.json.gz`) artifact from GitHub Actions (`Daily Database Backup`).
 2. Create a temporary Neon branch (or new database) to verify the dump before touching production:
    ```bash
-   gunzip -c backup.sql.gz | psql "$TARGET_NEON_DATABASE_URL"
+   pg_restore --clean --if-exists --no-owner --no-acl -d "$TARGET_NEON_DATABASE_URL" pg_YYYYMMDD_HHMMSS.dump
    ```
 3. Verify row counts (`auth_user`, `tracker_expense`, `tracker_userprofile`), then switch `DATABASE_URL` in Render if restoring production.
 

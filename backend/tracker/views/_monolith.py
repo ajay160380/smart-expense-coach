@@ -3217,12 +3217,24 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
                 c_msg = "Thik hai, cancel kar diya gaya. 👍" if lang != "en" else "Cancelled. 👍"
                 _mark_idempotent(c_msg)
                 return JsonResponse({"status": "success", "message": c_msg})
-            # If user didn't include a new number and didn't send a command word, combine pending amount + item!
+            # If user didn't include a new number and didn't send another intent/command, combine pending amount + item!
+            _clarify_route = (
+                route_message(ans_clean, today=today, category_fn=_keyword_category_fallback, llm_classifier=None)
+                if ans_clean
+                else None
+            )
+            _non_item_intents = {
+                "OUT_OF_SCOPE", "HELP", "QUERY_SPENDING", "BUDGET_STATUS",
+                "DELETE_OR_UNDO", "EXPORT_REPORT", "ACCOUNT_LINK", "APP_DOWNLOAD",
+                "TRIP_SPLIT", "SMALL_TALK",
+            }
             if (
                 pending_clarify
                 and ans_clean
                 and not re.search(r"\d", ans_clean)
                 and ans_low not in {"undo", "help", "menu", "budget", "summary", "hi", "hello"}
+                and (_clarify_route is None or _clarify_route.intent not in _non_item_intents)
+                and len(ans_clean.split()) <= 4
                 and len(ans_clean) <= 80
             ):
                 p_amt = Decimal(str(pending_clarify["amount"]))
