@@ -4232,6 +4232,9 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
 def _keyword_category_fallback(text: str) -> str:
     text_lower = text.lower()
+    for cat in CAT_KEYWORDS:
+        if re.search(rf"\b{re.escape(cat)}\b", text_lower):
+            return cat
     scores     = defaultdict(int)
     for cat, keywords in CAT_KEYWORDS.items():
         for kw in keywords:

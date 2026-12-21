@@ -82,24 +82,27 @@ class RouteResult:
 
 def _clean_item_desc(desc: str) -> str:
     s = (desc or "").strip(" .,!?:;-")
-    s = re.sub(
-        r"^(?:aaj|kal|parso|maine|mene|meine|humne|hamne|i\s+paid|i\s+spent|spent|paid|bought|got|add|log|save)\s+",
-        "",
-        s,
+    lead_re = re.compile(
+        r"^(?:aaj|kal|parso|maine|mene|meine|humne|hamne|i\s+paid|i\s+spent|spent|paid|bought|got|"
+        r"add|log|save|record|note|entry|kar\s*do|kr\s*do|krdo|kardo|karo|daal\s*do|dal\s*do|likh\s*do|"
+        r"categor(?:y|ies)|for|ka|kaa|ki|ke|ko|on|ke\s*liye|mein|me|pe|se|par|pr|of|or|aur|"
+        r"rs\.?|inr|rupees?|rupaye?|₹)\s+",
         flags=re.IGNORECASE,
     )
-    s = re.sub(r"^(?:for|ka|kaa|ki|ke|ko|on|ke\s*liye|mein|me|pe|se|par|of)\s+", "", s, flags=re.IGNORECASE)
-    for _ in range(3):
-        s = re.sub(
-            r"(?:^\s*|\s+)(?:de\s*diye|de\s*diya|de\s*di|diya|diye|kia|kiya|kare|kara|karo|hai|tha|the|thi|"
-            r"huye|hua|hue|pay\s*kiya|paid|spent|kharcha|kharche|kharch\s*ki[ye]*|kharch\s*hu[ey]+|liye|liya|mangwaya|"
-            r"lag\s*gaye|laga|rs\.?|inr|rupees?|rupaye?|₹)$",
-            "",
-            s,
-            flags=re.IGNORECASE,
-        )
-        s = re.sub(r"(?:^\s*|\s+)(?:for|ka|kaa|ki|ke|ko|on|ke\s*liye|mein|me|pe|se|par)$", "", s, flags=re.IGNORECASE)
-    s = re.sub(r"^(?:rs\.?|inr|rupees?|rupaye?|₹)\s*", "", s, flags=re.IGNORECASE)
+    trail_re = re.compile(
+        r"(?:^\s*|\s+)(?:add|de\s*diye|de\s*diya|de\s*di|diya|diye|kia|kiya|kare|kara|karo|"
+        r"kar\s*do|kr\s*do|krdo|kardo|daal\s*do|dal\s*do|likh\s*do|"
+        r"hai|tha|the|thi|huye|hua|hue|pay\s*kiya|paid|spent|kharcha|kharche|kharch\s*ki[ye]*|"
+        r"kharch\s*hu[ey]+|liye|liya|mangwaya|lag\s*gaye|laga|categor(?:y|ies)|"
+        r"for|ka|kaa|ki|ke|ko|on|ke\s*liye|mein|me|pe|se|par|pr|rs\.?|inr|rupees?|rupaye?|₹)$",
+        flags=re.IGNORECASE,
+    )
+    for _ in range(5):
+        prev = s
+        s = lead_re.sub("", s).strip(" .,!?:;-")
+        s = trail_re.sub("", s).strip(" .,!?:;-")
+        if s == prev:
+            break
     return s.strip(" .,!?:;-")
 
 

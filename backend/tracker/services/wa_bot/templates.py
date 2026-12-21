@@ -48,20 +48,29 @@ def render_expense_saved(
         amt_str = format_inr(it["amount"])
         cat = str(it["category"]).lower()
         desc = (it.get("description") or "").strip()
-        desc_part = f" - {desc}" if desc and desc.lower() != cat else ""
+        label_part = f"{cat} — {desc}" if desc and desc.lower() != cat else cat
         dt_str = format_date_human(it["date"])
 
         if lang == "hi":
             lines = [
-                f"✅ खर्च दर्ज हुआ: *{amt_str}* ({cat}{desc_part}), {dt_str}। आज का कुल: {today_str}। हटाने के लिए 'undo' लिखें।"
+                f"✅ खर्च दर्ज हुआ: *{amt_str}* ({label_part})",
+                f"• तारीख: {dt_str}",
+                f"• आज का कुल: {today_str}",
+                "हटाने के लिए 'undo' लिखें।",
             ]
         elif lang == "hinglish":
             lines = [
-                f"✅ Kharcha save hua: *{amt_str}* ({cat}{desc_part}), {dt_str}. Aaj ka total: {today_str}. Hatane ke liye 'undo' likhein."
+                f"✅ Kharcha save hua: *{amt_str}* ({label_part})",
+                f"• Date: {dt_str}",
+                f"• Aaj ka total: {today_str}",
+                "Hatane ke liye 'undo' likhein.",
             ]
         else:
             lines = [
-                f"✅ Expense recorded: *{amt_str}* for {cat}{desc_part} on {dt_str}. Today's total: {today_str}. Reply 'undo' to reverse."
+                f"✅ Expense recorded: *{amt_str}* ({label_part})",
+                f"• Date: {dt_str}",
+                f"• Today's total: {today_str}",
+                "Reply 'undo' to reverse.",
             ]
     else:
         total_now = format_inr(sum(float(i["amount"]) for i in items))
