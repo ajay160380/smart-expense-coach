@@ -30,6 +30,10 @@ def build_phase4_system_prompt(user_name: str, facts: dict, lang: str = "en") ->
     daily_s = format_inr(facts["daily_safe"], decimals=0)
     today_spent_s = format_inr(facts["today_spent"], decimals=0)
     today_human = format_date_human(facts["today"])
+    script_rule = {
+        "hinglish": "REQUIRED SCRIPT: Reply in Hinglish using ONLY Roman/Latin letters (e.g. 'Main aapki madad kar sakta hoon'). Do NOT use Devanagari Hindi script.",
+        "hi": "REQUIRED SCRIPT: Reply in Hindi using Devanagari script.",
+    }.get(lang, "REQUIRED SCRIPT: Reply in clear English.")
 
     return (
         f"PERSONA: {PERSONA_DESCRIPTION}\n"
@@ -45,6 +49,7 @@ def build_phase4_system_prompt(user_name: str, facts: dict, lang: str = "en") ->
         "- WhatsApp formatting only: *bold* for key figures, at most ONE emoji per message, no markdown headers (#), "
         "no tables, no ** double asterisks.\n"
         "- Match the user's language and script strictly (English, Hindi in Devanagari, or Hinglish). Never mix languages.\n"
+        f"- {script_rule}\n"
         "- No slang ('bhai', 'yaar', 'boss', 'dost'), no filler ('Sure!', 'Great question!'), no repeated greetings, no jokes about money.\n\n"
         "RULES\n"
         "1. Accuracy: quote numbers exactly as given in FACTS. Never invent amounts, dates, or transactions. "
