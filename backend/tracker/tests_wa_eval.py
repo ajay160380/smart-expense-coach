@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 from decimal import Decimal
-from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
@@ -13,7 +12,7 @@ from django.utils import timezone
 
 import importlib.util
 from pathlib import Path
-from tracker.models import Expense, UserProfile, WhatsAppProcessedMessage
+from tracker.models import Expense, UserProfile
 from tracker.services.wa_bot.analytics import get_ist_today
 
 _EVAL_PATH = Path(__file__).resolve().parents[1] / "tests" / "whatsapp_eval" / "run_eval.py"
@@ -125,3 +124,13 @@ class WhatsAppBotEvaluationAndIntegrationTests(TestCase):
         self.assertTrue(
             Expense.objects.filter(user=self.user, amount=Decimal("10.00"), description="Samosa", is_deleted=False).exists()
         )
+
+    def test_hinglish_filler_stripping_and_category_match(self):
+        r = self._post_wa("10 add krdo or food pr", msg_id="fill_1")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json().get("action"), "log_expenses")
+        exp = Expense.objects.filter(user=self.user, amount=Decimal("10.00"), is_deleted=False).first()
+        self.assertIsNotNone(exp)
+        self.assertEqual(exp.category, "food")
+        self.assertEqual(exp.description.lower(), "food")
+        self.assertIn("• Date:", r.json().get("message", ""))
