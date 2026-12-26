@@ -15,7 +15,7 @@ import java.io.FileOutputStream
 import java.lang.ref.WeakReference
 
 /**
- * Native bridge that captures Android ACTION_SEND (image/* and text/plain) share intents
+ * Native bridge that captures Android ACTION_SEND (image and text/plain) share intents
  * from UPI/payment apps and forwards them safely to React Native JS.
  */
 class ShareIntentModule(reactContext: ReactApplicationContext) :
