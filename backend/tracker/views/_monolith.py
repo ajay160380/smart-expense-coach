@@ -2370,14 +2370,14 @@ def _prepare_vision_data_url(image_base64: str) -> str:
     elif img.mode == "L":
         img = img.convert("RGB")
 
-    max_dim = 1280
+    max_dim = 900
     if max(img.size) > max_dim:
         scale = max_dim / float(max(img.size))
-        resample_filter = getattr(getattr(Image, 'Resampling', Image), 'LANCZOS', 1)
+        resample_filter = getattr(getattr(Image, 'Resampling', Image), 'BILINEAR', 2)
         img = img.resize((int(img.size[0] * scale), int(img.size[1] * scale)), resample_filter)
 
     buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=88)
+    img.save(buf, format="JPEG", quality=76)
     b64_jpeg = base64.b64encode(buf.getvalue()).decode("ascii")
     return f"data:image/jpeg;base64,{b64_jpeg}"
 
@@ -2485,6 +2485,7 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
                 ],
                 temperature=0.1,
                 max_tokens=450,
+                timeout=8.0,
             )
             content = (v_resp.choices[0].message.content or "").strip()
         except Exception as e_vis:

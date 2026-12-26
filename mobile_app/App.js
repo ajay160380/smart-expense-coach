@@ -1091,21 +1091,31 @@ function RootThemedShell({
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
-      <Modal visible={Boolean(shareProcessing)} transparent animationType="fade">
-        <View style={{ flex: 1, backgroundColor: 'rgba(11,14,20,0.65)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24, alignItems: 'center', width: '82%', elevation: 10 }}>
-            <ActivityIndicator size="large" color="#2563EB" />
-            <Text style={{ marginTop: 14, fontSize: 16, fontWeight: '700', color: '#0F172A' }}>
-              Scanning Payment...
-            </Text>
-            <Text style={{ marginTop: 6, fontSize: 13, color: '#475569', textAlign: 'center' }}>
-              Detecting amount & merchant and feeding it into Expense Tracker.
-            </Text>
-          </View>
-        </View>
-      </Modal>
       {!isLoading && <OfflineBanner />}
       {!isLoading && <AppNavigatorContent isAuthenticated={isAuthenticated} />}
+      {Boolean(shareProcessing) && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 48,
+            alignSelf: 'center',
+            backgroundColor: '#0F172A',
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 999,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            elevation: 8,
+          }}
+        >
+          <ActivityIndicator size="small" color="#60A5FA" />
+          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+            Reading payment & auto-saving...
+          </Text>
+        </View>
+      )}
       {!isLoading && otaUpdateReady && (
         <TouchableOpacity
           activeOpacity={0.9}
