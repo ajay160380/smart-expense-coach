@@ -54,6 +54,7 @@ import OfflineBanner from './src/components/OfflineBanner';
 import RemoteGateModal from './src/components/RemoteGateModal';
 import NotificationPermissionModal from './src/components/NotificationPermissionModal';
 import ConsentPromptModal from './src/components/ConsentPromptModal';
+import { getInitialShare, subscribeToShareIntents, processSharedPayment } from './src/utils/shareIntent';
 import api from './src/api/config';
 
 let SplashScreen = null;
@@ -504,6 +505,9 @@ export default function App() {
     return 0;
   };
 
+  const [pendingShare, setPendingShare] = useState(null);
+  const [shareProcessing, setShareProcessing] = useState(false);
+
   const triggerBiometricUnlock = async () => {
     try {
       const hasHardware = await LocalAuthentication.hasHardwareAsync();
@@ -922,6 +926,50 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    getInitialShare().then((payload) => {
+      if (active && payload) setPendingShare(payload);
+    });
+    const unsubShare = subscribeToShareIntents((payload) => {
+      if (active && payload) setPendingShare(payload);
+    });
+    return () => {
+      active = false;
+      unsubShare?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingShare || isLoading || shareProcessing) return;
+    if (!isAuthenticated) {
+      if (!pendingShare._promptedAuth) {
+        setPendingShare((prev) => (prev ? { ...prev, _promptedAuth: true } : null));
+        showCustomAlert('Login Required', 'Please log in first — your shared payment will be auto-added right after login.');
+      }
+      return;
+    }
+
+    let cancelled = false;
+    setShareProcessing(true);
+    processSharedPayment(pendingShare)
+      .then((res) => {
+        if (cancelled) return;
+        setPendingShare(null);
+        showCustomAlert(
+          res.ok ? '✅ Payment Auto-Added!' : 'Could Not Read Payment',
+          res.message || (res.ok ? 'Expense saved successfully.' : 'Please try again or add manually.')
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setShareProcessing(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingShare, isLoading, isAuthenticated]);
+
   if (!isLoading && appLocked && !isBiometricUnlocked) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: '#0B0E14' }]}>
@@ -1015,6 +1063,7 @@ export default function App() {
                 .finally(() => setIsLoading(false));
             }}
             onSplashFinish={() => setShowSplash(false)}
+            shareProcessing={shareProcessing}
           />
         </ThemeProvider>
       </SafeAreaProvider>
@@ -1037,10 +1086,24 @@ function RootThemedShell({
   onAcceptConsent,
   onRetryAuth,
   onSplashFinish,
+  shareProcessing,
 }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
+      <Modal visible={Boolean(shareProcessing)} transparent animationType="fade">
+        <View style={{ flex: 1, backgroundColor: 'rgba(11,14,20,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: colors?.card || '#FFFFFF', borderRadius: 20, padding: 24, alignItems: 'center', width: '82%' }}>
+            <ActivityIndicator size="large" color="#2563EB" />
+            <Text style={{ marginTop: 14, fontSize: 16, fontWeight: '700', color: colors?.textPrimary || '#0F172A' }}>
+              Scanning Payment...
+            </Text>
+            <Text style={{ marginTop: 6, fontSize: 13, color: colors?.textSecondary || '#64748B', textAlign: 'center' }}>
+              Detecting amount & merchant and feeding it into Expense Tracker.
+            </Text>
+          </View>
+        </View>
+      </Modal>
       {!isLoading && <OfflineBanner />}
       {!isLoading && <AppNavigatorContent isAuthenticated={isAuthenticated} />}
       {!isLoading && otaUpdateReady && (

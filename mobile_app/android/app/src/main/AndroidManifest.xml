@@ -55,6 +55,16 @@
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="com.ajay160380.paisamitra"/>
       </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="image/*"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
+      </intent-filter>
     </activity>
     <receiver android:name=".widget.AddExpenseWidget" android:exported="false" android:label="Expense Tracker">
       <intent-filter>
