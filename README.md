@@ -206,7 +206,7 @@ chmod +x start.sh
 
 ## 📱 Mobile App Setup & Download
 
-- **Latest Android APK (v1.4.3, `versionCode 13`, SDK 58 / `58.1.0`):**
+- **Latest Android APK (v1.4.4, `versionCode 14`, SDK 58 / `58.2.0`):**
   - GitHub Release (recommended): `https://github.com/ajay160380/smart-expense-coach/releases/latest/download/ExpenseTracker.apk`
   - Web Download Page: `https://expense-coach-prxm.onrender.com/download-apk/`
   - Direct EAS Build Mirror: `https://expo.dev/artifacts/eas/6pkns82JS_YqhLDls3Lqd2cB5ExDhC1X0hjgggoBR4Y.apk`
