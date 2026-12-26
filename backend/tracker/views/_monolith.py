@@ -2490,14 +2490,20 @@ Respond ONLY with valid, raw JSON (no markdown formatting, no code fences):
         except Exception as e_vis:
             logger.warning("Groq Vision failed, falling back to OCR text LLM: %s", e_vis)
 
-    # 2. Fallback: Text LLM on OCR text
+    # 2. Fallback: Text LLM on OCR text (run Tesseract lazily only if Vision failed)
     if not content:
+        if not ocr_text and image_base64:
+            ocr_text = _extract_text_from_receipt_image(image_base64)
         try:
+            fallback_prompt = prompt.replace(
+                "--- DETECTED TEXT FROM IMAGE (OCR) ---\n\n--- END DETECTED TEXT ---",
+                f"--- DETECTED TEXT FROM IMAGE (OCR) ---\n{ocr_text}\n--- END DETECTED TEXT ---",
+            )
             resp = _groq_client().chat.completions.create(
                 model=_get_groq_model(),
                 messages=[
                     {"role": "system", "content": "You are a strict JSON data extractor. Output only valid JSON without backticks or markdown."},
-                    {"role": "user", "content": prompt}
+                    {"role": "user", "content": fallback_prompt}
                 ],
                 temperature=0.1,
                 max_tokens=400
@@ -3176,11 +3182,10 @@ def voice_expense(request: HttpRequest) -> JsonResponse:
 
     # ── AI Conversations & Expense Routing ────────────────────────────────────
     try:
-        # ── RECEIPT / BILL IMAGE OCR & PARSING ──
+        # ── RECEIPT / BILL IMAGE PARSING (Vision-first, OCR only on fallback for speed) ──
         if image_base64:
             logger.info("Processing receipt image for uid=%s", target_user.id)
-            ocr_text = _extract_text_from_receipt_image(image_base64)
-            result = _parse_receipt_and_save_expense(ocr_text, spoken_text, target_user, image_base64=image_base64)
+            result = _parse_receipt_and_save_expense("", spoken_text, target_user, image_base64=image_base64)
             if provider_message_id and sender_id and result.get("status") == "success":
                 _mark_idempotent(result["message"])
             return JsonResponse({"status": "success", "message": result["message"]})

@@ -70,8 +70,8 @@ export async function processSharedPayment(sharePayload) {
       } catch {}
 
       if (resp.status === 200 && data.status === 'success') {
+        DeviceEventEmitter.emit('EXPENSE_UPDATED', data);
         DeviceEventEmitter.emit('EXPENSE_ADDED', data);
-        DeviceEventEmitter.emit('REFRESH_EXPENSES');
         return { ok: true, message: data.message || 'Payment detected and added to your expenses.' };
       }
       return { ok: false, message: data.message || 'Could not detect payment details from this image.' };
@@ -89,8 +89,8 @@ export async function processSharedPayment(sharePayload) {
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.ok && data.status === 'success') {
+        DeviceEventEmitter.emit('EXPENSE_UPDATED', data);
         DeviceEventEmitter.emit('EXPENSE_ADDED', data);
-        DeviceEventEmitter.emit('REFRESH_EXPENSES');
         return { ok: true, message: data.message || 'Payment detected and added to your expenses.' };
       }
       return { ok: false, message: data.message || 'Could not detect payment details from this text.' };

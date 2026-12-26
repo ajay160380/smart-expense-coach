@@ -1092,13 +1092,13 @@ function RootThemedShell({
   return (
     <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
       <Modal visible={Boolean(shareProcessing)} transparent animationType="fade">
-        <View style={{ flex: 1, backgroundColor: 'rgba(11,14,20,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <View style={{ backgroundColor: colors?.card || '#FFFFFF', borderRadius: 20, padding: 24, alignItems: 'center', width: '82%' }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(11,14,20,0.65)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24, alignItems: 'center', width: '82%', elevation: 10 }}>
             <ActivityIndicator size="large" color="#2563EB" />
-            <Text style={{ marginTop: 14, fontSize: 16, fontWeight: '700', color: colors?.textPrimary || '#0F172A' }}>
+            <Text style={{ marginTop: 14, fontSize: 16, fontWeight: '700', color: '#0F172A' }}>
               Scanning Payment...
             </Text>
-            <Text style={{ marginTop: 6, fontSize: 13, color: colors?.textSecondary || '#64748B', textAlign: 'center' }}>
+            <Text style={{ marginTop: 6, fontSize: 13, color: '#475569', textAlign: 'center' }}>
               Detecting amount & merchant and feeding it into Expense Tracker.
             </Text>
           </View>
