@@ -43,8 +43,7 @@ export default function NotificationPermissionModal({
               style={styles.primaryBtn}
               onPress={onAllow}
               accessibilityRole="button"
-              accessibilityLabel="Allow notifications"
-            >
+              accessibilityLabel="Allow notifications" activeOpacity={0.75}>
               <Text style={styles.primaryText}>Enable Notifications</Text>
             </TouchableOpacity>
           )}
@@ -53,8 +52,7 @@ export default function NotificationPermissionModal({
             style={styles.secondaryBtn}
             onPress={onDismiss}
             accessibilityRole="button"
-            accessibilityLabel="Not now"
-          >
+            accessibilityLabel="Not now" activeOpacity={0.75}>
             <Text style={styles.secondaryText}>Not Now</Text>
           </TouchableOpacity>
         </View>
@@ -75,7 +73,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 350,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 22,
     alignItems: 'center',
     gap: 10,
@@ -105,7 +103,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     width: '100%',
     backgroundColor: '#2563EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 13,
     minHeight: 46,
     alignItems: 'center',

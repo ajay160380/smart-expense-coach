@@ -56,7 +56,7 @@ export function AddExpenseWidget({ stats = null }) {
         <FlexWidget
           style={{
             backgroundColor: '#FFFFFF',
-            borderRadius: 10,
+            borderRadius: 12,
             paddingHorizontal: 8,
             paddingVertical: 2,
           }}

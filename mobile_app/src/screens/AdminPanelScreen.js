@@ -16,6 +16,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Alert,
   RefreshControl,
 } from 'react-native';
@@ -167,7 +168,7 @@ export default function AdminPanelScreen({ navigation }) {
           </Text>
           <TouchableOpacity
             onPress={() => { setLoading(true); fetchUsers(); }}
-            style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
+            style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12 }}
           >
             <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Retry</Text>
           </TouchableOpacity>
@@ -178,6 +179,7 @@ export default function AdminPanelScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* ── Header ── */}
@@ -302,7 +304,7 @@ export default function AdminPanelScreen({ navigation }) {
                 clearButtonMode="while-editing"
               />
               {searchQuery.length > 0 && (
-                <TouchableOpacity onPress={() => setSearchQuery('')}>
+                <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.75}>
                   <Ionicons name="close-circle" size={18} color={colors.textMuted} />
                 </TouchableOpacity>
               )}
@@ -481,6 +483,7 @@ export default function AdminPanelScreen({ navigation }) {
 
         <View style={{ height: 100 }} />
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -536,7 +539,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   tabBtnActive: {
     shadowColor: '#000',
@@ -576,7 +579,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     marginBottom: 10,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   avatarCircle: {
     width: 42,
@@ -607,7 +610,7 @@ const styles = StyleSheet.create({
   },
   adminBadge: {
     backgroundColor: 'rgba(124, 58, 237, 0.15)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1,
     borderRadius: 6,
     marginLeft: 6,
@@ -632,7 +635,7 @@ const styles = StyleSheet.create({
   deleteBtn: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
@@ -642,7 +645,7 @@ const styles = StyleSheet.create({
   feedbackCard: {
     padding: 16,
     marginBottom: 10,
-    borderRadius: 14,
+    borderRadius: 16,
     borderLeftWidth: 4,
     borderLeftColor: '#7C3AED',
   },

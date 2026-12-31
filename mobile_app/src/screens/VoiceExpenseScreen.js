@@ -10,9 +10,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, 
   ActivityIndicator, StyleSheet, Dimensions, Platform, Alert, Animated, 
-  Easing, Pressable, StatusBar as RNStatusBar 
+  Easing, Pressable, StatusBar as RNStatusBar, KeyboardAvoidingView 
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
@@ -27,11 +27,11 @@ import { useTheme } from '../theme/ThemeContext';
 const { width } = Dimensions.get('window');
 
 const SAMPLE_PROMPTS = [
-  { icon: 'gas-station', text: '500 petrol' },
-  { icon: 'coffee', text: '200 coffee snacks' },
+  { icon: 'car-outline', text: '500 petrol' },
+  { icon: 'cafe-outline', text: '200 coffee snacks' },
   { icon: 'cart-outline', text: '1200 groceries' },
-  { icon: 'silverware-fork-knife', text: '450 food order' },
-  { icon: 'chart-pie', text: 'daily summary' },
+  { icon: 'restaurant-outline', text: '450 food order' },
+  { icon: 'pie-chart-outline', text: 'daily summary' },
 ];
 
 export function parseExpenseFromSpeech(text) {
@@ -465,6 +465,10 @@ export default function VoiceExpenseScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+      >
       <ScrollView 
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -547,8 +551,8 @@ export default function VoiceExpenseScreen({ navigation }) {
                 end={{ x: 1, y: 1 }}
                 style={styles.micGradient}
               >
-                <MaterialCommunityIcons 
-                  name={isRecording ? "microphone" : "microphone-outline"} 
+                <Ionicons 
+                  name={isRecording ? "mic" : "mic-outline"} 
                   size={54} 
                   color="#FFFFFF" 
                 />
@@ -693,7 +697,7 @@ export default function VoiceExpenseScreen({ navigation }) {
                   onPress={() => submitTextExpense(item.text)}
                   activeOpacity={0.7}
                 >
-                  <MaterialCommunityIcons name={item.icon} size={15} color={isDark ? colors.primary : '#2563EB'} />
+                  <Ionicons name={item.icon} size={15} color={isDark ? colors.primary : '#2563EB'} />
                   <Text style={[styles.sampleChipText, isDark && { color: colors.textPrimary }]}>"{item.text}"</Text>
                 </TouchableOpacity>
               ))}
@@ -701,6 +705,7 @@ export default function VoiceExpenseScreen({ navigation }) {
           </View>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -723,7 +728,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: '#F1F5F9',
   },
   headerCenter: { 
@@ -754,7 +759,7 @@ const styles = StyleSheet.create({
   },
   keyboardToggle: {
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: '#EFF6FF',
   },
 
@@ -854,7 +859,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#1E293B',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
     gap: 6,
@@ -887,7 +892,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     marginTop: 20,
   },
@@ -912,7 +917,7 @@ const styles = StyleSheet.create({
   expenseResultCard: {
     width: '100%',
     marginTop: 16,
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: '#86EFAC',
@@ -954,7 +959,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E2E8F0',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 20,
     gap: 6,
@@ -970,7 +975,7 @@ const styles = StyleSheet.create({
   },
   amountBadge: {
     backgroundColor: '#16A34A',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 12,
   },
@@ -981,7 +986,7 @@ const styles = StyleSheet.create({
   },
   detailBox: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 10,
     marginVertical: 8,
     borderWidth: 1,
@@ -1079,7 +1084,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#CBD5E1',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 4,
     marginTop: 18,

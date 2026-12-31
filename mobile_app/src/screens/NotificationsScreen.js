@@ -8,7 +8,7 @@ import {
   SectionList, DeviceEventEmitter, RefreshControl, Linking, LayoutAnimation, 
   UIManager, StatusBar as RNStatusBar 
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 
@@ -100,7 +100,7 @@ export default function NotificationsScreen({ navigation }) {
               Alert.alert('Test Notification Sent 🚀', 'Look at your phone top notification tray or lockscreen! A test smart reminder has been fired.');
               setTimeout(loadNotifications, 500);
             }}
-            style={[styles.clearBtn, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#ECFDF5', borderColor: isDark ? 'rgba(16, 185, 129, 0.5)' : '#A7F3D0', paddingHorizontal: 10 }]}
+            style={[styles.clearBtn, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#ECFDF5', borderColor: isDark ? 'rgba(16, 185, 129, 0.5)' : '#A7F3D0', paddingHorizontal: 12 }]}
             activeOpacity={0.7}
           >
             <Ionicons name="notifications" size={13} color="#10B981" style={{ marginRight: 4 }} />
@@ -147,7 +147,7 @@ export default function NotificationsScreen({ navigation }) {
               <Text style={{ fontSize: 18, fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A' }}>
                 Budget Alerts & Notifications
               </Text>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(false)}>
+              <TouchableOpacity onPress={() => setSettingsModalVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close-circle" size={24} color={isDark ? colors.textSecondary : '#94A3B8'} />
               </TouchableOpacity>
             </View>
@@ -186,13 +186,13 @@ export default function NotificationsScreen({ navigation }) {
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <TouchableOpacity
                     onPress={() => handleUpdateSetting('notification_tone', 'normal')}
-                    style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'normal' ? 'rgba(124, 111, 247, 0.15)' : 'transparent' }}
+                    style={{ flex: 1, paddingVertical: 8, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'normal' ? 'rgba(124, 111, 247, 0.15)' : 'transparent' }}
                   >
                     <Text style={{ fontSize: 14, fontWeight: '700', color: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.textSecondary : '#64748B') }}>Normal 😊</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => handleUpdateSetting('notification_tone', 'roast')}
-                    style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'roast' ? 'rgba(239, 68, 68, 0.15)' : 'transparent' }}
+                    style={{ flex: 1, paddingVertical: 8, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'roast' ? 'rgba(239, 68, 68, 0.15)' : 'transparent' }}
                   >
                     <Text style={{ fontSize: 14, fontWeight: '700', color: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.textSecondary : '#64748B') }}>Roast Mode 🔥</Text>
                   </TouchableOpacity>
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 107, 53, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(255, 107, 53, 0.25)',
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   iconBoxSmall: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#EDE9FE',
     justifyContent: 'center',
     alignItems: 'center',

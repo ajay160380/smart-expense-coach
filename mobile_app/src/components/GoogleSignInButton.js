@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
   View,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function GoogleSignInButton({
   onPress,
@@ -37,7 +37,7 @@ export default function GoogleSignInButton({
       ) : (
         <View style={styles.content}>
           <View style={styles.iconContainer}>
-            <MaterialCommunityIcons name="google" size={20} color="#EA4335" />
+            <Ionicons name="logo-google" size={20} color="#EA4335" />
           </View>
           <Text style={styles.text}>{title}</Text>
         </View>

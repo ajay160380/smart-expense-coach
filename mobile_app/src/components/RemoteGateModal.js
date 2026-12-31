@@ -37,8 +37,7 @@ export default function RemoteGateModal({ remoteConfig, onRetry }) {
             style={styles.primaryBtn}
             onPress={() => downloadAndInstallLatestApk(apkUrl)}
             accessibilityRole="button"
-            accessibilityLabel="Update App Now"
-          >
+            accessibilityLabel="Update App Now" activeOpacity={0.75}>
             <Ionicons name="download-outline" size={18} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>Update Now</Text>
           </TouchableOpacity>
@@ -48,8 +47,7 @@ export default function RemoteGateModal({ remoteConfig, onRetry }) {
           style={styles.secondaryBtn}
           onPress={onRetry}
           accessibilityRole="button"
-          accessibilityLabel="Check again"
-        >
+          accessibilityLabel="Check again" activeOpacity={0.75}>
           <Text style={styles.secondaryBtnText}>Check Again</Text>
         </TouchableOpacity>
       </View>
@@ -101,7 +99,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: '#2563EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 13,
     minHeight: 46,
     marginTop: 4,
@@ -115,7 +113,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 12,
     minHeight: 44,
     backgroundColor: '#F1F5F9',

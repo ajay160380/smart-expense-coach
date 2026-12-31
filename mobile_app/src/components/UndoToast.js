@@ -12,11 +12,10 @@ export default function UndoToast({ visible, message = 'Expense deleted', onUndo
           onPress={onUndo}
           style={styles.undoBtn}
           accessibilityRole="button"
-          accessibilityLabel="Undo delete"
-        >
+          accessibilityLabel="Undo delete" activeOpacity={0.75}>
           <Text style={styles.undoText}>UNDO</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={onDismiss} style={styles.closeBtn} accessibilityLabel="Dismiss">
+        <TouchableOpacity onPress={onDismiss} style={styles.closeBtn} accessibilityLabel="Dismiss" activeOpacity={0.75}>
           <Text style={styles.closeText}>✕</Text>
         </TouchableOpacity>
       </View>
@@ -36,8 +35,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#0F172A',
-    borderRadius: 14,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     elevation: 6,
     gap: 10,
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   undoBtn: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
     backgroundColor: '#2563EB',

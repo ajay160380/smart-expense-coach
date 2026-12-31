@@ -241,11 +241,11 @@ export default function SavingsGoalsScreen({ navigation }) {
               {/* Circular Progress Ring */}
               <View style={styles.ringContainer}>
                 <View style={styles.ringOuter}>
-                  <LinearGradient
-                    colors={THEME.gradNeon}
-                    style={[styles.ringFill, { transform: [{ rotate: `${(overallPercent / 100) * 360}deg` }] }]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
+                  <View
+                    style={[
+                      styles.ringFill,
+                      { backgroundColor: '#38BDF8', transform: [{ rotate: `${(overallPercent / 100) * 360}deg` }] },
+                    ]}
                   />
                   <View style={styles.ringInner}>
                     <Text style={styles.ringPercent}>{overallPercent}%</Text>
@@ -304,11 +304,11 @@ export default function SavingsGoalsScreen({ navigation }) {
 
                     {/* Progress Bar */}
                     <View style={[styles.progressBarBg, isDark && { backgroundColor: '#334155' }]}>
-                      <LinearGradient
-                        colors={pct >= 100 ? THEME.gradGreen : THEME.gradNeon}
-                        style={[styles.progressBarFill, { width: `${pct}%` }]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          { width: `${pct}%`, backgroundColor: pct >= 100 ? '#22C55E' : '#2563EB' },
+                        ]}
                       />
                     </View>
 
@@ -336,10 +336,10 @@ export default function SavingsGoalsScreen({ navigation }) {
                         style={styles.addMoneyBtn}
                         onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setShowAddMoney(goal.id); setAddMoneyAmount(''); }}
                       >
-                        <LinearGradient colors={THEME.gradPurple} style={styles.addMoneyGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+                        <View style={[styles.addMoneyGrad, { backgroundColor: '#2563EB' }]}>
                           <Ionicons name="wallet-outline" size={16} color="#fff" />
                           <Text style={styles.addMoneyText}>Add Money</Text>
-                        </LinearGradient>
+                        </View>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.deleteBtn, isDark && { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: 'rgba(239, 68, 68, 0.3)' }]}
@@ -361,7 +361,7 @@ export default function SavingsGoalsScreen({ navigation }) {
                           onChangeText={(v) => setAddMoneyAmount(sanitizeAmount(v))}
                           autoFocus
                         />
-                        <TouchableOpacity style={styles.moneyConfirm} onPress={() => handleAddMoney(goal.id)}>
+                        <TouchableOpacity style={styles.moneyConfirm} onPress={() => handleAddMoney(goal.id)} activeOpacity={0.75}>
                           <Ionicons name="checkmark" size={20} color="#fff" />
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.moneyCancel, isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border }]} onPress={() => setShowAddMoney(null)}>
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   addBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 24,
     backgroundColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   // ── Goal Card ──
   goalCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 18,
     marginBottom: 14,
     borderWidth: 1,
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   goalIconWrap: {
     width: 48,
     height: 48,
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: '#EDE9FE',
     justifyContent: 'center',
     alignItems: 'center',
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: '#F9FAFB',
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
     marginBottom: 8,
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 11,
-    borderRadius: 18,
+    borderRadius: 16,
     gap: 6,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 3 },
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
   deleteBtn: {
     width: 42,
     height: 42,
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: '#FEE2E2',
     justifyContent: 'center',
     alignItems: 'center',
@@ -908,7 +908,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: '#F3F4F6',
     justifyContent: 'center',
     alignItems: 'center',
@@ -926,7 +926,7 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#F9FAFB',
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 15,
     color: '#1F2937',
     fontSize: 14,

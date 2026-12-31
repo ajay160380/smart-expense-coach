@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, Easing, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking, AppState } from 'react-native';
-import { Ionicons, MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1198,7 +1198,7 @@ export default function DashboardScreen({ navigation, route }) {
                   <Text style={styles.heroSpentBudgetText}>
                     Limit: ₹{budget.toLocaleString('en-IN')}
                   </Text>
-                  <View style={{ marginLeft: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 5, paddingVertical: 1 }}>
+                  <View style={{ marginLeft: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 12, paddingHorizontal: 5, paddingVertical: 1 }}>
                     <Text style={{ fontSize: 12.5, color: '#FFFFFF', fontWeight: '800' }}>EDIT</Text>
                   </View>
                 </TouchableOpacity>
@@ -1268,18 +1268,13 @@ export default function DashboardScreen({ navigation, route }) {
                   activeOpacity={0.88}
                   style={styles.waModernActionTouch}
                 >
-                  <LinearGradient
-                    colors={['#10B981', '#059669']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.waModernActionGradient}
-                  >
+                  <View style={[styles.waModernActionGradient, { backgroundColor: '#059669' }]}>
                     <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
                     <Text style={styles.waModernActionText} numberOfLines={1} ellipsizeMode="tail">
                       {waFormattedPhone ? `Link WhatsApp (${waFormattedPhone})` : 'Connect WhatsApp Bot'}
                     </Text>
                     <Ionicons name="arrow-forward" size={15} color="#FFFFFF" style={{ marginLeft: 6 }} />
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               </Animated.View>
             )}
@@ -1290,14 +1285,9 @@ export default function DashboardScreen({ navigation, route }) {
                 {/* Header */}
                 <View style={styles.aiInsightHeader}>
                   <View style={styles.aiInsightTitleGroup}>
-                    <LinearGradient
-                      colors={['#F59E0B', '#EF4444']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.aiInsightIconGlow}
-                    >
+                    <View style={[styles.aiInsightIconGlow, { backgroundColor: '#F59E0B' }]}>
                       <Ionicons name="sparkles" size={13} color="#FFFFFF" />
-                    </LinearGradient>
+                    </View>
                     <Text style={[styles.aiInsightTitleText, isDark && { color: colors.textPrimary }]}>
                       AI Spending Insights
                     </Text>
@@ -1347,7 +1337,7 @@ export default function DashboardScreen({ navigation, route }) {
                           <Ionicons name={badgeIcon} size={15} color={badgeColor} />
                         </View>
 
-                        <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                        <View style={{ flex: 1, paddingHorizontal: 12 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
                             <View style={[styles.aiAlertPill, { backgroundColor: badgeBg }]}>
                               <Text style={[styles.aiAlertPillText, { color: badgeColor }]}>{badgeLabel}</Text>
@@ -1558,14 +1548,14 @@ export default function DashboardScreen({ navigation, route }) {
                     onPress={() => handleActionPress(item)}
                     activeOpacity={0.8}
                   >
-                    <LinearGradient
-                      colors={item.colors ? item.colors : ['#0F172A', '#1E293B']}
-                      style={styles.actionDockIconBox}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
+                    <View
+                      style={[
+                        styles.actionDockIconBox,
+                        { backgroundColor: item.colors?.[0] || '#1E293B' },
+                      ]}
                     >
                       <Ionicons name={item.icon} size={22} color="#FFFFFF" />
-                    </LinearGradient>
+                    </View>
                     <Text style={[styles.actionDockLabel, { color: isDark ? '#E2E8F0' : '#0F172A' }]} numberOfLines={1}>
                       {item.label}
                     </Text>
@@ -1817,7 +1807,7 @@ export default function DashboardScreen({ navigation, route }) {
                 >
                   <Text style={{ fontSize: 18, marginBottom: 4 }}>📅</Text>
                   <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Set Your Daily Budget</Text>
-                  <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { textAlign: 'center', marginTop: 3, marginBottom: 10 }]}>
+                  <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { marginTop: 3, marginBottom: 10 }]}>
                     Set your monthly budget or income to unlock daily spending limits.
                   </Text>
                   <View style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
@@ -2143,11 +2133,11 @@ export default function DashboardScreen({ navigation, route }) {
               }}
               activeOpacity={0.85}
             >
-              <LinearGradient
-                colors={isDark ? ['#1E1B4B', '#0F172A'] : ['#F5F3FF', '#EDE9FE']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.impulseGradient}
+              <View
+                style={[
+                  styles.impulseGradient,
+                  { backgroundColor: isDark ? '#1E1B4B' : '#F5F3FF' },
+                ]}
               >
                 <View style={styles.impulseIconBox}>
                   <Ionicons name="sparkles" size={20} color="#8B5CF6" />
@@ -2166,7 +2156,7 @@ export default function DashboardScreen({ navigation, route }) {
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={isDark ? '#818CF8' : '#6D28D9'} />
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
 
             {/* ── SECTION 6: BENTO QUICK TOOLS ── */}
@@ -2181,7 +2171,7 @@ export default function DashboardScreen({ navigation, route }) {
               >
                 <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(236, 72, 153, 0.2)' : '#FDF2F8' }]}>
-                    <MaterialCommunityIcons name="notebook-outline" size={18} color="#EC4899" />
+                    <Ionicons name="journal-outline" size={18} color="#EC4899" />
                   </View>
                   <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Notepad</Text>
                   <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Memos & lists</Text>
@@ -2318,7 +2308,7 @@ export default function DashboardScreen({ navigation, route }) {
             <View style={{
               width: '100%',
               backgroundColor: isDark ? colors.bgElevated : '#F8FAFC',
-              borderRadius: 18,
+              borderRadius: 16,
               padding: 16,
               borderWidth: 1.5,
               borderColor: isDark ? 'rgba(37, 99, 235, 0.4)' : 'rgba(37, 99, 235, 0.25)',
@@ -2347,7 +2337,7 @@ export default function DashboardScreen({ navigation, route }) {
               <View style={{
                 flex: 1,
                 backgroundColor: isDark ? colors.bgElevated : '#F8FAFC',
-                borderRadius: 14,
+                borderRadius: 16,
                 paddingHorizontal: 12,
                 paddingVertical: 10,
                 borderWidth: 1,
@@ -2369,7 +2359,7 @@ export default function DashboardScreen({ navigation, route }) {
               <View style={{
                 flex: 1,
                 backgroundColor: isDark ? colors.bgElevated : '#F8FAFC',
-                borderRadius: 14,
+                borderRadius: 16,
                 paddingHorizontal: 12,
                 paddingVertical: 10,
                 borderWidth: 1,
@@ -2541,8 +2531,7 @@ export default function DashboardScreen({ navigation, route }) {
               </Text>
               <TouchableOpacity
                 onPress={() => setShortcutFormVisible(false)}
-                style={styles.sheetCloseBtn}
-              >
+                style={styles.sheetCloseBtn} activeOpacity={0.75}>
                 <Ionicons name="close" size={20} color="#94A3B8" />
               </TouchableOpacity>
             </View>
@@ -2958,7 +2947,7 @@ const styles = StyleSheet.create({
   heroAvatarCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
@@ -2992,7 +2981,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
@@ -3093,7 +3082,7 @@ const styles = StyleSheet.create({
   },
   heroSubPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 5,
     borderRadius: 16,
     marginTop: 10,
@@ -3177,7 +3166,7 @@ const styles = StyleSheet.create({
   bentoBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   bentoBadgeText: {
     fontSize: 12.5,
@@ -3230,7 +3219,7 @@ const styles = StyleSheet.create({
   budgetHealthPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 3.5,
     borderRadius: 12,
     borderWidth: 1,
@@ -3352,9 +3341,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(99, 102, 241, 0.25)',
     borderWidth: 1,
     borderColor: 'rgba(168, 85, 247, 0.4)',
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 4.5,
-    borderRadius: 14,
+    borderRadius: 16,
     gap: 4,
   },
   lightInsightBadge: {
@@ -3395,7 +3384,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   forThePeriodText: {
     color: '#2563EB',
@@ -3406,7 +3395,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 12,
     borderWidth: 1,
@@ -3566,7 +3555,7 @@ const styles = StyleSheet.create({
   // ── White Card Box (0 8px 24px Shadow) ──
   whiteCardBox: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     borderColor: '#F1F3F9',
@@ -3658,7 +3647,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   aiUnifiedChatText: {
     color: '#2563EB',
@@ -3685,7 +3674,7 @@ const styles = StyleSheet.create({
   },
   toolBentoInner: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
     borderColor: '#F1F3F9',
@@ -3694,7 +3683,7 @@ const styles = StyleSheet.create({
   toolBentoIconBox: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
@@ -3732,7 +3721,7 @@ const styles = StyleSheet.create({
   forecastIconCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -3771,7 +3760,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 8,
     marginTop: 12,
@@ -3822,7 +3811,7 @@ const styles = StyleSheet.create({
   impulseIconBox: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(139, 92, 246, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -3834,7 +3823,7 @@ const styles = StyleSheet.create({
   },
   impulsePill: {
     backgroundColor: '#8B5CF6',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
@@ -3885,7 +3874,7 @@ const styles = StyleSheet.create({
   },
   exportPill: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 12,
     borderWidth: 1,
@@ -4004,7 +3993,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingVertical: 14,
@@ -4035,7 +4024,7 @@ const styles = StyleSheet.create({
   // ── Financial Pulse Card (Clean Light Executive Card) ──
   pulseLightCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     padding: 16,
@@ -4070,7 +4059,7 @@ const styles = StyleSheet.create({
   pulsePaceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 12,
     marginLeft: 10,
@@ -4171,9 +4160,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#EFF6FF',
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   quickCustomizeText: {
     color: '#2563EB',
@@ -4224,7 +4213,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     borderRadius: 16,
     paddingVertical: 9,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderWidth: 1.5,
     borderColor: '#BFDBFE',
     borderStyle: 'dashed',
@@ -4272,7 +4261,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(16, 185, 129, 0.2)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     marginLeft: 8,
@@ -4304,7 +4293,7 @@ const styles = StyleSheet.create({
   },
   actionDockCountBadge: {
     backgroundColor: 'rgba(129, 140, 248, 0.15)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1.5,
     borderRadius: 8,
     marginLeft: 6,
@@ -4403,7 +4392,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
@@ -4562,7 +4551,7 @@ const styles = StyleSheet.create({
   shortcutRowIcon: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -4591,7 +4580,7 @@ const styles = StyleSheet.create({
   shortcutActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -4637,7 +4626,7 @@ const styles = StyleSheet.create({
   iconChoice: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -4652,8 +4641,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingHorizontal: 16,
     paddingVertical: 11,
     color: '#FFFFFF',
     fontSize: 14.5,
@@ -4665,8 +4654,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingHorizontal: 16,
   },
   shortcutAmtPrefix: {
     color: '#06B6D4',
@@ -4801,7 +4790,7 @@ const styles = StyleSheet.create({
   widgetIconSquare: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -4817,7 +4806,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   widgetStatusBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
   },
@@ -4830,7 +4819,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginTop: 12,
@@ -4938,7 +4927,7 @@ const styles = StyleSheet.create({
   microSavePill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
@@ -4953,7 +4942,7 @@ const styles = StyleSheet.create({
   microSaveMoreBtn: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
@@ -4980,7 +4969,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#10B981',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
   },
@@ -4999,7 +4988,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
@@ -5019,7 +5008,7 @@ const styles = StyleSheet.create({
   },
   subRadarDueBadge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     marginTop: 2,
@@ -5054,7 +5043,7 @@ const styles = StyleSheet.create({
   // ── AI Spending Insights / Anomaly Card ──
   aiInsightCard: {
     backgroundColor: '#FFFBEB',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#FDE68A',
     padding: 14,
@@ -5099,9 +5088,9 @@ const styles = StyleSheet.create({
   },
   aiAlertCountBadge: {
     backgroundColor: '#FEF3C7',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   aiAlertCountText: {
     fontSize: 12,
@@ -5124,7 +5113,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
     borderColor: '#FEF3C7',
@@ -5142,7 +5131,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   aiAlertPill: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1.5,
     borderRadius: 6,
   },
@@ -5171,7 +5160,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: '100%',
     alignSelf: 'stretch',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     marginBottom: 16,
     shadowColor: '#10B981',
@@ -5199,7 +5188,7 @@ const styles = StyleSheet.create({
   waModernIconCircle: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#ECFDF5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -5216,7 +5205,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ECFDF5',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     gap: 3,
@@ -5247,7 +5236,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: '100%',
     alignSelf: 'stretch',
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   waModernActionGradient: {
@@ -5270,7 +5259,7 @@ const styles = StyleSheet.create({
   // ── Modern Widget Cards ──
   widgetCardModern: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     borderColor: '#F1F5F9',
@@ -5296,7 +5285,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginTop: 12,

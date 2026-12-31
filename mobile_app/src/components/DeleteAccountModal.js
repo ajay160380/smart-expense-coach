@@ -214,7 +214,7 @@ export default function DeleteAccountModal({
               style={{
                 flex: 1,
                 paddingVertical: 8,
-                borderRadius: 10,
+                borderRadius: 12,
                 alignItems: 'center',
                 backgroundColor: verifyMode === 'otp' ? 'rgba(220,38,38,0.12)' : (isDark ? '#0F172A' : '#F1F5F9'),
                 borderWidth: 1,
@@ -230,7 +230,7 @@ export default function DeleteAccountModal({
               style={{
                 flex: 1,
                 paddingVertical: 8,
-                borderRadius: 10,
+                borderRadius: 12,
                 alignItems: 'center',
                 backgroundColor: verifyMode === 'password' ? 'rgba(220,38,38,0.12)' : (isDark ? '#0F172A' : '#F1F5F9'),
                 borderWidth: 1,
@@ -251,7 +251,7 @@ export default function DeleteAccountModal({
                 style={{
                   paddingVertical: 9,
                   paddingHorizontal: 12,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   backgroundColor: isDark ? '#0F172A' : '#FEF2F2',
                   borderWidth: 1,
                   borderColor: 'rgba(220,38,38,0.35)',
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderColor: '#FCA5A5',
     borderWidth: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 8,
   },
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
     borderColor: '#E2E8F0',
     borderWidth: 1.5,
-    borderRadius: 14,
+    borderRadius: 16,
     height: 54,
     textAlign: 'center',
     fontSize: 18,
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   deleteButton: {
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
     marginBottom: 10,
     ...SHADOW.medium,

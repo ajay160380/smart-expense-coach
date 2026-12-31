@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { GlassCard, GradientButton, EmptyState } from '../components/SharedComponents';
@@ -158,7 +158,7 @@ export default function SubscriptionsScreen({ navigation }) {
           <Ionicons name="chevron-back" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, isDark && { color: colors.textPrimary }]}>📅 Subscriptions</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)}>
+        <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)} activeOpacity={0.75}>
           <Ionicons name="add" size={20} color="#fff" />
         </TouchableOpacity>
       </View>
@@ -301,12 +301,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.borderLight,
   },
   headerTitle: { flex: 1, color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginLeft: 4 },
-  addBtn: { backgroundColor: COLORS.primary, width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  addBtn: { backgroundColor: COLORS.primary, width: 36, height: 36, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
   scrollContent: { padding: 16, flexGrow: 1 },
 
   // ── Totals ──
   totalsCard: {
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 22,
     marginBottom: 16,
     shadowColor: '#000',
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   modalTitle: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold' },
   label: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6, marginTop: 14 },
-  input: { backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, color: COLORS.textPrimary, fontSize: 14, borderWidth: 1, borderColor: '#E5E7EB' },
+  input: { backgroundColor: '#F9FAFB', borderRadius: 16, padding: 14, color: COLORS.textPrimary, fontSize: 14, borderWidth: 1, borderColor: '#E5E7EB' },
   catChip: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#F3F4F6', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8,

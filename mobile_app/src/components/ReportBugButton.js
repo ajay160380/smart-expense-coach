@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Linking,
   Alert,
 } from 'react-native';
@@ -114,7 +115,10 @@ export default function ReportBugButton({
         animationType="fade"
         onRequestClose={closeModal}
       >
-        <View style={styles.overlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.overlay}
+        >
           <View style={styles.card}>
             {sentSuccess ? (
               <View style={styles.successWrap}>
@@ -129,7 +133,7 @@ export default function ReportBugButton({
                 <Text style={styles.successSub}>
                   Thanks for reporting. Your issue details have been sent to our support team on WhatsApp.
                 </Text>
-                <TouchableOpacity style={styles.doneBtn} onPress={closeModal}>
+                <TouchableOpacity style={styles.doneBtn} onPress={closeModal} activeOpacity={0.75}>
                   <Text style={styles.doneBtnText}>Done</Text>
                 </TouchableOpacity>
               </View>
@@ -140,7 +144,7 @@ export default function ReportBugButton({
                     <Ionicons name="bug" size={18} color="#EF4444" />
                     <Text style={styles.title}>Report {screen} Issue</Text>
                   </View>
-                  <TouchableOpacity onPress={closeModal}>
+                  <TouchableOpacity onPress={closeModal} activeOpacity={0.75}>
                     <Ionicons name="close" size={20} color="#64748B" />
                   </TouchableOpacity>
                 </View>
@@ -161,8 +165,7 @@ export default function ReportBugButton({
                       <TouchableOpacity
                         key={label}
                         onPress={() => setNote(active ? '' : label)}
-                        style={[styles.chip, active && styles.chipActive]}
-                      >
+                        style={[styles.chip, active && styles.chipActive]} activeOpacity={0.75}>
                         <Text style={[styles.chipText, active && styles.chipTextActive]}>
                           {label}
                         </Text>
@@ -208,7 +211,7 @@ export default function ReportBugButton({
               </>
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
     backgroundColor: 'rgba(239, 68, 68, 0.08)',
@@ -261,7 +264,7 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     backgroundColor: '#FEF2F2',
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 10,
     marginBottom: 10,
     borderWidth: 1,
@@ -284,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   chip: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
     backgroundColor: '#F1F5F9',
@@ -325,7 +328,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: '#F0FDF4',
     borderWidth: 1,
     borderColor: '#BBF7D0',
@@ -338,7 +341,7 @@ const styles = StyleSheet.create({
   sendBtn: {
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: '#EF4444',
     minWidth: 100,
     alignItems: 'center',
@@ -365,7 +368,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: '#DCFCE7',

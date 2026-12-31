@@ -89,7 +89,7 @@ export function WideExpenseWidget({ stats = null }) {
           <FlexWidget
             style={{
               backgroundColor: '#93C5FD',
-              borderRadius: 10,
+              borderRadius: 12,
               paddingHorizontal: 8,
               paddingVertical: 2,
               marginLeft: 8,
@@ -184,8 +184,8 @@ export function WideExpenseWidget({ stats = null }) {
           <FlexWidget
             style={{
               backgroundColor: '#2752B3',
-              borderRadius: 14,
-              paddingHorizontal: 10,
+              borderRadius: 16,
+              paddingHorizontal: 12,
               paddingVertical: 4,
               marginRight: 8,
             }}
@@ -204,8 +204,8 @@ export function WideExpenseWidget({ stats = null }) {
           <FlexWidget
             style={{
               backgroundColor: '#2752B3',
-              borderRadius: 14,
-              paddingHorizontal: 10,
+              borderRadius: 16,
+              paddingHorizontal: 12,
               paddingVertical: 4,
             }}
             clickAction="OPEN_ADD_EXPENSE"

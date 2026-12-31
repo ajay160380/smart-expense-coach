@@ -482,7 +482,7 @@ export default function AnalyticsScreen({ navigation }) {
           <View style={{ marginTop: 14 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <SectionHeader title="AI Habit Pattern Check" />
-              <TouchableOpacity onPress={fetchHabitWarning} disabled={habitLoading}>
+              <TouchableOpacity onPress={fetchHabitWarning} disabled={habitLoading} activeOpacity={0.75}>
                 <Text style={{ color: '#2563EB', fontWeight: '700', fontSize: 12.5 }}>
                   {habitLoading ? 'Analyzing...' : (habitWarning ? 'Refresh' : 'Check Habits ✨')}
                 </Text>
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 20,
     marginRight: 8,
     backgroundColor: '#FFFFFF',
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   },
   statCardHalf: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     ...SHADOW.md,
   },
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   },
   whiteCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     borderColor: '#F1F3F9',
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
   topDayIcon: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#EDE9FE',
     justifyContent: 'center',
     alignItems: 'center',
@@ -737,7 +737,7 @@ const styles = StyleSheet.create({
   // ── AI Report Card ──
   aiReportCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 18,
     borderWidth: 1,
     borderColor: '#EDE9FE',
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   // ── Burn Rate & Runway Styles ──
   burnCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   burnStatusBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
   },
@@ -802,7 +802,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginTop: 10,

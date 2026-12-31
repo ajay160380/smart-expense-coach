@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking, LayoutAnimation, UIManager, StatusBar as RNStatusBar } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 
@@ -345,15 +345,13 @@ export default function LoginScreen({ navigation }) {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <TouchableOpacity
                         onPress={() => setOtpSent(false)}
-                        disabled={loading}
-                      >
+                        disabled={loading} activeOpacity={0.75}>
                         <Text style={{ color: '#6B7280', fontSize: 14, fontWeight: '600' }}>← Change Input</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
                         onPress={handleSendLoginOTP}
-                        disabled={loading || resendTimer > 0}
-                      >
+                        disabled={loading || resendTimer > 0} activeOpacity={0.75}>
                         <Text style={{ color: resendTimer > 0 ? '#9CA3AF' : '#10B981', fontSize: 14, fontWeight: '700' }}>
                           {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
                         </Text>
@@ -435,13 +433,13 @@ export default function LoginScreen({ navigation }) {
                     secureTextEntry={!showPassword}
                     autoCapitalize="none"
                   />
-                  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
+                  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn} activeOpacity={0.75}>
                     <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#9CA3AF" />
                   </TouchableOpacity>
                 </View>
 
                 <View style={{alignItems: 'flex-end', marginTop: -4, marginBottom: 4}}>
-                  <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+                  <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} activeOpacity={0.75}>
                     <Text style={{color: '#FF6B35', fontSize: 14, fontWeight: '600'}}>Forgot Password?</Text>
                   </TouchableOpacity>
                 </View>
@@ -571,7 +569,7 @@ const styles = StyleSheet.create({
   throttleText: { color: COLORS.red, fontSize: 12.5, textAlign: 'center' },
   label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -6 },
   input: {
-    backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14,
+    backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 16,
     color: '#111827', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
@@ -581,7 +579,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
-  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 14, color: '#111827', fontSize: 14.5 },
+  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 16, color: '#111827', fontSize: 14.5 },
   eyeBtn: { padding: 10 },
   button: {
     height: 45, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
@@ -650,7 +648,7 @@ const styles = StyleSheet.create({
   },
   secureBadge: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     marginLeft: 6,

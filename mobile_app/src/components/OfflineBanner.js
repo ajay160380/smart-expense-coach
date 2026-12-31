@@ -25,8 +25,7 @@ export default function OfflineBanner() {
           onPress={retry}
           style={styles.retryBtn}
           accessibilityRole="button"
-          accessibilityLabel="Retry network connection"
-        >
+          accessibilityLabel="Retry network connection" activeOpacity={0.75}>
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -37,7 +36,7 @@ export default function OfflineBanner() {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#B45309',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 8,
     zIndex: 9990,
   },
@@ -54,9 +53,9 @@ const styles = StyleSheet.create({
   },
   retryBtn: {
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
     minHeight: 28,
     justifyContent: 'center',
   },

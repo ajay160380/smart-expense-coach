@@ -465,14 +465,9 @@ export default function AIChatScreen({ navigation }) {
           <Text style={[styles.senderLabel, { textAlign: 'right' }]}>You</Text>
           <View style={styles.userMsgRow}>
             <View style={styles.userBubbleContainer}>
-              <LinearGradient
-                colors={isDark ? ['#38BDF8', '#2563EB'] : ['#2563EB', '#1D4ED8']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.userBubbleGrad}
-              >
+              <View style={[styles.userBubbleGrad, { backgroundColor: '#2563EB' }]}>
                 <Text style={styles.userMsgText}>{item.text}</Text>
-              </LinearGradient>
+              </View>
             </View>
             <View style={[styles.userAvatarCircle, !isDark && styles.userAvatarCircleLight]}>
               {userAvatar ? (
@@ -500,14 +495,9 @@ export default function AIChatScreen({ navigation }) {
 
         <View style={styles.botMsgRow}>
           {/* Glowing Personal Bot Avatar Orb */}
-          <LinearGradient
-            colors={['#38BDF8', '#2563EB']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.aiAvatarOrb}
-          >
+          <View style={[styles.aiAvatarOrb, { backgroundColor: '#2563EB' }]}>
             <Ionicons name="sparkles" size={15} color="#FFFFFF" />
-          </LinearGradient>
+          </View>
 
           <View style={[styles.botCard, isDark ? styles.botCardDark : styles.botCardLight]}>
             <Text style={[styles.botMsgText, isDark ? { color: '#F8FAFC' } : { color: '#0F172A' }]}>
@@ -645,12 +635,9 @@ export default function AIChatScreen({ navigation }) {
                   onPress={() => sendMessage(card.prompt)}
                   activeOpacity={0.8}
                 >
-                  <LinearGradient
-                    colors={['rgba(56, 189, 248, 0.2)', 'rgba(37, 99, 235, 0.1)']}
-                    style={styles.promptCardIconBox}
-                  >
+                  <View style={[styles.promptCardIconBox, { backgroundColor: 'rgba(37, 99, 235, 0.14)' }]}>
                     <Ionicons name={card.icon} size={20} color="#38BDF8" />
-                  </LinearGradient>
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.promptCardTitle, isDark && { color: '#FFFFFF' }]}>
                       {card.title}
@@ -683,12 +670,9 @@ export default function AIChatScreen({ navigation }) {
         {/* ── Thinking Indicator ── */}
         {loading && (
           <View style={styles.thinkingContainer}>
-            <LinearGradient
-              colors={['#38BDF8', '#2563EB']}
-              style={styles.thinkingDot}
-            >
+            <View style={[styles.thinkingDot, { backgroundColor: '#2563EB' }]}>
               <ActivityIndicator size="small" color="#FFFFFF" />
-            </LinearGradient>
+            </View>
             <Text style={[styles.thinkingText, isDark && { color: '#94A3B8' }]}>
               Personal Bot is analyzing your finances...
             </Text>
@@ -726,14 +710,9 @@ export default function AIChatScreen({ navigation }) {
               ]}
               activeOpacity={0.8}
             >
-              <LinearGradient
-                colors={['#38BDF8', '#2563EB']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.sendCircleGradient}
-              >
+              <View style={[styles.sendCircleGradient, { backgroundColor: '#2563EB' }]}>
                 <Ionicons name="arrow-up" size={18} color="#FFFFFF" />
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </View>
         </View>
@@ -1015,7 +994,7 @@ const styles = StyleSheet.create({
   promptCardIconBox: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
@@ -1065,7 +1044,7 @@ const styles = StyleSheet.create({
   },
   userBubbleContainer: {
     flexShrink: 1,
-    borderRadius: 22,
+    borderRadius: 24,
     borderTopRightRadius: 4,
     overflow: 'hidden',
   },
@@ -1131,7 +1110,7 @@ const styles = StyleSheet.create({
   },
   botCard: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 24,
     borderTopLeftRadius: 4,
     padding: 16,
     borderWidth: 1,
@@ -1262,13 +1241,13 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   sendCircleBtn: {
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   sendCircleGradient: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1352,7 +1331,7 @@ const styles = StyleSheet.create({
   prismGradient: {
     width: 82,
     height: 82,
-    borderRadius: 22,
+    borderRadius: 24,
   },
   listeningStatusText: {
     color: '#38BDF8',

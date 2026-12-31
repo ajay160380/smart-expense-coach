@@ -207,14 +207,14 @@ const MoneySplashScreen = memo(({ ready = true, onFinish, onRetry }) => {
                     setStalled(false);
                     onRetry();
                   }}
-                  style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: '#2563EB' }}
+                  style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: '#2563EB' }}
                 >
                   <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Retry</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 onPress={finishSplash}
-                style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E2E8F0' }}
+                style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: '#E2E8F0' }}
               >
                 <Text style={{ color: '#0F172A', fontWeight: '700', fontSize: 14 }}>Continue</Text>
               </TouchableOpacity>
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   logoImage: {
     width: 88,
     height: 88,
-    borderRadius: 22,
+    borderRadius: 24,
   },
   brandTextBox: {
     alignItems: 'center',

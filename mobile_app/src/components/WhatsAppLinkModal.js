@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Linking,
   ActivityIndicator,
   Animated,
@@ -136,7 +137,10 @@ export default function WhatsAppLinkModal({
       animationType="none"
       onRequestClose={handleClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.overlay}
+      >
         <Animated.View
           style={[
             styles.card,
@@ -257,8 +261,7 @@ export default function WhatsAppLinkModal({
                   {phone.length === 10 && (
                     <TouchableOpacity
                       onPress={() => setIsEditingPhone(false)}
-                      style={styles.donePhoneBtn}
-                    >
+                      style={styles.donePhoneBtn} activeOpacity={0.75}>
                       <Ionicons name="checkmark" size={16} color="#FFFFFF" />
                     </TouchableOpacity>
                   )}
@@ -320,7 +323,7 @@ export default function WhatsAppLinkModal({
             </>
           )}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -390,7 +393,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ECFDF5',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 3.5,
     borderRadius: 20,
     borderWidth: 1,
@@ -509,7 +512,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E2E8F0',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 4,
   },
@@ -520,7 +523,7 @@ const styles = StyleSheet.create({
   },
   phoneInput: {
     flex: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
     fontWeight: '600',
@@ -541,7 +544,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 13,
     paddingHorizontal: 18,
-    borderRadius: 14,
+    borderRadius: 16,
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,

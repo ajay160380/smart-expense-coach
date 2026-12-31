@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   badge: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
     backgroundColor: '#EDE9FE',

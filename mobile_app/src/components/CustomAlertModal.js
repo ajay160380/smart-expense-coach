@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
   typeBadge: {
     paddingHorizontal: 12,
     paddingVertical: 3.5,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 10,
   },
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   primaryDestructiveBtn: {
     height: 48,
     backgroundColor: '#EF4444',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   primaryActionBtn: {
     height: 48,
     backgroundColor: '#7C3AED',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   primaryBtnTouch: {
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   primaryBtnGrad: {
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.25)',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',

@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking, Share } from 'react-native';
-import { Ionicons, MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
@@ -277,7 +277,7 @@ export default function ExpenseSplitScreen({ navigation }) {
           <Ionicons name="chevron-back" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, isDark && { color: colors.textPrimary }]}>📱 Expense Split</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setShowCreateModal(true)}>
+        <TouchableOpacity style={styles.addBtn} onPress={() => setShowCreateModal(true)} activeOpacity={0.75}>
           <Ionicons name="add" size={20} color="#fff" />
         </TouchableOpacity>
       </View>
@@ -299,11 +299,10 @@ export default function ExpenseSplitScreen({ navigation }) {
                 <TouchableOpacity
                   onPress={() => shareGroupLink(group)}
                   style={styles.headerShareBtn}
-                  accessibilityLabel="Share Trip Link"
-                >
+                  accessibilityLabel="Share Trip Link" activeOpacity={0.75}>
                   <Ionicons name="share-social-outline" size={19} color="#25D366" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => deleteGroup(group.id, group.name)}>
+                <TouchableOpacity onPress={() => deleteGroup(group.id, group.name)} activeOpacity={0.75}>
                   <Ionicons name="trash-outline" size={18} color={isDark ? colors.textMuted : COLORS.textMuted} />
                 </TouchableOpacity>
               </View>
@@ -341,8 +340,7 @@ export default function ExpenseSplitScreen({ navigation }) {
                       </View>
                       <TouchableOpacity
                         onPress={() => deleteExpense(group.id, exp.id, exp.description)}
-                        style={styles.expDeleteBtn}
-                      >
+                        style={styles.expDeleteBtn} activeOpacity={0.75}>
                         <Ionicons name="close-circle" size={20} color={COLORS.red || '#ef4444'} />
                       </TouchableOpacity>
                     </View>
@@ -402,7 +400,7 @@ export default function ExpenseSplitScreen({ navigation }) {
                   </View>
                 </View>
                 <View style={[styles.groupActions, { borderTopWidth: 0, paddingTop: 0 }]}>
-                  <TouchableOpacity style={styles.groupBtn} onPress={() => viewSummary(g.id)}>
+                  <TouchableOpacity style={styles.groupBtn} onPress={() => viewSummary(g.id)} activeOpacity={0.75}>
                     <Ionicons name="receipt-outline" size={16} color={COLORS.primary} />
                     <Text style={[styles.groupBtnText, { color: COLORS.primary }]}>View Summary</Text>
                   </TouchableOpacity>
@@ -424,7 +422,7 @@ export default function ExpenseSplitScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>👥 New Split Group</Text>
-              <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+              <TouchableOpacity onPress={() => setShowCreateModal(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textMuted : COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -432,7 +430,7 @@ export default function ExpenseSplitScreen({ navigation }) {
             <Text style={[styles.label, isDark && { color: colors.textSecondary }]}>GROUP NAME</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
               <TextInput style={[styles.input, { flex: 1, marginBottom: 0 }, isDark && { backgroundColor: colors.bgInput, color: colors.textPrimary, borderColor: colors.border }]} placeholder="e.g., Goa Trip" placeholderTextColor={isDark ? colors.textMuted : COLORS.textMuted} value={groupName} onChangeText={setGroupName} />
-              <TouchableOpacity onPress={handleGetEstimate} style={styles.aiEstimateBtn}>
+              <TouchableOpacity onPress={handleGetEstimate} style={styles.aiEstimateBtn} activeOpacity={0.75}>
                 {loadingEstimate ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.aiEstimateText}>✨ AI Estimate</Text>}
               </TouchableOpacity>
             </View>
@@ -448,13 +446,13 @@ export default function ExpenseSplitScreen({ navigation }) {
               <TextInput
                 key={idx}
                 style={[styles.input, { marginBottom: 8 }, isDark && { backgroundColor: colors.bgInput, color: colors.textPrimary, borderColor: colors.border }]}
-                placeholder={`Member ${idx + 1}`}
+                placeholder={idx === 0 ? 'Your name (e.g. Ajay)' : `Friend ${idx + 1} name`}
                 placeholderTextColor={isDark ? colors.textMuted : COLORS.textMuted}
                 value={m}
                 onChangeText={(v) => updateMember(idx, v)}
               />
             ))}
-            <TouchableOpacity onPress={addMemberField} style={styles.addMemberBtn}>
+            <TouchableOpacity onPress={addMemberField} style={styles.addMemberBtn} activeOpacity={0.75}>
               <Ionicons name="add" size={16} color={isDark ? colors.primary : COLORS.cyan} />
               <Text style={{ color: isDark ? colors.primary : COLORS.cyan, fontSize: 14, marginLeft: 4 }}>Add member</Text>
             </TouchableOpacity>
@@ -473,7 +471,7 @@ export default function ExpenseSplitScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>💸 Add Split Expense</Text>
-              <TouchableOpacity onPress={() => setShowExpenseModal(null)}>
+              <TouchableOpacity onPress={() => setShowExpenseModal(null)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textMuted : COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -520,7 +518,7 @@ export default function ExpenseSplitScreen({ navigation }) {
           <View style={[styles.modalContent, { maxHeight: '90%' }, isDark && { backgroundColor: colors.surface }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>📊 Split Summary</Text>
-              <TouchableOpacity onPress={() => setShowSummary(null)}>
+              <TouchableOpacity onPress={() => setShowSummary(null)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textMuted : COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -574,7 +572,7 @@ export default function ExpenseSplitScreen({ navigation }) {
                       onPress={() => shareOnWhatsApp(summaryData.whatsapp_message || `${summaryData.group_name} Link: ${summaryData.public_url}`)}
                       activeOpacity={0.8}
                     >
-                      <FontAwesome name="whatsapp" size={18} color="#fff" style={{ marginRight: 6 }} />
+                      <Ionicons name="logo-whatsapp" size={18} color="#fff" style={{ marginRight: 6 }} />
                       <Text style={styles.summaryShareText}>WhatsApp</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -611,7 +609,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.borderLight,
   },
   headerTitle: { flex: 1, color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginLeft: 4 },
-  addBtn: { backgroundColor: COLORS.primary, width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  addBtn: { backgroundColor: COLORS.primary, width: 36, height: 36, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
   scrollContent: { padding: 16, flexGrow: 1 },
 
   // ── Group Card ──
@@ -627,14 +625,14 @@ const styles = StyleSheet.create({
   splitStatValue: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginTop: 4 },
 
   memberChips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
-  memberChip: { backgroundColor: '#EDE9FE', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, marginRight: 6, marginBottom: 6 },
+  memberChip: { backgroundColor: '#EDE9FE', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5, marginRight: 6, marginBottom: 6 },
   memberChipText: { color: COLORS.primary, fontSize: 12, fontWeight: '600' },
 
   // ── Expense List ──
   expenseList: { marginBottom: 12, borderTopWidth: 1, borderTopColor: COLORS.borderLight, paddingTop: 10 },
   expenseRow: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#F9FAFB', borderRadius: 10,
+    backgroundColor: '#F9FAFB', borderRadius: 12,
     padding: 10, marginBottom: 4,
     borderWidth: 1, borderColor: '#F1F3F9',
   },
@@ -669,7 +667,7 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   modalTitle: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold' },
   label: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, color: COLORS.textPrimary, fontSize: 14, borderWidth: 1, borderColor: COLORS.border },
+  input: { backgroundColor: '#F9FAFB', borderRadius: 16, padding: 14, color: COLORS.textPrimary, fontSize: 14, borderWidth: 1, borderColor: COLORS.border },
   addMemberBtn: { flexDirection: 'row', alignItems: 'center', padding: 8 },
 
   // ── Paid By Chips ──
@@ -688,7 +686,7 @@ const styles = StyleSheet.create({
 
   // ── Summary ──
   summaryTotals: { flexDirection: 'row', marginBottom: 8 },
-  summaryTotalItem: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 14, padding: 16, marginHorizontal: 4 },
+  summaryTotalItem: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 16, padding: 16, marginHorizontal: 4 },
   summaryLabel: { color: COLORS.textMuted, fontSize: 12, fontWeight: 'bold' },
   summaryValue: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginTop: 4 },
 
@@ -720,7 +718,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#25D366',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 14,
   },
   summaryNativeBtn: {
@@ -729,7 +727,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.primary || '#7C3AED',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 14,
   },
   summaryShareText: {
@@ -740,7 +738,7 @@ const styles = StyleSheet.create({
 
   waShareBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: COLORS.whatsapp, borderRadius: 14, padding: 14, marginTop: 16, marginBottom: 20,
+    backgroundColor: COLORS.whatsapp, borderRadius: 16, padding: 14, marginTop: 16, marginBottom: 20,
   },
   waShareText: { color: '#fff', fontWeight: 'bold', fontSize: 14, marginLeft: 8 },
   

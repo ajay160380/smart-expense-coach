@@ -75,7 +75,7 @@ const TransactionRow = React.memo(function TransactionRow({
               style={{
                 marginLeft: 6,
                 backgroundColor: '#FEF3C7',
-                paddingHorizontal: 6,
+                paddingHorizontal: 8,
                 paddingVertical: 1,
                 borderRadius: 6,
               }}

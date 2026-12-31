@@ -259,12 +259,9 @@ export default function MoreFeaturesScreen({ navigation }) {
           activeOpacity={0.8}
           accessibilityLabel="Open User Profile"
         >
-          <LinearGradient
-            colors={['#2563EB', '#1D4ED8']}
-            style={styles.topProfileGrad}
-          >
+          <View style={[styles.topProfileGrad, { backgroundColor: '#2563EB' }]}>
             <Text style={styles.topProfileInitial}>{initialLetter}</Text>
-          </LinearGradient>
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -289,12 +286,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           }}
           activeOpacity={0.85}
         >
-          <LinearGradient
-            colors={['#4F7CFF', '#3B5BDB']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.profileBannerGrad}
-          >
+          <View style={[styles.profileBannerGrad, { backgroundColor: '#2563EB' }]}>
             <View style={styles.bannerAvatarBox}>
               <Text style={styles.bannerAvatarLetter}>{initialLetter}</Text>
             </View>
@@ -305,7 +297,7 @@ export default function MoreFeaturesScreen({ navigation }) {
             <View style={styles.bannerArrowBox}>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
             </View>
-          </LinearGradient>
+          </View>
         </TouchableOpacity>
 
         {/* ── UPDATE HIGHLIGHT BANNER (When new APK is available) ── */}
@@ -315,12 +307,7 @@ export default function MoreFeaturesScreen({ navigation }) {
             activeOpacity={0.88}
             onPress={() => downloadAndInstallLatestApk(updateInfo.apkUrl)}
           >
-            <LinearGradient
-              colors={['#10B981', '#059669']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.updateHighlightGrad}
-            >
+            <View style={[styles.updateHighlightGrad, { backgroundColor: '#059669' }]}>
               <View style={styles.updateIconCircle}>
                 <Ionicons name="cloud-download" size={20} color="#059669" />
               </View>
@@ -339,7 +326,7 @@ export default function MoreFeaturesScreen({ navigation }) {
                 <Text style={styles.updateInstallBtnText}>Install</Text>
                 <Ionicons name="arrow-down-circle" size={14} color="#FFFFFF" style={{ marginLeft: 4 }} />
               </View>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
         )}
 
@@ -498,18 +485,13 @@ export default function MoreFeaturesScreen({ navigation }) {
               onPress={handleLinkWhatsApp}
               activeOpacity={0.85}
             >
-              <LinearGradient
-                colors={['#25D366', '#128C7E']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.waActionGrad}
-              >
+              <View style={[styles.waActionGrad, { backgroundColor: '#128C7E' }]}>
                 <Ionicons name="flash" size={15} color="#FFFFFF" style={{ marginRight: 6 }} />
                 <Text style={styles.waActionBtnText}>
                   {userPhone ? `1-Tap Link (+${userPhone})` : '1-Tap Link WhatsApp'}
                 </Text>
                 <Ionicons name="arrow-forward" size={14} color="#FFFFFF" style={{ marginLeft: 6 }} />
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           ) : (
             <View style={styles.waActionRow}>
@@ -781,7 +763,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>Import Bank / UPI Statement</Text>
-              <TouchableOpacity onPress={() => setImportModalVisible(false)}>
+              <TouchableOpacity onPress={() => setImportModalVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -823,7 +805,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>Submit Feedback</Text>
-              <TouchableOpacity onPress={() => setFeedbackVisible(false)}>
+              <TouchableOpacity onPress={() => setFeedbackVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -868,7 +850,7 @@ export default function MoreFeaturesScreen({ navigation }) {
                 <Ionicons name="logo-whatsapp" size={20} color="#25D366" style={{ marginRight: 8 }} />
                 <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }]}>Link WhatsApp Bot</Text>
               </View>
-              <TouchableOpacity onPress={() => setPhoneModalVisible(false)}>
+              <TouchableOpacity onPress={() => setPhoneModalVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -1019,7 +1001,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   topProfileBtn: {
-    borderRadius: 22,
+    borderRadius: 24,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
@@ -1045,7 +1027,7 @@ const styles = StyleSheet.create({
 
   // ── Profile Banner ──
   profileBanner: {
-    borderRadius: 22,
+    borderRadius: 24,
     overflow: 'hidden',
     marginBottom: 20,
     shadowColor: '#000',
@@ -1062,7 +1044,7 @@ const styles = StyleSheet.create({
   bannerAvatarBox: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1087,7 +1069,7 @@ const styles = StyleSheet.create({
   bannerArrowBox: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1174,7 +1156,7 @@ const styles = StyleSheet.create({
   // ── WhatsApp Smart Card ──
   waCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     borderColor: '#F1F3F9',
@@ -1193,7 +1175,7 @@ const styles = StyleSheet.create({
   waIconBox: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1213,7 +1195,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
   },
   waDot: {
@@ -1235,7 +1217,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 9,
     paddingHorizontal: 12,
     marginBottom: 12,
@@ -1251,7 +1233,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   waActionBtn: {
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   waActionGrad: {
@@ -1294,7 +1276,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
     paddingVertical: 11,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 13,
   },
   waRelinkText: {
@@ -1306,9 +1288,9 @@ const styles = StyleSheet.create({
   // ── List Card ──
   listCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     paddingVertical: 4,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: '#F1F3F9',
     marginBottom: 22,
@@ -1344,7 +1326,7 @@ const styles = StyleSheet.create({
   listBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     marginRight: 4,
   },
@@ -1390,7 +1372,7 @@ const styles = StyleSheet.create({
   },
   feedbackInput: {
     backgroundColor: '#F9FAFB',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     color: '#1F2937',
     minHeight: 100,
@@ -1435,7 +1417,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 8,
     paddingVertical: 14,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#FECACA',
   },
@@ -1477,7 +1459,7 @@ const styles = StyleSheet.create({
   },
   updateVersionPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1,
     borderRadius: 8,
     marginLeft: 6,
@@ -1497,9 +1479,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.4)',
     marginLeft: 8,

@@ -128,10 +128,10 @@ export default function UpdateCheckModal({ visible, onClose, initialApkInfo = nu
             <View style={styles.actions}>
               {phase === 'ota_available' && (
                 <>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose}>
+                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose} activeOpacity={0.75}>
                     <Text style={styles.secondaryText}>Later</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.primaryBtn} onPress={handleInstallOta}>
+                  <TouchableOpacity style={styles.primaryBtn} onPress={handleInstallOta} activeOpacity={0.75}>
                     <Text style={styles.primaryText}>Update &amp; Restart</Text>
                   </TouchableOpacity>
                 </>
@@ -139,7 +139,7 @@ export default function UpdateCheckModal({ visible, onClose, initialApkInfo = nu
 
               {phase === 'apk_available' && (
                 <>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose}>
+                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose} activeOpacity={0.75}>
                     <Text style={styles.secondaryText}>Later</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -155,17 +155,17 @@ export default function UpdateCheckModal({ visible, onClose, initialApkInfo = nu
               )}
 
               {phase === 'up_to_date' && (
-                <TouchableOpacity style={styles.primaryBtn} onPress={onClose}>
+                <TouchableOpacity style={styles.primaryBtn} onPress={onClose} activeOpacity={0.75}>
                   <Text style={styles.primaryText}>OK</Text>
                 </TouchableOpacity>
               )}
 
               {phase === 'error' && (
                 <>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose}>
+                  <TouchableOpacity style={styles.secondaryBtn} onPress={onClose} activeOpacity={0.75}>
                     <Text style={styles.secondaryText}>Close</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.primaryBtn} onPress={runCheck}>
+                  <TouchableOpacity style={styles.primaryBtn} onPress={runCheck} activeOpacity={0.75}>
                     <Text style={styles.primaryText}>Retry</Text>
                   </TouchableOpacity>
                 </>
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 22,
     alignItems: 'center',
   },

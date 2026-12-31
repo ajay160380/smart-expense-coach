@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     paddingHorizontal: 16,
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     paddingHorizontal: 16,
@@ -602,9 +602,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   chip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: '#F1F5F9',
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   },
   simulateBtn: {
     marginTop: 20,
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   simulateGradient: {
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
   deltaCard: {
     marginTop: 14,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   aiCoachBox: {
     marginTop: 14,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     borderLeftWidth: 4,
     borderLeftColor: '#F59E0B',
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   primaryActionBtn: {
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   primaryActionGradient: {
@@ -820,7 +820,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#EFF6FF',
     borderWidth: 1,
     borderColor: '#BFDBFE',

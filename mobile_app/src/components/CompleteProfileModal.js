@@ -339,8 +339,7 @@ export default function CompleteProfileModal({
 
                     <TouchableOpacity
                       onPress={handleSendOTP}
-                      disabled={loading || resendTimer > 0}
-                    >
+                      disabled={loading || resendTimer > 0} activeOpacity={0.75}>
                       <Text style={[styles.resendText, resendTimer > 0 && { color: '#9CA3AF' }]}>
                         {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
                       </Text>
@@ -456,7 +455,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 20,
     borderWidth: 1,
@@ -484,7 +483,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F9FAFB',
     borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -500,7 +499,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 10,
     marginBottom: 14,
     borderWidth: 1,
@@ -526,7 +525,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#F9FAFB',
     borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 13,
     fontSize: 14,
     color: '#111827',
@@ -578,7 +577,7 @@ const styles = StyleSheet.create({
   },
   otpInput: {
     backgroundColor: '#F9FAFB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 14,
     fontSize: 28,
     fontWeight: '800',
@@ -606,7 +605,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#1A73E8',

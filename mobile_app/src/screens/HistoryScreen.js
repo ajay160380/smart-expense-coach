@@ -18,6 +18,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Alert,
   RefreshControl,
   DeviceEventEmitter,
@@ -239,6 +240,7 @@ export default function HistoryScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Top Header ── */}
@@ -454,7 +456,7 @@ export default function HistoryScreen({ navigation }) {
                             <View
                               style={{
                                 backgroundColor: '#FEF3C7',
-                                paddingHorizontal: 6,
+                                paddingHorizontal: 8,
                                 paddingVertical: 1,
                                 borderRadius: 6,
                               }}
@@ -513,6 +515,7 @@ export default function HistoryScreen({ navigation }) {
           }
         }}
       />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -606,8 +609,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingHorizontal: 16,
     height: 48,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -630,7 +633,7 @@ const styles = StyleSheet.create({
   filterChip: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     marginRight: 8,
     borderWidth: 1,
@@ -657,7 +660,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
     marginBottom: 14,
@@ -700,7 +703,7 @@ const styles = StyleSheet.create({
   // ── White Card Container ──
   whiteListCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: 4,
     borderWidth: 1,
@@ -719,7 +722,7 @@ const styles = StyleSheet.create({
   catSquareIcon: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },

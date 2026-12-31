@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Image, StyleSheet, Dimensions, Platform, Alert, Animated, FlatList, Modal, Switch, Pressable, Keyboard, SectionList, DeviceEventEmitter, RefreshControl, Linking, LayoutAnimation, UIManager, StatusBar as RNStatusBar } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 
@@ -258,7 +258,7 @@ export default function RegisterScreen({ navigation, route }) {
                   <Text style={styles.label}>EMAIL ADDRESS (OPTIONAL)</Text>
                   <TextInput
                     style={styles.input}
-                    placeholder="name@example.com (for verification)"
+                    placeholder="you@gmail.com (for verification)"
                     placeholderTextColor="#9CA3AF"
                     value={email}
                     onChangeText={setEmail}
@@ -278,7 +278,7 @@ export default function RegisterScreen({ navigation, route }) {
                       secureTextEntry={!showPassword}
                       autoCapitalize="none"
                     />
-                    <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
+                    <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn} activeOpacity={0.75}>
                       <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#9CA3AF" />
                     </TouchableOpacity>
                   </View>
@@ -332,11 +332,11 @@ export default function RegisterScreen({ navigation, route }) {
                     />
                     <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                       <Text style={{ fontSize: 12, color: '#6B7280' }}>I agree to the </Text>
-                      <TouchableOpacity onPress={() => navigation.navigate('Terms')}>
+                      <TouchableOpacity onPress={() => navigation.navigate('Terms')} activeOpacity={0.75}>
                         <Text style={{ fontSize: 12, color: '#FF6B35', fontWeight: '600' }}>Terms</Text>
                       </TouchableOpacity>
                       <Text style={{ fontSize: 12, color: '#6B7280' }}> &amp; </Text>
-                      <TouchableOpacity onPress={() => navigation.navigate('PrivacyPolicy')}>
+                      <TouchableOpacity onPress={() => navigation.navigate('PrivacyPolicy')} activeOpacity={0.75}>
                         <Text style={{ fontSize: 12, color: '#FF6B35', fontWeight: '600' }}>Privacy Policy</Text>
                       </TouchableOpacity>
                     </View>
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   formSection: { gap: 8 },
   label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
   input: {
-    backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14,
+    backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 16,
     color: '#111827', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
-  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 14, color: '#111827', fontSize: 14.5 },
+  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 16, color: '#111827', fontSize: 14.5 },
   eyeBtn: { padding: 10 },
   matchIcon: { padding: 10 },
   strengthRow: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },

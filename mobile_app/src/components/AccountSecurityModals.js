@@ -56,7 +56,7 @@ export function ChangePasswordModal({ visible, onClose, onForgotPassword, isDark
         <View style={[styles.sheet, isDark && { backgroundColor: colors.surface }]}>
           <View style={styles.header}>
             <Text style={[styles.title, isDark && { color: colors.textPrimary }]}>Change Password</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" activeOpacity={0.75}>
               <Ionicons name="close" size={22} color={isDark ? colors.textSecondary : '#64748B'} />
             </TouchableOpacity>
           </View>
@@ -185,7 +185,7 @@ export function ChangePhoneModal({ visible, onClose, onUpdated, isDark, colors }
             <Text style={[styles.title, isDark && { color: colors.textPrimary }]}>
               {step === 1 ? 'Change Mobile Number' : 'Verify New Number'}
             </Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" activeOpacity={0.75}>
               <Ionicons name="close" size={22} color={isDark ? colors.textSecondary : '#64748B'} />
             </TouchableOpacity>
           </View>
@@ -224,8 +224,7 @@ export function ChangePhoneModal({ visible, onClose, onUpdated, isDark, colors }
               <TouchableOpacity
                 style={styles.linkBtn}
                 disabled={loading || cooldown > 0}
-                onPress={sendOtp}
-              >
+                onPress={sendOtp} activeOpacity={0.75}>
                 <Text style={[styles.linkText, cooldown > 0 && { color: '#94A3B8' }]}>
                   {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
                 </Text>
@@ -297,7 +296,7 @@ export function ActiveSessionsModal({ visible, onClose, onLoggedOutAll, isDark, 
         <View style={[styles.sheet, { maxHeight: '80%' }, isDark && { backgroundColor: colors.surface }]}>
           <View style={styles.header}>
             <Text style={[styles.title, isDark && { color: colors.textPrimary }]}>Active Sessions</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" activeOpacity={0.75}>
               <Ionicons name="close" size={22} color={isDark ? colors.textSecondary : '#64748B'} />
             </TouchableOpacity>
           </View>
@@ -317,7 +316,7 @@ export function ActiveSessionsModal({ visible, onClose, onLoggedOutAll, isDark, 
                     </Text>
                   </View>
                   {!s.is_current && (
-                    <TouchableOpacity onPress={() => handleRevoke(s.id)} style={styles.revokeBtn}>
+                    <TouchableOpacity onPress={() => handleRevoke(s.id)} style={styles.revokeBtn} activeOpacity={0.75}>
                       <Text style={{ color: '#DC2626', fontSize: 12, fontWeight: '700' }}>Revoke</Text>
                     </TouchableOpacity>
                   )}
@@ -383,14 +382,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 14.5,
     color: '#0F172A',
   },
   primaryBtn: {
     backgroundColor: '#2563EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 14,
     minHeight: 48,
     alignItems: 'center',

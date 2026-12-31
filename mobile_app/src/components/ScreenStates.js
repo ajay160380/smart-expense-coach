@@ -94,8 +94,7 @@ export function ScreenErrorState({
           onPress={onRetry}
           style={styles.retryBtn}
           accessibilityRole="button"
-          accessibilityLabel={retryLabel}
-        >
+          accessibilityLabel={retryLabel} activeOpacity={0.75}>
           <Ionicons name="refresh" size={16} color="#FFFFFF" />
           <Text style={styles.retryBtnText}>{retryLabel}</Text>
         </TouchableOpacity>
@@ -124,7 +123,7 @@ const styles = StyleSheet.create({
   circle: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   lineLarge: {
     height: 24,

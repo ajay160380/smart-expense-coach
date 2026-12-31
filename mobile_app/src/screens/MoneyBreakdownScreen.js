@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   periodSelector: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 4,
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   periodTab: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
   },
   periodTabActive: {
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
     borderColor: '#F1F5F9',
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   pill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
   },

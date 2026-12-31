@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   proBadge: {
     backgroundColor: '#EFF6FF',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     marginLeft: 8,
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 9,
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     borderRadius: 12,
   },
   segmentTabActive: {
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
 
   /* Device Preview Card / Wallpaper Container */
   devicePreviewCard: {
-    borderRadius: 22,
+    borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
   squareWidgetGradient: {
     flex: 1,
     borderRadius: 26,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     justifyContent: 'space-between',
     borderWidth: 1,
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
   },
   widgetSafeBadge: {
     borderRadius: 8,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -888,7 +888,7 @@ const styles = StyleSheet.create({
   },
   wideSafeBadge: {
     borderRadius: 7,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 1.5,
     marginLeft: 8,
   },
@@ -964,7 +964,7 @@ const styles = StyleSheet.create({
   wideMicPill: {
     width: 36,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1000,7 +1000,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
     borderRadius: 12,
     paddingVertical: 8,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
@@ -1034,7 +1034,7 @@ const styles = StyleSheet.create({
   },
   helpContainer: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
     borderColor: '#E2E8F0',

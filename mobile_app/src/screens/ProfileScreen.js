@@ -931,7 +931,7 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: '#F8FAFC' }]}>Submit Feedback</Text>
-              <TouchableOpacity onPress={() => setFeedbackVisible(false)}>
+              <TouchableOpacity onPress={() => setFeedbackVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? '#F1F5F9' : '#1F2937'} />
               </TouchableOpacity>
             </View>
@@ -969,7 +969,7 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: '#F8FAFC' }]}>Edit Profile</Text>
-              <TouchableOpacity onPress={() => setEditProfileVisible(false)}>
+              <TouchableOpacity onPress={() => setEditProfileVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? '#F1F5F9' : '#1F2937'} />
               </TouchableOpacity>
             </View>
@@ -990,7 +990,7 @@ export default function ProfileScreen({ navigation }) {
                 onChangeText={setEditEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
-                placeholder="name@example.com"
+                placeholder="you@gmail.com"
                 placeholderTextColor={isDark ? '#64748B' : '#9CA3AF'}
               />
             </View>
@@ -1031,7 +1031,7 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, isDark && { color: '#F8FAFC' }]}>Verify Email OTP</Text>
-              <TouchableOpacity onPress={() => setVerifyModalVisible(false)}>
+              <TouchableOpacity onPress={() => setVerifyModalVisible(false)} activeOpacity={0.75}>
                 <Ionicons name="close" size={24} color={isDark ? '#F1F5F9' : '#1F2937'} />
               </TouchableOpacity>
             </View>
@@ -1227,7 +1227,7 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -1367,7 +1367,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 13,
     borderWidth: 1.2,
     borderColor: 'rgba(37, 211, 102, 0.25)',
@@ -1401,7 +1401,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   waStatusBadge: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 4.5,
     borderRadius: 9,
     marginLeft: 6,
@@ -1428,7 +1428,7 @@ const styles = StyleSheet.create({
   groupedCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 3,
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -1497,7 +1497,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
     paddingVertical: 14,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.2,
     borderColor: '#FEE2E2',
     shadowColor: '#EF4444',
@@ -1557,7 +1557,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   miniChipDark: {
     backgroundColor: '#131B2E',
@@ -1625,7 +1625,7 @@ const styles = StyleSheet.create({
   },
   feedbackInput: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     color: '#0F172A',
     minHeight: 90,

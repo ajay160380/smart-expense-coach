@@ -28,11 +28,11 @@ export default function ConsentPromptModal({ visible, onAccept, onViewPrivacy, o
           </Text>
 
           <View style={styles.linksRow}>
-            <TouchableOpacity onPress={onViewTerms} style={styles.linkBtn}>
+            <TouchableOpacity onPress={onViewTerms} style={styles.linkBtn} activeOpacity={0.75}>
               <Text style={styles.linkText}>Terms of Service</Text>
             </TouchableOpacity>
             <Text style={styles.dot}>•</Text>
-            <TouchableOpacity onPress={onViewPrivacy} style={styles.linkBtn}>
+            <TouchableOpacity onPress={onViewPrivacy} style={styles.linkBtn} activeOpacity={0.75}>
               <Text style={styles.linkText}>Privacy Policy</Text>
             </TouchableOpacity>
           </View>
@@ -42,8 +42,7 @@ export default function ConsentPromptModal({ visible, onAccept, onViewPrivacy, o
             onPress={handleAgree}
             disabled={saving}
             accessibilityRole="button"
-            accessibilityLabel="I agree and continue"
-          >
+            accessibilityLabel="I agree and continue" activeOpacity={0.75}>
             {saving ? (
               <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
@@ -68,7 +67,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 22,
     alignItems: 'center',
     gap: 10,
@@ -114,7 +113,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     width: '100%',
     backgroundColor: '#2563EB',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 13,
     minHeight: 46,
     alignItems: 'center',

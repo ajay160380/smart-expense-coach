@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
     justifyContent: 'space-between',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
   },
   iconContainerLeft: {
     justifyContent: 'center',
