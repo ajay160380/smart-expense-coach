@@ -802,11 +802,17 @@ export default function ProfileScreen({ navigation }) {
               isLast
             />
           </View>
-          <View style={{ marginTop: 10, alignItems: 'center' }}>
+          <View style={{ marginTop: 12 }}>
             <ReportBugButton
               context="profile_support"
               identifier={profile?.email || profile?.phone_number || profile?.username || ''}
               label="Report Bug / Contact Support"
+              style={{
+                width: '100%',
+                justifyContent: 'center',
+                paddingVertical: 12,
+                borderRadius: 12,
+              }}
             />
           </View>
         </View>
