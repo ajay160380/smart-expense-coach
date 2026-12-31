@@ -2445,3 +2445,23 @@ main {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ── 8-Grid, Layered Glass & Ambient Light Polish (2026-12-31) ── */
+body {
+    background-image:
+        radial-gradient(ellipse 65% 420px at 84% 6%, rgba(59, 130, 246, 0.18), transparent 65%),
+        radial-gradient(ellipse 55% 380px at 14% 78%, rgba(139, 92, 246, 0.13), transparent 65%);
+    background-attachment: fixed;
+}
+
+.bento-card,
+.feature-card,
+.glass-card,
+.pricing-card {
+    backdrop-filter: blur(18px) saturate(155%);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}

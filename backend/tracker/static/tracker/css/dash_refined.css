@@ -5364,3 +5364,56 @@ html[data-theme="dark"] .ref-kpi-row .ref-kpi-card:nth-of-type(4) {
         grid-template-columns: minmax(0, 1fr) !important;
     }
 }
+
+
+/* ==========================================================================
+   8-Grid, 4-Font-Size Hierarchy, Layered Glass & Ambient Light (2026-12-31)
+   ========================================================================== */
+body {
+    background-image:
+        radial-gradient(circle at 86% 8%, rgba(37, 99, 235, 0.13), transparent 44%),
+        radial-gradient(circle at 10% 88%, rgba(56, 189, 248, 0.11), transparent 44%);
+    background-attachment: fixed;
+}
+
+.card,
+.glass-card,
+.metric-card,
+.stat-card,
+.bento-card {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .bento-card {
+    background: rgba(17, 28, 54, 0.72);
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.kpi-value,
+.hero-amount,
+.balance-amount {
+    font-size: var(--fs-hero, 28px);
+    letter-spacing: -0.02em;
+}
+
+.section-title,
+.card-title {
+    font-size: var(--fs-title, 18px);
+}
+
+.kpi-label,
+.muted-label,
+.badge-pill {
+    font-size: var(--fs-caption, 12px);
+}
