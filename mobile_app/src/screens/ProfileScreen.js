@@ -654,11 +654,11 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
             <SettingsRow
               icon="notifications"
-              iconColor="#6366F1"
+              iconColor="#2563EB"
               title="Smart Spending Alerts"
               subtitle="Automated morning & night nudges"
               badge="Active"
-              badgeColor="#6366F1"
+              badgeColor="#2563EB"
               onPress={() => navigation.navigate('Notifications')}
             />
             <SettingsRow
@@ -672,7 +672,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="phone-portrait"
-              iconColor="#F59E0B"
+              iconColor="#2563EB"
               title="Magic Shake to Add"
               subtitle="Shake your phone to quickly log expense"
               badge={shakeLevel === 'disabled' || shakeLevel === 'off' ? 'Off' : getShakeText(shakeLevel)}
@@ -682,7 +682,7 @@ export default function ProfileScreen({ navigation }) {
             {Platform.OS === 'android' && (
               <SettingsRow
                 icon="grid"
-                iconColor="#A855F7"
+                iconColor="#2563EB"
                 title="Home Screen Widget"
                 subtitle="Live expense & balance glance on home screen"
                 onPress={() => {
@@ -706,7 +706,7 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
             <SettingsRow
               icon={isDark ? "moon" : "sunny"}
-              iconColor="#38BDF8"
+              iconColor="#2563EB"
               title="Theme & Appearance"
               subtitle={isDark ? "Dark theme active" : "Light theme active"}
               rightComponent={<ThemeToggle size="small" />}
@@ -723,14 +723,14 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="key-outline"
-              iconColor="#6366F1"
+              iconColor="#2563EB"
               title="Change Password"
               subtitle="Update your account password"
               onPress={() => setChangePwVisible(true)}
             />
             <SettingsRow
               icon="phone-portrait-outline"
-              iconColor="#0EA5E9"
+              iconColor="#2563EB"
               title="Active Sessions & Devices"
               subtitle="View signed-in devices or logout all"
               onPress={() => setSessionsVisible(true)}
@@ -758,7 +758,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="sparkles"
-              iconColor="#8B5CF6"
+              iconColor="#2563EB"
               title="Interactive Feature Tour"
               subtitle="Step-by-step walkthrough of features"
               onPress={() => {
@@ -770,7 +770,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="compass"
-              iconColor="#3B82F6"
+              iconColor="#2563EB"
               title="Welcome Onboarding Intro"
               subtitle="Replay 3D walkthrough & feature slides"
               onPress={() => {
@@ -779,14 +779,14 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="chatbubble-ellipses"
-              iconColor="#EC4899"
+              iconColor="#2563EB"
               title="Submit Feedback & Ideas"
               subtitle="Help us improve PaisaMitra"
               onPress={() => setFeedbackVisible(true)}
             />
             <SettingsRow
               icon="globe"
-              iconColor="#3B82F6"
+              iconColor="#2563EB"
               title="Web Dashboard"
               subtitle="expense-coach-prxm.onrender.com"
               onPress={() => openLink('https://expense-coach-prxm.onrender.com')}
@@ -830,7 +830,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="newspaper"
-              iconColor="#38BDF8"
+              iconColor="#2563EB"
               title="Terms of Service"
               subtitle="Terms of use & financial disclaimer"
               onPress={() => navigation.navigate('Terms')}
@@ -846,7 +846,7 @@ export default function ProfileScreen({ navigation }) {
             <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
               <SettingsRow
                 icon="key"
-                iconColor="#EAB308"
+                iconColor="#2563EB"
                 title="Admin Panel"
                 subtitle="Manage platform users & database"
                 onPress={() => navigation.navigate('AdminPanel')}
