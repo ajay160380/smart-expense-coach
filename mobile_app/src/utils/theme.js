@@ -16,8 +16,11 @@ export const COLORS = {
   bgInput:       '#F3F4F6', // Soft light input background
   bgElevated:    '#FFFFFF',
   surface:       '#FFFFFF',
-  glass:         '#FFFFFF',
-  glassBorder:   'rgba(0, 0, 0, 0.04)',
+  glass:         'rgba(255, 255, 255, 0.78)',
+  glassElevated: 'rgba(255, 255, 255, 0.92)',
+  glassBorder:   'rgba(255, 255, 255, 0.72)',
+  ambientTop:    'rgba(37, 99, 235, 0.14)',
+  ambientBottom: 'rgba(56, 189, 248, 0.12)',
 
   // ── Typography ──
   textPrimary:   '#1F2937', // Dark navy / charcoal (primary text)
@@ -88,8 +91,11 @@ export const DARK_COLORS = {
   bgInput:       '#334155', // Elevated Input Surface
   bgElevated:    '#334155', // Elevated Elements (Popovers, Dropdowns)
   surface:       '#1E293B',
-  glass:         '#1E293B',
-  glassBorder:   '#334155',
+  glass:         'rgba(30, 41, 59, 0.72)',
+  glassElevated: 'rgba(51, 65, 85, 0.86)',
+  glassBorder:   'rgba(148, 163, 184, 0.22)',
+  ambientTop:    'rgba(59, 130, 246, 0.22)',
+  ambientBottom: 'rgba(139, 92, 246, 0.16)',
 
   // ── Typography ──
   textPrimary:   '#F8FAFC', // High-contrast primary values
@@ -205,38 +211,41 @@ export const getFallbackIcon = (category) => {
   return FALLBACK_EMOJIS[Math.abs(hash) % FALLBACK_EMOJIS.length];
 };
 
+// Strict 8px Grid System
 export const SPACING = {
-  xs: 4,
+  xs: 8,
   sm: 8,
-  md: 12,
+  md: 16,
   lg: 16,
-  xl: 20,
+  xl: 24,
   xxl: 24,
   xxxl: 32,
+  section: 40,
 };
 
 export const RADIUS = {
   sm: 8,
-  md: 12,
+  md: 16,
   lg: 16,
-  xl: 20,
+  xl: 24,
   xxl: 24,
-  card: 22,
+  card: 24,
   pill: 999,
   full: 999,
 };
 
+// Strict 4-Size Type Scale (12 / 14 / 18 / 28) for clean Visual Hierarchy
 export const FONT = {
-  xs:    11,
-  sm:    12,
-  base:  14,
-  md:    16,
-  lg:    18,
-  xl:    20,
-  xxl:   24, // Greeting bold 24px
+  xs:    12, // Caption / micro label
+  sm:    12, // Caption / badge
+  base:  14, // Body / list item / input
+  md:    14, // Body emphasized
+  lg:    18, // Section heading / card title
+  xl:    18, // Screen / modal title
+  xxl:   28, // Hero metric / greeting
   xxxl:  28,
-  hero:  36,
-  mega:  48,
+  hero:  28,
+  mega:  28,
 };
 
 export const SHADOW = {
