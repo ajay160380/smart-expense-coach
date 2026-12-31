@@ -235,7 +235,7 @@ export function StatCard({ label, value, color, icon }) {
   const { isDark, colors } = useTheme();
   return (
     <View style={[styles.statCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      {icon && <Text style={{ fontSize: 16, marginBottom: 4 }}>{icon}</Text>}
+      {icon && <Text style={{ fontSize: 14, marginBottom: 4 }}>{icon}</Text>}
       <Text style={[styles.statLabel, isDark && { color: colors.textSecondary }]}>{label}</Text>
       <Text style={[styles.statValue, { color: color || (isDark ? colors.textPrimary : '#1F2937') }]}>{value}</Text>
     </View>
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingLogo: {
-    fontSize: 48,
+    fontSize: 28,
     marginBottom: 8,
   },
   loadingBrand: {

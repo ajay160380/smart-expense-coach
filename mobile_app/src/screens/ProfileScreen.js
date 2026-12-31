@@ -1035,7 +1035,7 @@ export default function ProfileScreen({ navigation }) {
                 <Ionicons name="close" size={24} color={isDark ? '#F1F5F9' : '#1F2937'} />
               </TouchableOpacity>
             </View>
-            <Text style={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 13, marginBottom: 16 }}>
+            <Text style={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 14, marginBottom: 16 }}>
               We sent a 6-digit confirmation code to{' '}
               <Text style={{ fontWeight: '700', color: isDark ? '#38BDF8' : '#2563EB' }}>
                 {pendingVerifyEmail || profile?.email}
@@ -1043,7 +1043,7 @@ export default function ProfileScreen({ navigation }) {
               . Enter it below to verify:
             </Text>
             <TextInput
-              style={[styles.textInput, { minHeight: 54, fontSize: 22, letterSpacing: 6, textAlign: 'center', fontWeight: '800' }, isDark && styles.textInputDark]}
+              style={[styles.textInput, { minHeight: 54, fontSize: 18, letterSpacing: 6, textAlign: 'center', fontWeight: '800' }, isDark && styles.textInputDark]}
               value={verifyOtp}
               onChangeText={setVerifyOtp}
               keyboardType="number-pad"
@@ -1071,7 +1071,7 @@ export default function ProfileScreen({ navigation }) {
               }}
               disabled={sendingEmailOtp || emailCooldown > 0}
             >
-              <Text style={{ color: emailCooldown > 0 ? '#94A3B8' : (isDark ? '#60A5FA' : '#2563EB'), fontSize: 13, fontWeight: '700' }}>
+              <Text style={{ color: emailCooldown > 0 ? '#94A3B8' : (isDark ? '#60A5FA' : '#2563EB'), fontSize: 14, fontWeight: '700' }}>
                 {sendingEmailOtp ? 'Sending code...' : emailCooldown > 0 ? `Resend OTP in ${emailCooldown}s` : 'Didn’t receive code? Resend OTP'}
               </Text>
             </TouchableOpacity>
@@ -1260,7 +1260,7 @@ const styles = StyleSheet.create({
   },
   avatarLetter: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '900',
   },
   verifiedDot: {
@@ -1305,7 +1305,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 6,
   },
   profileJoinedText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
     fontWeight: '500',
   },
@@ -1355,7 +1355,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   statDesc: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     marginTop: 3,
@@ -1396,7 +1396,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   waSubtitle: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
   },
@@ -1407,7 +1407,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   waStatusText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
   },
 
@@ -1417,7 +1417,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   sectionHeading: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#64748B',
     letterSpacing: 0.9,
@@ -1467,7 +1467,7 @@ const styles = StyleSheet.create({
   },
   rowSubtitle: {
     color: '#64748B',
-    fontSize: 11.5,
+    fontSize: 12.5,
     marginTop: 2,
   },
   rowBadge: {
@@ -1477,7 +1477,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   rowBadgeText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
   },
   rowDivider: {
@@ -1565,7 +1565,7 @@ const styles = StyleSheet.create({
   },
   miniChipText: {
     color: '#475569',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '600',
   },
 
@@ -1648,6 +1648,6 @@ const styles = StyleSheet.create({
   submitFeedbackText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: 14,
   },
 });

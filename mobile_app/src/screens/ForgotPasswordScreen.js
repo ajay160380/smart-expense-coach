@@ -178,7 +178,7 @@ export default function ForgotPasswordScreen({ navigation, route }) {
               <>
                 <Text style={styles.label}>ENTER 6-DIGIT OTP</Text>
                 <TextInput
-                  style={[styles.input, {fontSize: 24, textAlign: 'center', letterSpacing: 4}]}
+                  style={[styles.input, {fontSize: 28, textAlign: 'center', letterSpacing: 4}]}
                   placeholder="------"
                   placeholderTextColor="#9CA3AF"
                   value={otp}
@@ -282,13 +282,13 @@ const styles = StyleSheet.create({
   },
   header: { alignItems: 'center', marginBottom: 20 },
   logoSmall: { marginBottom: 10 },
-  title: { fontSize: 26, fontWeight: '900', color: '#111827', marginBottom: 4, textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '900', color: '#111827', marginBottom: 4, textAlign: 'center' },
   subtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', paddingHorizontal: 16 },
   formSection: { gap: 10 },
-  label: { fontSize: 11, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
+  label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
   input: {
     backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14,
-    color: '#111827', fontSize: 15, borderWidth: 1, borderColor: '#E5E7EB',
+    color: '#111827', fontSize: 14, borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 8, elevation: 2,
   },
   passwordRow: {
@@ -297,13 +297,13 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 8, elevation: 2,
   },
-  passwordInput: { flex: 1, padding: 14, color: '#111827', fontSize: 15 },
+  passwordInput: { flex: 1, padding: 14, color: '#111827', fontSize: 14 },
   eyeBtn: { padding: 14 },
   button: {
     height: 54, borderRadius: 14, justifyContent: 'center', alignItems: 'center',
     shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
   },
-  buttonText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
+  buttonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   linkText: { color: '#FF6B35', fontSize: 14, fontWeight: 'bold' },
 });

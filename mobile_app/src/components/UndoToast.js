@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     color: '#FFFFFF',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '600',
   },
   undoBtn: {

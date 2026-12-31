@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(239, 68, 68, 0.22)',
   },
   btnText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#EF4444',
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontSize: 15.5,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   errorLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#991B1B',
     marginBottom: 2,
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     borderColor: '#FCA5A5',
   },
   chipText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#475569',
   },
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     padding: 10,
     minHeight: 68,
     textAlignVertical: 'top',
-    fontSize: 13,
+    fontSize: 14,
     color: '#0F172A',
     marginBottom: 12,
   },
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   supportPillText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#15803D',
     letterSpacing: 0.5,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   successSub: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 19,

@@ -396,13 +396,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#334155',
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
     lineHeight: 19,
     marginBottom: 14,
@@ -431,13 +431,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   instructionTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#DC2626',
     letterSpacing: 0.8,
   },
   instructionText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#475569',
     lineHeight: 18,
     marginBottom: 8,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   autofillChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#DC2626',
   },
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   cancelBtn: {
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
     fontWeight: '600',
   },

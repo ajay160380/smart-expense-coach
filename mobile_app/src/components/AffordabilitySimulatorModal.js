@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   inputLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     letterSpacing: 0.8,
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontSize: 15,
+    fontSize: 14,
     color: '#0F172A',
   },
   textInputDark: {
@@ -583,14 +583,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   currencyPrefix: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: '#2563EB',
     marginRight: 6,
   },
   amountInput: {
     flex: 1,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: '#0F172A',
     paddingVertical: 10,
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     borderColor: '#2563EB',
   },
   chipText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#475569',
   },
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   },
   simulateBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -685,13 +685,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   scoreLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     color: '#64748B',
     textTransform: 'uppercase',
   },
   scoreValue: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
   },
   scoreTrack: {
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   deltaSectionTitle: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     letterSpacing: 0.5,
@@ -736,17 +736,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   deltaSubLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginBottom: 2,
   },
   deltaValNow: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
   },
   deltaValNew: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
   dropPill: {
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   dropPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#EF4444',
   },
@@ -787,12 +787,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   aiCoachTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
   },
   aiCoachText: {
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: '#334155',
   },
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
   },
   primaryActionText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   secondaryActionBtn: {

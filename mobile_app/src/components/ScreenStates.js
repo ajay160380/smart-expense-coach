@@ -141,12 +141,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   errorTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     textAlign: 'center',
   },
   errorMessage: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     textAlign: 'center',
     lineHeight: 20,
   },

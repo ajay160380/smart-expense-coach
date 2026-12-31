@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   sheetTitle: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
     color: '#111827',
     marginBottom: 4,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   },
   googleBoxText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#374151',
   },
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   inputLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#6B7280',
     letterSpacing: 0.5,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 13,
-    fontSize: 15,
+    fontSize: 14,
     color: '#111827',
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -549,11 +549,11 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   flagEmoji: {
-    fontSize: 16,
+    fontSize: 14,
     marginRight: 4,
   },
   countryCodeText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: '#374151',
   },
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 13,
-    fontSize: 16,
+    fontSize: 14,
     color: '#111827',
     letterSpacing: 1,
   },
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
     borderRadius: 14,
     paddingVertical: 14,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '800',
     color: '#111827',
     textAlign: 'center',
@@ -595,12 +595,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   changePhoneText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
   },
   resendText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#10B981',
     fontWeight: '700',
   },
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
   },
 });

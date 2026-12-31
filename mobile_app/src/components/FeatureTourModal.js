@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   skipBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
     marginRight: 4,
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   quickTagLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#374151',
   },
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   chatBotText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#16A34A',
     fontWeight: '700',
   },
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   whatsappActionText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#16A34A',
   },
@@ -725,12 +725,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   menuMiniTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#111827',
   },
   menuMiniSub: {
-    fontSize: 9,
+    fontSize: 12,
     color: '#6B7280',
     marginTop: 1,
   },
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   profileMockTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#92400E',
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     color: '#B45309',
   },
   profileMockCycle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#78350F',
   },
@@ -793,12 +793,12 @@ const styles = StyleSheet.create({
   },
   budgetTotalSpentTitle: {
     color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   budgetSpentAmount: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '900',
     marginVertical: 2,
   },
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
   },
   budgetPillText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
   dailyAllowanceBadge: {
@@ -828,7 +828,7 @@ const styles = StyleSheet.create({
   },
   dailyAllowanceText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
   },
 
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EC4899',
   },
   voicePromptExample: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#BE185D',
     marginTop: 6,
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   stepIndicatorText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#9CA3AF',
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -900,14 +900,14 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   stepTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: '#111827',
     textAlign: 'center',
     marginBottom: 6,
   },
   stepSubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: '#4B5563',
     textAlign: 'center',
@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   pillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#374151',
   },
@@ -953,7 +953,7 @@ const styles = StyleSheet.create({
   },
   noteText: {
     flex: 1,
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '600',
     lineHeight: 16,
     textAlign: 'left',

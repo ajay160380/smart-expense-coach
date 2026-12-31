@@ -47,7 +47,7 @@ export function AddExpenseWidget({ stats = null }) {
         <TextWidget
           text="Expense"
           style={{
-            fontSize: 13,
+            fontSize: 14,
             color: '#FFFFFF',
             fontWeight: 'bold',
           }}
@@ -64,7 +64,7 @@ export function AddExpenseWidget({ stats = null }) {
           <TextWidget
             text={statusBadge}
             style={{
-              fontSize: 9,
+              fontSize: 12,
               color: budgetPct > 100 ? '#EF4444' : '#205FE6',
               fontWeight: 'bold',
             }}
@@ -84,7 +84,7 @@ export function AddExpenseWidget({ stats = null }) {
         <TextWidget
           text={`₹${spentFormatted}`}
           style={{
-            fontSize: 25,
+            fontSize: 28,
             color: '#FFFFFF',
             fontWeight: 'bold',
           }}
@@ -94,7 +94,7 @@ export function AddExpenseWidget({ stats = null }) {
         <TextWidget
           text={`spent · ${budgetPct}% of ₹${budgetFormatted}`}
           style={{
-            fontSize: 10,
+            fontSize: 12,
             color: '#DCE7FE',
             marginTop: 2,
           }}
@@ -166,7 +166,7 @@ export function AddExpenseWidget({ stats = null }) {
           <TextWidget
             text="+ Add"
             style={{
-              fontSize: 13,
+              fontSize: 14,
               color: '#205FE6',
               fontWeight: 'bold',
             }}

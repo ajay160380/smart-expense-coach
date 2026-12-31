@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     color: '#64748B',
     textAlign: 'center',
     marginTop: 6,

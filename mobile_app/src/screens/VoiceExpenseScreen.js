@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: { 
     color: '#0F172A', 
-    fontSize: 17, 
+    fontSize: 18, 
     fontWeight: '700' 
   },
   aiBadge: {
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
   },
   aiBadgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   },
   instructionText: {
     color: '#0F172A',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
     textAlign: 'center',
     marginBottom: 6,
@@ -872,13 +872,13 @@ const styles = StyleSheet.create({
   },
   recordingTimerText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   hintLabel: {
     color: '#94A3B8',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 
@@ -904,7 +904,7 @@ const styles = StyleSheet.create({
   },
   transcriptText: {
     color: '#1E293B',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     fontStyle: 'italic',
   },
@@ -989,18 +989,18 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     color: '#64748B',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     marginBottom: 2,
   },
   detailValue: {
     color: '#0F172A',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   resultDescription: {
     color: '#0F172A',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 12,
   },
@@ -1015,7 +1015,7 @@ const styles = StyleSheet.create({
   },
   budgetLabel: {
     color: '#64748B',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   budgetValue: {
@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
   },
   actionBtnOutlineText: {
     color: '#2563EB',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   actionBtnSolid: {
@@ -1053,7 +1053,7 @@ const styles = StyleSheet.create({
   },
   actionBtnSolidText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -1106,7 +1106,7 @@ const styles = StyleSheet.create({
   },
   suggestionsTitle: {
     color: '#475569',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 10,
   },

@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: '#F8FAFC',
     marginBottom: 10,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   devErrorText: {
     color: '#F472B6',
     fontFamily: 'monospace',
-    fontSize: 11,
+    fontSize: 12,
   },
   retryButton: {
     flexDirection: 'row',
@@ -143,6 +143,6 @@ const styles = StyleSheet.create({
   retryText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 14,
   },
 });

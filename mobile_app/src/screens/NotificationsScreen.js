@@ -156,7 +156,7 @@ export default function NotificationsScreen({ navigation }) {
               {/* Morning Budget Push */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: isDark ? colors.border : '#E2E8F0' }}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Morning Budget Greeting (8:00 AM)</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Morning Budget Greeting (8:00 AM)</Text>
                   <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>Roz subah aapka aaj ka daily budget bataye</Text>
                 </View>
                 <Switch
@@ -169,7 +169,7 @@ export default function NotificationsScreen({ navigation }) {
               {/* Nightly Summary */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: isDark ? colors.border : '#E2E8F0' }}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Nightly Spend Summary (10:00 PM)</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Nightly Spend Summary (10:00 PM)</Text>
                   <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>Raat ko aaj kitna bacha ya extra kharch hua bataye</Text>
                 </View>
                 <Switch
@@ -181,20 +181,20 @@ export default function NotificationsScreen({ navigation }) {
 
               {/* Notification Tone */}
               <View style={{ paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: isDark ? colors.border : '#E2E8F0' }}>
-                <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Notification Tone</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Notification Tone</Text>
                 <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2, marginBottom: 8 }}>Alerts kis andaaz me bhejein</Text>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <TouchableOpacity
                     onPress={() => handleUpdateSetting('notification_tone', 'normal')}
                     style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'normal' ? 'rgba(124, 111, 247, 0.15)' : 'transparent' }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.textSecondary : '#64748B') }}>Normal 😊</Text>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: notifSettings.notification_tone === 'normal' ? '#7C6FF7' : (isDark ? colors.textSecondary : '#64748B') }}>Normal 😊</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => handleUpdateSetting('notification_tone', 'roast')}
                     style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.border : '#E2E8F0'), backgroundColor: notifSettings.notification_tone === 'roast' ? 'rgba(239, 68, 68, 0.15)' : 'transparent' }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.textSecondary : '#64748B') }}>Roast Mode 🔥</Text>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: notifSettings.notification_tone === 'roast' ? '#EF4444' : (isDark ? colors.textSecondary : '#64748B') }}>Roast Mode 🔥</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -202,7 +202,7 @@ export default function NotificationsScreen({ navigation }) {
               {/* Live Budget Alerts */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: isDark ? colors.border : '#E2E8F0' }}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Live Spend Alerts</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Live Spend Alerts</Text>
                   <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>Payment add hote hi aaj ka bacha budget alert kare (Quiet hours: 11 PM to 7 AM)</Text>
                 </View>
                 <Switch
@@ -215,7 +215,7 @@ export default function NotificationsScreen({ navigation }) {
               {/* Repeat Spend Nudges */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: isDark ? colors.border : '#E2E8F0' }}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Repeat Merchant Nudges</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Repeat Merchant Nudges</Text>
                   <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>Ek din me 2+ baar Blinkit ya Swiggy aane par friendly nudge</Text>
                 </View>
                 <Switch
@@ -228,7 +228,7 @@ export default function NotificationsScreen({ navigation }) {
               {/* Daily Budget Rollover */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Daily Budget Rollover</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>Daily Budget Rollover</Text>
                   <Text style={{ fontSize: 12, color: isDark ? colors.textSecondary : '#64748B', marginTop: 2 }}>Unspent ya overspent budget agle din carry forward ho</Text>
                 </View>
                 <Switch
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: COLORS.textPrimary,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 8,
   },
@@ -342,18 +342,18 @@ const styles = StyleSheet.create({
   },
   notifTitle: {
     color: COLORS.textPrimary,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 4,
   },
   notifBody: {
     color: COLORS.textSecondary,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     marginBottom: 6,
   },
   notifDate: {
     color: COLORS.textMuted,
-    fontSize: 11,
+    fontSize: 12,
   },
 });

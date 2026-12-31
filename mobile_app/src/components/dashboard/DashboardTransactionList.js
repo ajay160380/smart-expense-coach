@@ -81,7 +81,7 @@ const TransactionRow = React.memo(function TransactionRow({
               }}
               accessibilityLabel="Pending sync"
             >
-              <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#B45309' }}>
+              <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#B45309' }}>
                 Pending sync
               </Text>
             </View>
@@ -184,22 +184,22 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   txSubtagText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
   },
   txDotSeparator: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#CBD5E1',
     marginHorizontal: 5,
   },
   txAmountNegative: {
-    fontSize: 15.5,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#EF4444',
   },
   txSubBalance: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
     marginTop: 2,

@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   body: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     color: '#475569',
     textAlign: 'center',
     lineHeight: 20,

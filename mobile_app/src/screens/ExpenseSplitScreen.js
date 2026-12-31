@@ -456,7 +456,7 @@ export default function ExpenseSplitScreen({ navigation }) {
             ))}
             <TouchableOpacity onPress={addMemberField} style={styles.addMemberBtn}>
               <Ionicons name="add" size={16} color={isDark ? colors.primary : COLORS.cyan} />
-              <Text style={{ color: isDark ? colors.primary : COLORS.cyan, fontSize: 13, marginLeft: 4 }}>Add member</Text>
+              <Text style={{ color: isDark ? colors.primary : COLORS.cyan, fontSize: 14, marginLeft: 4 }}>Add member</Text>
             </TouchableOpacity>
 
             <GradientButton title="Create Group" onPress={handleCreateGroup} loading={submitting} colors={COLORS.gradCyan} icon="👥" style={{ marginTop: 20 }} />
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 14,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderLight,
   },
-  headerTitle: { flex: 1, color: COLORS.textPrimary, fontSize: 20, fontWeight: 'bold', marginLeft: 4 },
+  headerTitle: { flex: 1, color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginLeft: 4 },
   addBtn: { backgroundColor: COLORS.primary, width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
   scrollContent: { padding: 16, flexGrow: 1 },
 
@@ -618,12 +618,12 @@ const styles = StyleSheet.create({
   groupCard: { marginBottom: 14 },
   groupHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   groupEmoji: { fontSize: 28, marginRight: 12 },
-  groupName: { color: COLORS.textPrimary, fontSize: 17, fontWeight: 'bold' },
+  groupName: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold' },
   groupMeta: { color: COLORS.textMuted, fontSize: 12, marginTop: 2 },
 
   splitStats: { flexDirection: 'row', marginBottom: 12 },
   splitStatItem: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 12, padding: 12, marginHorizontal: 3 },
-  splitStatLabel: { color: COLORS.textMuted, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.5 },
+  splitStatLabel: { color: COLORS.textMuted, fontSize: 12, fontWeight: 'bold', letterSpacing: 0.5 },
   splitStatValue: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginTop: 4 },
 
   memberChips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
@@ -638,8 +638,8 @@ const styles = StyleSheet.create({
     padding: 10, marginBottom: 4,
     borderWidth: 1, borderColor: '#F1F3F9',
   },
-  expenseDesc: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '600' },
-  expenseMeta: { color: COLORS.textMuted, fontSize: 11, marginTop: 2 },
+  expenseDesc: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '600' },
+  expenseMeta: { color: COLORS.textMuted, fontSize: 12, marginTop: 2 },
   expDeleteBtn: { padding: 6 },
 
   groupActions: { 
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   groupBtnText: { 
-    fontSize: 11.5, 
+    fontSize: 12.5, 
     fontWeight: '700', 
     marginLeft: 3,
   },
@@ -667,9 +667,9 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(17, 24, 39, 0.45)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, maxHeight: '80%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { color: COLORS.textPrimary, fontSize: 20, fontWeight: 'bold' },
-  label: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, color: COLORS.textPrimary, fontSize: 16, borderWidth: 1, borderColor: COLORS.border },
+  modalTitle: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold' },
+  label: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6, marginTop: 12 },
+  input: { backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, color: COLORS.textPrimary, fontSize: 14, borderWidth: 1, borderColor: COLORS.border },
   addMemberBtn: { flexDirection: 'row', alignItems: 'center', padding: 8 },
 
   // ── Paid By Chips ──
@@ -689,17 +689,17 @@ const styles = StyleSheet.create({
   // ── Summary ──
   summaryTotals: { flexDirection: 'row', marginBottom: 8 },
   summaryTotalItem: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 14, padding: 16, marginHorizontal: 4 },
-  summaryLabel: { color: COLORS.textMuted, fontSize: 11, fontWeight: 'bold' },
-  summaryValue: { color: COLORS.textPrimary, fontSize: 22, fontWeight: 'bold', marginTop: 4 },
+  summaryLabel: { color: COLORS.textMuted, fontSize: 12, fontWeight: 'bold' },
+  summaryValue: { color: COLORS.textPrimary, fontSize: 18, fontWeight: 'bold', marginTop: 4 },
 
   memberRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#F9FAFB', borderRadius: 12, padding: 14, marginBottom: 6,
     borderWidth: 1, borderColor: '#F1F3F9',
   },
-  memberName: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '600' },
+  memberName: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '600' },
   memberPaid: { color: COLORS.textSecondary, fontSize: 12 },
-  memberNet: { fontSize: 13, fontWeight: 'bold', marginTop: 2 },
+  memberNet: { fontSize: 14, fontWeight: 'bold', marginTop: 2 },
 
   settlementRow: { backgroundColor: '#F9FAFB', borderRadius: 12, padding: 14, marginBottom: 6, borderWidth: 1, borderColor: '#F1F3F9' },
   settlementText: { color: COLORS.textPrimary, fontSize: 14 },
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     backgroundColor: COLORS.whatsapp, borderRadius: 14, padding: 14, marginTop: 16, marginBottom: 20,
   },
-  waShareText: { color: '#fff', fontWeight: 'bold', fontSize: 15, marginLeft: 8 },
+  waShareText: { color: '#fff', fontWeight: 'bold', fontSize: 14, marginLeft: 8 },
   
   aiEstimateBtn: {
     backgroundColor: COLORS.primary, paddingHorizontal: 12, paddingVertical: 14,
@@ -753,5 +753,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDE9FE', padding: 12, borderRadius: 12,
     borderWidth: 1, borderColor: '#DDD6FE', marginBottom: 16,
   },
-  aiEstimateBoxText: { color: COLORS.textPrimary, fontSize: 13, lineHeight: 18, fontStyle: 'italic' },
+  aiEstimateBoxText: { color: COLORS.textPrimary, fontSize: 14, lineHeight: 18, fontStyle: 'italic' },
 });

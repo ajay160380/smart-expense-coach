@@ -210,7 +210,7 @@ export function ChangePhoneModal({ visible, onClose, onUpdated, isDark, colors }
             <>
               <Text style={[styles.label, isDark && { color: colors.textSecondary }]}>6-DIGIT OTP</Text>
               <TextInput
-                style={[styles.input, { textAlign: 'center', fontSize: 20, letterSpacing: 6 }, isDark && { backgroundColor: colors.elevated, color: colors.textPrimary, borderColor: colors.border }]}
+                style={[styles.input, { textAlign: 'center', fontSize: 18, letterSpacing: 6 }, isDark && { backgroundColor: colors.elevated, color: colors.textPrimary, borderColor: colors.border }]}
                 keyboardType="number-pad"
                 maxLength={6}
                 value={otp}
@@ -312,7 +312,7 @@ export function ActiveSessionsModal({ visible, onClose, onLoggedOutAll, isDark, 
                     <Text style={[styles.sessionName, isDark && { color: colors.textPrimary }]}>
                       {s.device_name} {s.is_current ? '(This device)' : ''}
                     </Text>
-                    <Text style={{ fontSize: 11.5, color: '#64748B' }}>
+                    <Text style={{ fontSize: 12.5, color: '#64748B' }}>
                       {s.platform} • Last active {String(s.last_used_at || '').slice(0, 10)}
                     </Text>
                   </View>
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     marginBottom: 6,
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   primaryText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   linkBtn: {
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     color: '#2563EB',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   sessionRow: {

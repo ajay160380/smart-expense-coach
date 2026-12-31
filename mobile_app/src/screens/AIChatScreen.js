@@ -944,7 +944,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#0F172A',
     letterSpacing: 2,
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   headerStatusText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#10B981',
     fontWeight: '600',
   },
@@ -978,7 +978,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   heroGreeting: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: '900',
     color: '#0F172A',
     letterSpacing: -0.5,
@@ -1038,7 +1038,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   senderLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     paddingHorizontal: 2,
     fontWeight: '600',
@@ -1101,7 +1101,7 @@ const styles = StyleSheet.create({
   },
   userAvatarLetter: {
     color: '#38BDF8',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
   },
   userAvatarLetterLight: {
@@ -1314,7 +1314,7 @@ const styles = StyleSheet.create({
   },
   recordingTimerText: {
     color: '#F87171',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   voiceActiveModePill: {
@@ -1363,7 +1363,7 @@ const styles = StyleSheet.create({
   },
   voiceTranscriptText: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '700',
     textAlign: 'center',
     lineHeight: 32,
@@ -1403,7 +1403,7 @@ const styles = StyleSheet.create({
   },
   voiceSendPillText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.5,
   },

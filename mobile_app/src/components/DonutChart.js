@@ -163,17 +163,17 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   emptyText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     color: '#9CA3AF',
   },
   holeCount: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: '#1F2937',
   },
   holeLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '600',
     color: '#6B7280',
     textTransform: 'uppercase',

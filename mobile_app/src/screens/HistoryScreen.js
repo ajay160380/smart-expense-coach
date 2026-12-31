@@ -460,7 +460,7 @@ export default function HistoryScreen({ navigation }) {
                               }}
                               accessibilityLabel="Pending sync"
                             >
-                              <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#B45309' }}>
+                              <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#B45309' }}>
                                 Pending sync
                               </Text>
                             </View>
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   },
   monthText: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
   monthTotalSub: {
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     color: '#6B7280',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   filterChipTextActive: {
@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
   },
   filterStatsTotal: {
     color: '#1F2937',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
   },
 
@@ -688,12 +688,12 @@ const styles = StyleSheet.create({
   },
   groupTitle: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
   viewAllOrange: {
     color: '#FF6B35',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
   },
   expTitle: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   expTime: {
@@ -736,7 +736,7 @@ const styles = StyleSheet.create({
   },
   expAmountBold: {
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
   },
 });

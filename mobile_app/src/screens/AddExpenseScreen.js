@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   rupee: {
-    fontSize: 44,
+    fontSize: 28,
     fontWeight: '800',
     color: '#2563EB',
     marginRight: 6,
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   },
   amountInput: {
     color: '#1F2937',
-    fontSize: 56,
+    fontSize: 28,
     fontWeight: '900',
     minWidth: 140,
     textAlign: 'center',
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   presetText: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   bottomSheet: {
@@ -719,11 +719,11 @@ const styles = StyleSheet.create({
     ...SHADOW.sm,
   },
   catEmoji: {
-    fontSize: 24,
+    fontSize: 28,
     marginBottom: 4,
   },
   catLabel: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#4B5563',
   },
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     padding: 16,
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
   dateChip: {
@@ -804,12 +804,12 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   attachBtnTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#1E293B',
   },
   attachBtnSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
   },
@@ -828,12 +828,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   receiptSuccessText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#059669',
   },
   receiptSubText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
   },

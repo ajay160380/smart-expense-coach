@@ -872,11 +872,11 @@ export default function MoreFeaturesScreen({ navigation }) {
                 <Ionicons name="close" size={24} color={isDark ? colors.textPrimary : COLORS.textPrimary} />
               </TouchableOpacity>
             </View>
-            <Text style={{ color: isDark ? colors.textSecondary : '#94A3B8', fontSize: 13, marginBottom: 14, lineHeight: 18 }}>
+            <Text style={{ color: isDark ? colors.textSecondary : '#94A3B8', fontSize: 14, marginBottom: 14, lineHeight: 18 }}>
               Enter your 10-digit mobile number. Tapping link will open WhatsApp with the verification text ready to send to +91 7379053923.
             </Text>
             <TextInput
-              style={[styles.feedbackInput, { minHeight: 48, paddingVertical: 10, fontSize: 16 }, isDark && { backgroundColor: colors.elevated, borderColor: colors.border, color: colors.textPrimary }]}
+              style={[styles.feedbackInput, { minHeight: 48, paddingVertical: 10, fontSize: 14 }, isDark && { backgroundColor: colors.elevated, borderColor: colors.border, color: colors.textPrimary }]}
               placeholder="e.g. 9876543210"
               placeholderTextColor={isDark ? colors.textMuted : COLORS.textMuted}
               keyboardType="phone-pad"
@@ -1070,7 +1070,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.35)',
   },
   bannerAvatarLetter: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '900',
     color: '#FFFFFF',
   },
@@ -1080,7 +1080,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   bannerHandle: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: 'rgba(255, 255, 255, 0.85)',
     marginTop: 2,
   },
@@ -1155,12 +1155,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   gridBadgeText: {
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '800',
   },
   gridItemTitle: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     marginBottom: 4,
   },
@@ -1205,7 +1205,7 @@ const styles = StyleSheet.create({
   },
   waTitle: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
   waBadge: {
@@ -1223,7 +1223,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   waBadgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
   },
   waSub: {
@@ -1247,7 +1247,7 @@ const styles = StyleSheet.create({
   },
   waInfoChipSub: {
     color: '#6B7280',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 1,
   },
   waActionBtn: {
@@ -1263,7 +1263,7 @@ const styles = StyleSheet.create({
   },
   waActionBtnText: {
     color: '#FFFFFF',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
     letterSpacing: 0.2,
   },
@@ -1283,7 +1283,7 @@ const styles = StyleSheet.create({
   },
   waChatBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
   },
   waRelinkBtn: {
@@ -1333,12 +1333,12 @@ const styles = StyleSheet.create({
   },
   listItemTitle: {
     color: '#1F2937',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   listItemDesc: {
     color: '#6B7280',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 2,
   },
   listBadge: {
@@ -1349,7 +1349,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   listBadgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
   listDivider: {
@@ -1408,7 +1408,7 @@ const styles = StyleSheet.create({
   submitFeedbackText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: 14,
   },
   devFooter: {
     flexDirection: 'row',
@@ -1484,12 +1484,12 @@ const styles = StyleSheet.create({
   },
   updateVersionPillText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
   },
   updateHighlightDesc: {
     color: '#D1FAE5',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 2,
     lineHeight: 15,
   },

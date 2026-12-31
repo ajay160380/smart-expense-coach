@@ -354,11 +354,11 @@ export default function RegisterScreen({ navigation, route }) {
               ) : (
                 <>
                   <Text style={styles.label}>ENTER 6-DIGIT OTP</Text>
-                  <Text style={{fontSize: 13, color: '#6B7280', marginBottom: 10}}>
+                  <Text style={{fontSize: 14, color: '#6B7280', marginBottom: 10}}>
                     Sent to {phone}
                   </Text>
                   <TextInput
-                    style={[styles.input, {fontSize: 24, textAlign: 'center', letterSpacing: 4}]}
+                    style={[styles.input, {fontSize: 28, textAlign: 'center', letterSpacing: 4}]}
                     placeholder="------"
                     placeholderTextColor="#9CA3AF"
                     value={otp}
@@ -454,11 +454,11 @@ const styles = StyleSheet.create({
 
   header: { alignItems: 'center', marginBottom: 6, marginTop: -2 },
   logoSmall: { marginBottom: 2 },
-  title: { fontSize: 21, fontWeight: '900', color: '#111827', marginBottom: 1, textAlign: 'center' },
+  title: { fontSize: 18, fontWeight: '900', color: '#111827', marginBottom: 1, textAlign: 'center' },
   subtitle: { fontSize: 12.5, color: '#6B7280', textAlign: 'center' },
 
   formSection: { gap: 8 },
-  label: { fontSize: 10, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
+  label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
   input: {
     backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14,
     color: '#111827', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   strengthRow: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },
   strengthBg: { flex: 1, height: 4, backgroundColor: '#E5E7EB', borderRadius: 2, overflow: 'hidden', marginRight: 10 },
   strengthFill: { height: '100%', borderRadius: 2 },
-  strengthLabel: { fontSize: 11, fontWeight: 'bold' },
+  strengthLabel: { fontSize: 12, fontWeight: 'bold' },
   mismatchText: { color: COLORS.red, fontSize: 12, marginTop: -4 },
   button: {
     height: 45, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     shadowColor: '#2563EB', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
   },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  buttonText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -497,13 +497,13 @@ const styles = StyleSheet.create({
   },
   dividerText: {
     marginHorizontal: 12,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#9CA3AF',
     textTransform: 'uppercase',
   },
 
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 14, paddingBottom: 6 },
-  footerText: { color: '#6B7280', fontSize: 13.5 },
-  linkText: { color: '#FF6B35', fontSize: 13.5, fontWeight: 'bold' },
+  footerText: { color: '#6B7280', fontSize: 14.5 },
+  linkText: { color: '#FF6B35', fontSize: 14.5, fontWeight: 'bold' },
 });

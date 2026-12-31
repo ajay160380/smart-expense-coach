@@ -332,7 +332,7 @@ export default function LoginScreen({ navigation }) {
 
                     <Text style={styles.label}>6-DIGIT VERIFICATION CODE</Text>
                     <TextInput
-                      style={[styles.input, { textAlign: 'center', fontSize: 22, letterSpacing: 6, fontWeight: '700' }]}
+                      style={[styles.input, { textAlign: 'center', fontSize: 18, letterSpacing: 6, fontWeight: '700' }]}
                       placeholder="••••••"
                       placeholderTextColor="#9CA3AF"
                       value={otp}
@@ -347,14 +347,14 @@ export default function LoginScreen({ navigation }) {
                         onPress={() => setOtpSent(false)}
                         disabled={loading}
                       >
-                        <Text style={{ color: '#6B7280', fontSize: 13, fontWeight: '600' }}>← Change Input</Text>
+                        <Text style={{ color: '#6B7280', fontSize: 14, fontWeight: '600' }}>← Change Input</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
                         onPress={handleSendLoginOTP}
                         disabled={loading || resendTimer > 0}
                       >
-                        <Text style={{ color: resendTimer > 0 ? '#9CA3AF' : '#10B981', fontSize: 13, fontWeight: '700' }}>
+                        <Text style={{ color: resendTimer > 0 ? '#9CA3AF' : '#10B981', fontSize: 14, fontWeight: '700' }}>
                           {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
                         </Text>
                       </TouchableOpacity>
@@ -442,7 +442,7 @@ export default function LoginScreen({ navigation }) {
 
                 <View style={{alignItems: 'flex-end', marginTop: -4, marginBottom: 4}}>
                   <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-                    <Text style={{color: '#FF6B35', fontSize: 13, fontWeight: '600'}}>Forgot Password?</Text>
+                    <Text style={{color: '#FF6B35', fontSize: 14, fontWeight: '600'}}>Forgot Password?</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: 21,
+    fontSize: 18,
     fontWeight: '900',
     color: '#111827',
     marginBottom: 1,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)',
   },
   throttleText: { color: COLORS.red, fontSize: 12.5, textAlign: 'center' },
-  label: { fontSize: 10, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -6 },
+  label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -6 },
   input: {
     backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14,
     color: '#111827', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
     shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
   },
-  buttonText: { color: '#fff', fontSize: 15.5, fontWeight: 'bold' },
+  buttonText: { color: '#fff', fontSize: 14.5, fontWeight: 'bold' },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -602,15 +602,15 @@ const styles = StyleSheet.create({
   },
   dividerText: {
     marginHorizontal: 12,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#9CA3AF',
     textTransform: 'uppercase',
   },
 
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 8, paddingBottom: 2 },
-  footerText: { color: '#6B7280', fontSize: 13.5 },
-  linkText: { color: '#FF6B35', fontSize: 13.5, fontWeight: 'bold' },
+  footerText: { color: '#6B7280', fontSize: 14.5 },
+  linkText: { color: '#FF6B35', fontSize: 14.5, fontWeight: 'bold' },
 
   methodToggleWrap: {
     flexDirection: 'row',
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   secureBadgeText: {
     color: '#10B981',
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
   },
   otpBannerText: {
     color: '#065F46',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     flex: 1,
   },

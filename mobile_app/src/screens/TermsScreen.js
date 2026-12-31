@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: '#1F2937',
   },
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   heroTitle: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
     color: '#1F2937',
     textAlign: 'center',
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   sectionHeading: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: '#7C3AED',
     marginBottom: 8,

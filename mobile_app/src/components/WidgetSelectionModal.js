@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   proBadgeText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#2563EB',
     letterSpacing: 0.5,
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDE9FE',
   },
   segmentTagText: {
-    fontSize: 8.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#64748B',
     letterSpacing: 0.2,
@@ -722,13 +722,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   phoneMockupHeaderText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: 'rgba(255, 255, 255, 0.7)',
     letterSpacing: 0.8,
   },
   phoneClockText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: 'rgba(255, 255, 255, 0.7)',
   },
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   widgetTitleText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.2,
@@ -781,18 +781,18 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   widgetSafeText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '900',
     letterSpacing: 0.4,
   },
   widgetBigAmount: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   widgetSpentSubtitle: {
-    fontSize: 9.5,
+    fontSize: 12.5,
     color: '#DBEAFE',
     marginTop: 1,
     fontWeight: '500',
@@ -882,7 +882,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.25)',
   },
   wideTitleText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -893,18 +893,18 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   wideSafeText: {
-    fontSize: 8.5,
+    fontSize: 12.5,
     fontWeight: '900',
     letterSpacing: 0.3,
   },
   wideSubtitleLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '700',
     color: '#BFDBFE',
     letterSpacing: 0.4,
   },
   wideBigAmount: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: -0.5,
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
   },
   categoryPillText: {
     color: '#FFFFFF',
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   wideRightActionCol: {
@@ -980,7 +980,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   previewFooterText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: 'rgba(255, 255, 255, 0.75)',
     fontWeight: '500',
   },
@@ -1009,7 +1009,7 @@ const styles = StyleSheet.create({
     borderColor: '#334155',
   },
   featurePillText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#334155',
   },
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepNum: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#2563EB',
     width: 16,
@@ -1060,7 +1060,7 @@ const styles = StyleSheet.create({
   },
   stepDesc: {
     flex: 1,
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#475569',
     lineHeight: 16,
   },
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   xiaomiText: {
     flex: 1,
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#EA580C',
     lineHeight: 15,
   },
@@ -1108,7 +1108,7 @@ const styles = StyleSheet.create({
   },
   primaryPinText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.2,
   },

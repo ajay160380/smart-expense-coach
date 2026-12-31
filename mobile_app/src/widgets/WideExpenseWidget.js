@@ -80,7 +80,7 @@ export function WideExpenseWidget({ stats = null }) {
           <TextWidget
             text="Expense Tracker"
             style={{
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 'bold',
               color: '#FFFFFF',
             }}
@@ -98,7 +98,7 @@ export function WideExpenseWidget({ stats = null }) {
             <TextWidget
               text={statusBadge}
               style={{
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: 'bold',
                 color: '#0F172A',
               }}
@@ -112,7 +112,7 @@ export function WideExpenseWidget({ stats = null }) {
             ? `TODAY LEFT · ₹${Math.round(stats.daily_budget.today_remaining).toLocaleString('en-IN')}`
             : `THIS MONTH · ${budgetPct}%`}
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 'bold',
             color: '#BFDBFE',
             marginTop: 4,
@@ -130,7 +130,7 @@ export function WideExpenseWidget({ stats = null }) {
           <TextWidget
             text={`₹${spentFormatted}`}
             style={{
-              fontSize: 32,
+              fontSize: 28,
               fontWeight: 'bold',
               color: '#FFFFFF',
             }}
@@ -138,7 +138,7 @@ export function WideExpenseWidget({ stats = null }) {
           <TextWidget
             text={` / ₹${budgetFormatted}`}
             style={{
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 'bold',
               color: '#BFDBFE',
               marginLeft: 4,
@@ -194,7 +194,7 @@ export function WideExpenseWidget({ stats = null }) {
             <TextWidget
               text={pill1Text}
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 'bold',
                 color: '#FFFFFF',
               }}
@@ -213,7 +213,7 @@ export function WideExpenseWidget({ stats = null }) {
             <TextWidget
               text={pill2Text}
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 'bold',
                 color: '#FFFFFF',
               }}

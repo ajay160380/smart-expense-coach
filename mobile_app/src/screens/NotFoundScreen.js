@@ -90,13 +90,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#7C3AED',
     letterSpacing: 1,
   },
   title: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
     color: '#1F2937',
     textAlign: 'center',
@@ -127,6 +127,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 14,
   },
 });

@@ -133,7 +133,7 @@ export default function MoneyBreakdownScreen({ navigation }) {
               <View style={[styles.card, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.cardHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ fontSize: 20 }}>📅</Text>
+                    <Text style={{ fontSize: 18 }}>📅</Text>
                     <View>
                       <Text style={[styles.cardTitle, isDark && { color: colors.textPrimary }]}>Daily Budget</Text>
                       <Text style={[styles.cardSub, isDark && { color: colors.textSecondary }]}>
@@ -174,12 +174,12 @@ export default function MoneyBreakdownScreen({ navigation }) {
 
                 <View style={{ marginTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <View>
-                    <Text style={{ fontSize: 11, color: colors.textSecondary, textTransform: 'uppercase', fontWeight: '700' }}>
+                    <Text style={{ fontSize: 12, color: colors.textSecondary, textTransform: 'uppercase', fontWeight: '700' }}>
                       Remaining Today
                     </Text>
                     <Text
                       style={{
-                        fontSize: 26,
+                        fontSize: 28,
                         fontWeight: '900',
                         color: dailyBudget.today_remaining >= 0 ? '#10B981' : '#EF4444',
                       }}
@@ -218,12 +218,12 @@ export default function MoneyBreakdownScreen({ navigation }) {
                       .map((item) => (
                         <View key={item.key}>
                           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <Text style={{ fontSize: 13, fontWeight: '600', color: isDark ? colors.textPrimary : '#0F172A' }}>
+                            <Text style={{ fontSize: 14, fontWeight: '600', color: isDark ? colors.textPrimary : '#0F172A' }}>
                               {item.icon} {item.name}
                             </Text>
-                            <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>
+                            <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>
                               ₹{Math.round(item.total).toLocaleString('en-IN')}{' '}
-                              <Text style={{ fontSize: 11, color: colors.textSecondary, fontWeight: '500' }}>
+                              <Text style={{ fontSize: 12, color: colors.textSecondary, fontWeight: '500' }}>
                                 ({item.percent}%)
                               </Text>
                             </Text>
@@ -285,7 +285,7 @@ export default function MoneyBreakdownScreen({ navigation }) {
                             justifyContent: 'center',
                           }}
                         >
-                          <Text style={{ fontSize: 11, fontWeight: '700', color: '#7C6FF7' }}>{idx + 1}</Text>
+                          <Text style={{ fontSize: 12, fontWeight: '700', color: '#7C6FF7' }}>{idx + 1}</Text>
                         </View>
                         <Text style={{ fontSize: 14, fontWeight: '600', color: isDark ? colors.textPrimary : '#0F172A' }}>
                           {m.merchant}
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#7C6FF7',
   },
   periodTabText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#64748B',
   },
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   pillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 });

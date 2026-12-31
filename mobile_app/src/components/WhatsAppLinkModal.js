@@ -241,7 +241,7 @@ export default function WhatsAppLinkModal({
               {isEditingPhone ? (
                 <View style={styles.phoneInputWrap}>
                   <View style={styles.countryCodeBadge}>
-                    <Text style={{ fontSize: 13 }}>🇮🇳</Text>
+                    <Text style={{ fontSize: 14 }}>🇮🇳</Text>
                     <Text style={styles.countryCodeText}>+91</Text>
                   </View>
                   <TextInput
@@ -397,14 +397,14 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   badgePillText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     color: '#059669',
     letterSpacing: 0.4,
   },
   title: {
     fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
     textAlign: 'center',
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   featureBold: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
   },
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
   },
   featureSub: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 1,
   },
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   phonePillText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#065F46',
   },
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   editPhoneBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#0284C7',
   },
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   countryCodeText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#334155',
   },
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   actionBtnText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.2,
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   remindBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#94A3B8',
   },

@@ -1143,7 +1143,7 @@ export default function DashboardScreen({ navigation, route }) {
                   </Text>
                 </View>
                 <View style={styles.heroAvatarThumbBadge}>
-                  <Text style={{ fontSize: 9 }}>👍</Text>
+                  <Text style={{ fontSize: 12 }}>👍</Text>
                 </View>
               </TouchableOpacity>
 
@@ -1198,7 +1198,7 @@ export default function DashboardScreen({ navigation, route }) {
                     Limit: ₹{budget.toLocaleString('en-IN')}
                   </Text>
                   <View style={{ marginLeft: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 5, paddingVertical: 1 }}>
-                    <Text style={{ fontSize: 9.5, color: '#FFFFFF', fontWeight: '800' }}>EDIT</Text>
+                    <Text style={{ fontSize: 12.5, color: '#FFFFFF', fontWeight: '800' }}>EDIT</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -1624,7 +1624,7 @@ export default function DashboardScreen({ navigation, route }) {
                     activeOpacity={0.75}
                   >
                     <View style={[styles.quickEmojiBubble, { backgroundColor: (item.color || '#2563EB') + '15' }]}>
-                      <Text style={{ fontSize: 16 }}>{item.icon}</Text>
+                      <Text style={{ fontSize: 14 }}>{item.icon}</Text>
                     </View>
                     <View style={{ marginLeft: 8 }}>
                       <Text style={[styles.quickCardAmount, isDark && { color: colors.textPrimary }]}>₹{item.amount}</Text>
@@ -1745,11 +1745,11 @@ export default function DashboardScreen({ navigation, route }) {
                   {/* Big Remaining Amount */}
                   <View style={{ marginTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                     <View>
-                      <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                         Remaining Today
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
-                        <Text style={{ fontSize: 30, fontWeight: '900', color: stats.daily_budget.today_remaining >= 0 ? '#10B981' : '#EF4444', letterSpacing: -0.5 }}>
+                        <Text style={{ fontSize: 28, fontWeight: '900', color: stats.daily_budget.today_remaining >= 0 ? '#10B981' : '#EF4444', letterSpacing: -0.5 }}>
                           ₹{Math.abs(Math.round(stats.daily_budget.today_remaining)).toLocaleString('en-IN')}
                         </Text>
                         {stats.daily_budget.today_remaining < 0 && (
@@ -1781,7 +1781,7 @@ export default function DashboardScreen({ navigation, route }) {
                   {stats.daily_budget.today_transactions && stats.daily_budget.today_transactions.length > 0 && (
                     <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : '#F8FAFC' }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <Text style={{ fontSize: 10.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase' }}>
+                        <Text style={{ fontSize: 12.5, fontWeight: '700', color: isDark ? colors.textSecondary : '#94A3B8', textTransform: 'uppercase' }}>
                           Today's Spends ({stats.daily_budget.today_transactions.length})
                         </Text>
                         <Ionicons name="chevron-forward" size={13} color={isDark ? colors.textSecondary : '#94A3B8'} />
@@ -1814,13 +1814,13 @@ export default function DashboardScreen({ navigation, route }) {
                   onPress={openBudgetModal}
                   style={[styles.widgetCardModern, isDark && styles.widgetCardModernDark, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}
                 >
-                  <Text style={{ fontSize: 22, marginBottom: 4 }}>📅</Text>
+                  <Text style={{ fontSize: 18, marginBottom: 4 }}>📅</Text>
                   <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Set Your Daily Budget</Text>
                   <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { textAlign: 'center', marginTop: 3, marginBottom: 10 }]}>
                     Set your monthly budget or income to unlock daily spending limits.
                   </Text>
                   <View style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
-                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Set Budget Now ⚡</Text>
+                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Set Budget Now ⚡</Text>
                   </View>
                 </TouchableOpacity>
               )}
@@ -1877,10 +1877,10 @@ export default function DashboardScreen({ navigation, route }) {
                 {/* Clean Single Runway Gauge */}
                 <View style={{ marginTop: 12 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                    <Text style={{ fontSize: 12.5, color: isDark ? colors.textSecondary : '#64748B' }}>
                       Month: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>{currentDay}/{daysInMonth}d ({monthElapsedPct}%)</Text>
                     </Text>
-                    <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                    <Text style={{ fontSize: 12.5, color: isDark ? colors.textSecondary : '#64748B' }}>
                       Budget Used: <Text style={{ fontWeight: '700', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>{budgetUsedPct}%</Text>
                     </Text>
                   </View>
@@ -1896,7 +1896,7 @@ export default function DashboardScreen({ navigation, route }) {
                     />
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-                    <Text style={{ fontSize: 11.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
+                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
                       {budgetUsedPct > monthElapsedPct ? '⚠️ Pacing higher than monthly timeline' : '✅ Pacing safely within budget'}
                     </Text>
                     <Ionicons name="chevron-forward" size={14} color={isDark ? colors.textSecondary : '#94A3B8'} />
@@ -2083,7 +2083,7 @@ export default function DashboardScreen({ navigation, route }) {
                           >
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                               <View style={[styles.subRadarIconBox, { backgroundColor: (sub.color || '#818CF8') + '22' }]}>
-                                <Text style={{ fontSize: 16 }}>{sub.icon || '📦'}</Text>
+                                <Text style={{ fontSize: 14 }}>{sub.icon || '📦'}</Text>
                               </View>
                               <View>
                                 <Text style={[styles.subRadarName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>
@@ -2310,8 +2310,8 @@ export default function DashboardScreen({ navigation, route }) {
               <Ionicons name="wallet-outline" size={26} color="#2563EB" />
             </View>
 
-            <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }, { fontSize: 20, fontWeight: '800', marginBottom: 4 }]}>Set Monthly Budget</Text>
-            <Text style={[styles.modalSubtitle, isDark && { color: colors.textSecondary }, { fontSize: 13, marginBottom: 18, paddingHorizontal: 8 }]}>Define your monthly spending limit to stay on track</Text>
+            <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }, { fontSize: 18, fontWeight: '800', marginBottom: 4 }]}>Set Monthly Budget</Text>
+            <Text style={[styles.modalSubtitle, isDark && { color: colors.textSecondary }, { fontSize: 14, marginBottom: 18, paddingHorizontal: 8 }]}>Define your monthly spending limit to stay on track</Text>
 
             {/* Primary Budget Card */}
             <View style={{
@@ -2323,13 +2323,13 @@ export default function DashboardScreen({ navigation, route }) {
               borderColor: isDark ? 'rgba(37, 99, 235, 0.4)' : 'rgba(37, 99, 235, 0.25)',
               marginBottom: 12,
             }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', color: '#2563EB', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#2563EB', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
                 Monthly Spending Limit
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={{ fontSize: 26, fontWeight: '800', color: '#2563EB', marginRight: 8 }}>₹</Text>
+                <Text style={{ fontSize: 28, fontWeight: '800', color: '#2563EB', marginRight: 8 }}>₹</Text>
                 <TextInput
-                  style={{ flex: 1, fontSize: 26, fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A', padding: 0 }}
+                  style={{ flex: 1, fontSize: 28, fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A', padding: 0 }}
                   keyboardType="numeric"
                   value={newBudget}
                   onChangeText={setNewBudget}
@@ -2352,7 +2352,7 @@ export default function DashboardScreen({ navigation, route }) {
                 borderWidth: 1,
                 borderColor: isDark ? colors.border : '#E2E8F0',
               }}>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: isDark ? colors.textSecondary : '#64748B', marginBottom: 4 }} numberOfLines={1}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: isDark ? colors.textSecondary : '#64748B', marginBottom: 4 }} numberOfLines={1}>
                   💼 Monthly Income
                 </Text>
                 <TextInput
@@ -2374,7 +2374,7 @@ export default function DashboardScreen({ navigation, route }) {
                 borderWidth: 1,
                 borderColor: isDark ? colors.border : '#E2E8F0',
               }}>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: isDark ? colors.textSecondary : '#64748B', marginBottom: 4 }} numberOfLines={1}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: isDark ? colors.textSecondary : '#64748B', marginBottom: 4 }} numberOfLines={1}>
                   📅 Reset Day
                 </Text>
                 <TextInput
@@ -2453,7 +2453,7 @@ export default function DashboardScreen({ navigation, route }) {
                 return (
                   <View key={item.id || idx} style={styles.shortcutRow}>
                     <View style={[styles.shortcutRowIcon, { borderColor: catColor + '50' }]}>
-                      <Text style={{ fontSize: 20 }}>{item.icon || '💸'}</Text>
+                      <Text style={{ fontSize: 18 }}>{item.icon || '💸'}</Text>
                     </View>
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.shortcutRowTitle}>{item.label}</Text>
@@ -2486,7 +2486,7 @@ export default function DashboardScreen({ navigation, route }) {
               })}
               {quickShortcuts.length === 0 && (
                 <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-                  <Text style={{ color: '#64748B', fontSize: 13 }}>No shortcuts configured yet.</Text>
+                  <Text style={{ color: '#64748B', fontSize: 14 }}>No shortcuts configured yet.</Text>
                 </View>
               )}
             </ScrollView>
@@ -2565,7 +2565,7 @@ export default function DashboardScreen({ navigation, route }) {
                         setShortcutIcon(ic);
                       }}
                     >
-                      <Text style={{ fontSize: 22 }}>{ic}</Text>
+                      <Text style={{ fontSize: 18 }}>{ic}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -2614,7 +2614,7 @@ export default function DashboardScreen({ navigation, route }) {
                         setShortcutCategory(cat.id);
                       }}
                     >
-                      <Text style={{ fontSize: 13, marginRight: 4 }}>{cat.icon}</Text>
+                      <Text style={{ fontSize: 14, marginRight: 4 }}>{cat.icon}</Text>
                       <Text
                         style={[
                           styles.catChoiceChipText,
@@ -3033,7 +3033,7 @@ const styles = StyleSheet.create({
   },
   heroBalanceLabel: {
     color: 'rgba(255, 255, 255, 0.88)',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     marginBottom: 4,
     letterSpacing: 0.3,
@@ -3051,13 +3051,13 @@ const styles = StyleSheet.create({
   },
   heroBalanceAmount: {
     color: '#FFFFFF',
-    fontSize: 42,
+    fontSize: 28,
     fontWeight: '900',
     letterSpacing: -1,
   },
   heroBalanceCents: {
     color: 'rgba(255, 255, 255, 0.65)',
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: '700',
   },
   heroSpentBadgeRow: {
@@ -3083,7 +3083,7 @@ const styles = StyleSheet.create({
   heroSpentBudgetDivider: {
     color: 'rgba(255, 255, 255, 0.5)',
     marginHorizontal: 7,
-    fontSize: 10,
+    fontSize: 12,
   },
   heroSpentBudgetText: {
     color: 'rgba(255, 255, 255, 0.92)',
@@ -3126,7 +3126,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   yourMoneyTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -3179,7 +3179,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   bentoBadgeText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   bentoCardLabel: {
@@ -3188,14 +3188,14 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   bentoCardAmount: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
     marginTop: 2,
     letterSpacing: -0.3,
   },
   bentoCardSub: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: '#94A3B8',
     marginTop: 2,
@@ -3222,7 +3222,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   budgetHealthTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#1E293B',
   },
@@ -3241,7 +3241,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   budgetHealthScoreText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   budgetHealthTrack: {
@@ -3265,7 +3265,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   budgetHealthStatLabel: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#64748B',
   },
@@ -3323,12 +3323,12 @@ const styles = StyleSheet.create({
   },
   darkInsightGreetingText: {
     color: '#F8FAFC',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   lightInsightGreetingText: {
     color: '#0F172A',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   darkInsightBodyText: {
@@ -3368,12 +3368,12 @@ const styles = StyleSheet.create({
   },
   darkInsightActionText: {
     color: '#E0E7FF',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   lightInsightActionText: {
     color: '#FFFFFF',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
 
@@ -3398,7 +3398,7 @@ const styles = StyleSheet.create({
   },
   forThePeriodText: {
     color: '#2563EB',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   txExportBtn: {
@@ -3418,7 +3418,7 @@ const styles = StyleSheet.create({
   },
   txExportBtnText: {
     color: '#2563EB',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   txDateSubRow: {
@@ -3465,22 +3465,22 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   txSubtagText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
   },
   txDotSeparator: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#CBD5E1',
     marginHorizontal: 5,
   },
   txAmountNegative: {
-    fontSize: 15.5,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#EF4444',
   },
   txSubBalance: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
     marginTop: 2,
@@ -3553,12 +3553,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
   },
   viewAllLink: {
     color: '#2563EB',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -3592,7 +3592,7 @@ const styles = StyleSheet.create({
   },
   legendColTitle: {
     color: '#9CA3AF',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   legendItem: {
@@ -3647,7 +3647,7 @@ const styles = StyleSheet.create({
   },
   aiUnifiedBadgeText: {
     color: '#2563EB',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -3661,13 +3661,13 @@ const styles = StyleSheet.create({
   },
   aiUnifiedChatText: {
     color: '#2563EB',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     marginRight: 3,
   },
   aiUnifiedBody: {
     color: '#1E293B',
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     fontWeight: '500',
   },
@@ -3700,12 +3700,12 @@ const styles = StyleSheet.create({
   },
   toolBentoTitle: {
     color: '#1F2937',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   toolBentoSub: {
     color: '#6B7280',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 1,
   },
 
@@ -3736,7 +3736,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   forecastTitle: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '700',
     color: '#0F172A',
   },
@@ -3755,7 +3755,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   forecastPillText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   forecastHeadline: {
@@ -3783,14 +3783,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   forecastMetricLabel: {
-    fontSize: 9.5,
+    fontSize: 12.5,
     color: '#64748B',
     marginBottom: 2,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   forecastMetricVal: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -3838,13 +3838,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   impulsePillText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   impulseSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 3,
     lineHeight: 15,
@@ -3879,7 +3879,7 @@ const styles = StyleSheet.create({
   },
   expAmountBold: {
     color: '#1F2937',
-    fontSize: 15.5,
+    fontSize: 14.5,
     fontWeight: '800',
   },
   exportPill: {
@@ -3893,7 +3893,7 @@ const styles = StyleSheet.create({
   },
   exportPillText: {
     color: '#4B5563',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -3918,13 +3918,13 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     color: '#1F2937',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     marginBottom: 6,
   },
   modalSubtitle: {
     color: '#6B7280',
-    fontSize: 13,
+    fontSize: 14,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 20,
@@ -3950,7 +3950,7 @@ const styles = StyleSheet.create({
   budgetInput: {
     flex: 1,
     color: '#1F2937',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
   },
   modalButtons: {
@@ -4020,14 +4020,14 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     color: '#94A3B8',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 4,
   },
   metricVal: {
     color: '#F1F5F9',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
   },
 
@@ -4054,7 +4054,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
   },
   pulseLightHeaderTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#64748B',
     letterSpacing: 0.8,
@@ -4075,7 +4075,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   pulsePaceBadgeText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '800',
   },
   pulseLightMetricsRow: {
@@ -4095,7 +4095,7 @@ const styles = StyleSheet.create({
   },
   pulseLightMetricLabel: {
     color: '#94A3B8',
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.5,
     marginBottom: 3,
@@ -4137,7 +4137,7 @@ const styles = StyleSheet.create({
   },
   expCategory: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '600' },
   expDate: { color: COLORS.textMuted, fontSize: 12, marginTop: 2 },
-  expAmount: { color: COLORS.red, fontSize: 15, fontWeight: 'bold' },
+  expAmount: { color: COLORS.red, fontSize: 14, fontWeight: 'bold' },
 
   // ── Quick Log Shortcuts ──
   quickSection: {
@@ -4176,7 +4176,7 @@ const styles = StyleSheet.create({
   },
   quickCustomizeText: {
     color: '#2563EB',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   quickLogScroll: {
@@ -4213,7 +4213,7 @@ const styles = StyleSheet.create({
   },
   quickCardLabel: {
     color: '#64748B',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     marginTop: 1,
   },
@@ -4312,7 +4312,7 @@ const styles = StyleSheet.create({
   },
   actionDockCountText: {
     color: '#818CF8',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
   },
   actionDockEditBtn: {
@@ -4327,7 +4327,7 @@ const styles = StyleSheet.create({
   },
   actionDockEditText: {
     color: '#06B6D4',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   actionDock: {
@@ -4377,7 +4377,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   actionModalCountLabel: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 0.8,
@@ -4392,7 +4392,7 @@ const styles = StyleSheet.create({
   },
   actionModalCountPillText: {
     color: '#10B981',
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
   },
   actionModalGrid: {
@@ -4420,12 +4420,12 @@ const styles = StyleSheet.create({
   },
   actionModalItemTitle: {
     color: '#F8FAFC',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   actionModalItemDesc: {
     color: '#64748B',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 2,
   },
   actionModalCheckbox: {
@@ -4476,7 +4476,7 @@ const styles = StyleSheet.create({
   },
   quickCustomizeText: {
     color: '#06B6D4',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   quickAddChip: {
@@ -4573,18 +4573,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   shortcutRowCat: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
   shortcutRowDot: {
     color: '#475569',
     marginHorizontal: 5,
-    fontSize: 10,
+    fontSize: 12,
   },
   shortcutRowAmt: {
     color: '#F8FAFC',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   shortcutActionBtn: {
@@ -4627,7 +4627,7 @@ const styles = StyleSheet.create({
 
   // ── Form Inputs ──
   formInputLabel: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 0.8,
@@ -4677,7 +4677,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
   },
   catChipsRow: {
@@ -4739,7 +4739,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   restoreWidgetsText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#64748B',
   },
@@ -4755,7 +4755,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   pinHomeText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#2563EB',
   },
@@ -4775,7 +4775,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   widgetLiveText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     color: '#10B981',
     letterSpacing: 0.5,
@@ -4805,13 +4805,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   widgetCardTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   widgetCardSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 1,
   },
@@ -4821,7 +4821,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   widgetStatusText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   velocityMetricsRow: {
@@ -4841,7 +4841,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   velocityMetricCaption: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 0.5,
@@ -4853,7 +4853,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   velocityMetricUnit: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
     color: '#94A3B8',
   },
@@ -4872,7 +4872,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   cleanRunwaySubtitle: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   cleanRunwayTrack: {
@@ -4892,11 +4892,11 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cleanRunwayPaceText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   savingsAmountCurrent: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -4906,7 +4906,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   savingsRemainingText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#10B981',
   },
@@ -5012,7 +5012,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subRadarName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
   },
@@ -5024,7 +5024,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   subRadarDueText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '700',
   },
   subRadarAmount: {
@@ -5033,7 +5033,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   subRadarAmountCycle: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
     color: '#64748B',
   },
@@ -5103,7 +5103,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   aiAlertCountText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#D97706',
   },
@@ -5146,12 +5146,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   aiAlertPillText: {
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
   aiAlertMessageText: {
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     fontWeight: '500',
     color: '#1F2937',
@@ -5206,7 +5206,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   waModernTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -5223,7 +5223,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   waModernSpeedText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#059669',
   },
@@ -5259,7 +5259,7 @@ const styles = StyleSheet.create({
   },
   waModernActionText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.1,
     flexShrink: 1,
@@ -5307,7 +5307,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modernMetricCaption: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 0.5,
@@ -5319,7 +5319,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   modernMetricUnit: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
     color: '#94A3B8',
   },
@@ -5340,13 +5340,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   todaySpendPillText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#334155',
     maxWidth: 90,
   },
   todaySpendPillAmount: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#EF4444',
   },

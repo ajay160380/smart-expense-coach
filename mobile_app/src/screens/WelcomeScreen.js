@@ -940,7 +940,7 @@ const artStyles = StyleSheet.create({
     elevation: 4,
   },
   robotSpeechRupee: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '900',
     color: '#059669',
   },
@@ -1191,7 +1191,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   heroTitleSmall: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '700',
     color: '#0F172A',
     marginBottom: -2,
@@ -1211,14 +1211,14 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   heroTitleHighlightBlue: {
-    fontSize: 33,
+    fontSize: 28,
     fontWeight: '900',
     color: '#2563EB',
     lineHeight: 37,
     letterSpacing: -0.5,
   },
   heroTitleHighlightGreen: {
-    fontSize: 33,
+    fontSize: 28,
     fontWeight: '900',
     color: '#10B981',
     lineHeight: 37,
@@ -1226,7 +1226,7 @@ const styles = StyleSheet.create({
   },
 
   slideSubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#475569',
     lineHeight: 18.5,
     marginTop: 2,
@@ -1251,7 +1251,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   catPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -1298,12 +1298,12 @@ const styles = StyleSheet.create({
   },
   accentDash: {
     color: '#60A5FA',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
   },
   tapToSpeakText: {
     color: '#2563EB',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
     marginHorizontal: 3,
   },
@@ -1340,7 +1340,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   transTitle: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -1351,7 +1351,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   transTime: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   transDot: {
@@ -1366,19 +1366,19 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   autoLoggedText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: '#16A34A',
   },
   transAmount: {
-    fontSize: 15.5,
+    fontSize: 14.5,
     fontWeight: '900',
     color: '#DC2626',
   },
 
   // ── Slide 2 Styling ──
   slideSubtitleGreen: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#334155',
     lineHeight: 18.5,
     marginTop: 4,
@@ -1458,7 +1458,7 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   cardMicroPillText: {
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#059669',
     letterSpacing: 0.2,
@@ -1560,20 +1560,20 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   smartCoachBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#2563EB',
     letterSpacing: 0.5,
   },
   welcomeText: {
-    fontSize: 25,
+    fontSize: 28,
     fontWeight: '800',
     color: '#0F172A',
     lineHeight: 30,
     textAlign: 'center',
   },
   expenseTrackerText: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: '900',
     color: '#2563EB',
     lineHeight: 35,
@@ -1581,7 +1581,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   slide3Subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
     lineHeight: 18.5,
     textAlign: 'center',
@@ -1611,7 +1611,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryBtnText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
   },

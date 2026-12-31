@@ -263,13 +263,13 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#1F2937',
     letterSpacing: -0.3,
   },
   headerSub: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#6B7280',
     marginTop: 1,
   },
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   },
   countBadgeText: {
     color: '#2563EB',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   charCount: {
     color: '#9CA3AF',
-    fontSize: 11,
+    fontSize: 12,
   },
   saveButton: {
     borderRadius: 12,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   noteDate: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#9CA3AF',
   },
   deleteButton: {
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: '#6B7280',
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 10,
   },
   emptyIconBox: {
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyText: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#1F2937',
     marginBottom: 6,

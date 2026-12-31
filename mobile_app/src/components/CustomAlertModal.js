@@ -527,12 +527,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   typeBadgeText: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   titleText: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
     color: '#111827',
     textAlign: 'center',
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   },
   primaryDestructiveBtnText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.3,
   },
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
   },
   primaryActionBtnText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.3,
   },

@@ -137,7 +137,7 @@ export default function AdminPanelScreen({ navigation }) {
         </View>
         <View style={[styles.center, { backgroundColor: colors.bg }]}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={{ marginTop: 12, color: colors.textMuted, fontSize: 13 }}>Loading users &amp; feedback...</Text>
+          <Text style={{ marginTop: 12, color: colors.textMuted, fontSize: 14 }}>Loading users &amp; feedback...</Text>
         </View>
       </SafeAreaView>
     );
@@ -159,10 +159,10 @@ export default function AdminPanelScreen({ navigation }) {
         </View>
         <View style={[styles.center, { backgroundColor: colors.bg, padding: 24 }]}>
           <Ionicons name="alert-circle-outline" size={44} color="#EF4444" />
-          <Text style={{ marginTop: 10, color: colors.textPrimary, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>
+          <Text style={{ marginTop: 10, color: colors.textPrimary, fontWeight: '700', fontSize: 14, textAlign: 'center' }}>
             Could not load Admin Panel
           </Text>
-          <Text style={{ marginTop: 6, color: colors.textMuted, fontSize: 13, textAlign: 'center' }}>
+          <Text style={{ marginTop: 6, color: colors.textMuted, fontSize: 14, textAlign: 'center' }}>
             {errorText}
           </Text>
           <TouchableOpacity
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerTitle: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     marginLeft: 6,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   tabTextActive: {
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   userInfo: {
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   username: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     maxWidth: '70%',
   },
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   },
   adminBadgeText: {
     color: '#A855F7',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   metaRow: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   userDate: {
-    fontSize: 11,
+    fontSize: 12,
   },
 
   deleteBtn: {
@@ -653,11 +653,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   feedbackUser: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   feedbackSource: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   feedbackDate: {
-    fontSize: 11,
+    fontSize: 12,
     marginBottom: 8,
   },
   feedbackDivider: {

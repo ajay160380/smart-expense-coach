@@ -307,10 +307,10 @@ export default function AnalyticsScreen({ navigation }) {
             {/* Clean Single Runway Gauge */}
             <View style={{ marginTop: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                <Text style={{ fontSize: 12.5, color: isDark ? colors.textSecondary : '#64748B' }}>
                   Month: <Text style={{ fontWeight: '700', color: isDark ? colors.textPrimary : '#0F172A' }}>{currentDay}/{daysInMonth}d ({monthElapsedPct}%)</Text>
                 </Text>
-                <Text style={{ fontSize: 11.5, color: isDark ? colors.textSecondary : '#64748B' }}>
+                <Text style={{ fontSize: 12.5, color: isDark ? colors.textSecondary : '#64748B' }}>
                   Budget Used: <Text style={{ fontWeight: '700', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>{budgetUsedPct}%</Text>
                 </Text>
               </View>
@@ -326,7 +326,7 @@ export default function AnalyticsScreen({ navigation }) {
                 />
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
+                <Text style={{ fontSize: 12.5, fontWeight: '600', color: budgetUsedPct > monthElapsedPct ? '#EF4444' : '#10B981' }}>
                   {budgetUsedPct > monthElapsedPct ? '⚠️ Pacing higher than monthly timeline' : '✅ Pacing safely within budget'}
                 </Text>
               </View>
@@ -426,7 +426,7 @@ export default function AnalyticsScreen({ navigation }) {
                   <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: 'rgba(37, 99, 235, 0.12)', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}>
                     <Ionicons name="sparkles" size={14} color="#2563EB" />
                   </View>
-                  <Text style={{ color: isDark ? '#60A5FA' : '#2563EB', fontWeight: '800', fontSize: 13.5 }}>Smart AI Summary</Text>
+                  <Text style={{ color: isDark ? '#60A5FA' : '#2563EB', fontWeight: '800', fontSize: 14.5 }}>Smart AI Summary</Text>
                 </View>
                 {aiReport.split('\n').filter(l => l.trim().length > 0).map((line, idx) => {
                   const cleaned = line.replace(/^[\*\-\•]\s*/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
@@ -471,7 +471,7 @@ export default function AnalyticsScreen({ navigation }) {
                     ))}
                   </View>
                 </ScrollView>
-                <Text style={{ fontSize: 11, color: isDark ? colors.textMuted : '#64748B', marginTop: 8 }}>
+                <Text style={{ fontSize: 12, color: isDark ? colors.textMuted : '#64748B', marginTop: 8 }}>
                   Recent 16 weeks intensity (lighter = ₹0, deeper blue = higher daily spend)
                 </Text>
               </View>
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   },
   statCardHalfAmount: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '900',
     marginBottom: 10,
     letterSpacing: -0.5,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
   },
   statCardHalfFooterText: {
     color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     marginLeft: 6,
   },
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
   },
   cardHeading: {
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
   },
   subtleBadgeText: {
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   catGridName: {
     flex: 1,
     color: '#1F2937',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   catGridPercent: {
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
   },
   catGridAmount: {
     color: '#1F2937',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
   },
 
@@ -703,12 +703,12 @@ const styles = StyleSheet.create({
   },
   barValue: {
     color: '#6B7280',
-    fontSize: 9.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   barLabel: {
     color: '#6B7280',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   },
   aiReportText: {
     color: '#4B5563',
-    fontSize: 13.5,
+    fontSize: 14.5,
     lineHeight: 20,
     fontWeight: '500',
   },
@@ -778,13 +778,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   burnCardTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   burnCardSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 1,
   },
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   burnStatusText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   burnMetricsRow: {
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   burnMetricCaption: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 0.5,
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   burnMetricUnit: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
     color: '#94A3B8',
   },

@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: '#1F2937',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.2,
   },

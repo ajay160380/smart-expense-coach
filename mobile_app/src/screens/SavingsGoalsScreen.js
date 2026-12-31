@@ -473,7 +473,7 @@ export default function SavingsGoalsScreen({ navigation }) {
                     ]}
                     onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setGoalIcon(icon); }}
                   >
-                    <Text style={{ fontSize: 24 }}>{icon}</Text>
+                    <Text style={{ fontSize: 28 }}>{icon}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: '#FFFFFF',
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: '800',
     letterSpacing: 0.3,
   },
@@ -560,20 +560,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   summaryLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: 'rgba(255, 255, 255, 0.8)',
     letterSpacing: 1.2,
     marginBottom: 4,
   },
   summaryAmount: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   summarySubtext: {
-    fontSize: 13,
+    fontSize: 14,
     color: 'rgba(255, 255, 255, 0.8)',
     marginTop: 2,
     fontWeight: '500',
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ringPercent: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statNumber: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: THEME.textPrimary,
     marginBottom: 16,
@@ -705,10 +705,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#DDD6FE',
   },
-  goalIconLarge: { fontSize: 26 },
+  goalIconLarge: { fontSize: 28 },
   goalName: {
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
   },
   goalPercentText: {
     color: '#FF6B35',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
   },
 
@@ -751,12 +751,12 @@ const styles = StyleSheet.create({
   },
   savedText: {
     color: '#22C55E',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   targetText: {
     color: '#1F2937',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   deadlinePill: {
@@ -774,12 +774,12 @@ const styles = StyleSheet.create({
   },
   deadlineText: {
     color: '#6B7280',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   etaText: {
     color: '#9CA3AF',
-    fontSize: 11,
+    fontSize: 12,
     marginBottom: 10,
   },
 
@@ -832,7 +832,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 13,
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     borderWidth: 1.5,
     borderColor: '#E5E7EB',
   },
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
   },
   completedAmount: {
     color: '#22C55E',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
   },
 
@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     color: '#1F2937',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
   },
   modalCloseBtn: {
@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#4B5563',
     textTransform: 'uppercase',
@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 15,
     color: '#1F2937',
-    fontSize: 16,
+    fontSize: 14,
     borderWidth: 1.5,
     borderColor: '#E5E7EB',
     fontWeight: '500',

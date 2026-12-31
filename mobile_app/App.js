@@ -280,7 +280,7 @@ function MainTabNavigator() {
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: isDark ? colors.textSecondary : '#94A3B8',
           tabBarLabelStyle: {
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: '700',
             letterSpacing: 0.3,
           },
@@ -324,7 +324,7 @@ function MainTabNavigator() {
           tabBarBadgeStyle: {
             backgroundColor: '#EF4444',
             color: '#FFFFFF',
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: '900',
             lineHeight: 12,
             minWidth: 16,
@@ -977,10 +977,10 @@ export default function App() {
         <StatusBar style="light" />
         <View style={styles.loadingContent}>
           <Logo size={0.7} circle={true} showText={false} />
-          <Text style={{ color: '#fff', fontSize: 20, marginTop: 28, fontWeight: '700' }}>
+          <Text style={{ color: '#fff', fontSize: 18, marginTop: 28, fontWeight: '700' }}>
             Expense Tracker is Locked
           </Text>
-          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, marginTop: 6, textAlign: 'center', paddingHorizontal: 30 }}>
+          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 6, textAlign: 'center', paddingHorizontal: 30 }}>
             Authenticate with Fingerprint, Face or Screen Lock
           </Text>
           <TouchableOpacity 
@@ -1000,7 +1000,7 @@ export default function App() {
             onPress={triggerBiometricUnlock}
           >
             <Ionicons name="finger-print" size={22} color="#fff" style={{ marginRight: 8 }} />
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Unlock App</Text>
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Unlock App</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={{ marginTop: 18, padding: 8 }}
@@ -1113,7 +1113,7 @@ function RootThemedShell({
           }}
         >
           <ActivityIndicator size="small" color="#60A5FA" />
-          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+          <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
             Reading payment & auto-saving...
           </Text>
         </View>

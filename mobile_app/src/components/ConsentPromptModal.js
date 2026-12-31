@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   body: {
-    fontSize: 13.5,
+    fontSize: 14.5,
     color: '#475569',
     textAlign: 'center',
     lineHeight: 20,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     color: '#2563EB',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   dot: {
