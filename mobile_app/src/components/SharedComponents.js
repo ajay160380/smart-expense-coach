@@ -61,6 +61,16 @@ export function GradientButton({
   icon,
 }) {
   const scale = useRef(new Animated.Value(1)).current;
+  const progressScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.spring(progressScale, {
+      toValue: loading ? 0.96 : 1,
+      tension: 120,
+      friction: 12,
+      useNativeDriver: true,
+    }).start();
+  }, [loading, progressScale]);
 
   const handlePressIn = () => {
     Animated.spring(scale, { toValue: 0.96, useNativeDriver: true }).start();
@@ -70,7 +80,7 @@ export function GradientButton({
   };
 
   return (
-    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+    <Animated.View style={[{ transform: [{ scale }, { scaleX: progressScale }], opacity: loading ? 0.88 : 1 }, style]}>
       <TouchableOpacity
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
@@ -85,7 +95,10 @@ export function GradientButton({
           end={{ x: 1, y: 0 }}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <View style={styles.gradBtnContent}>
+              <ActivityIndicator color="#fff" size="small" />
+              <Text style={[styles.gradBtnText, { marginLeft: 8 }, textStyle]}>Saving...</Text>
+            </View>
           ) : (
             <View style={styles.gradBtnContent}>
               {icon && <Text style={{ marginRight: 8 }}>{icon}</Text>}

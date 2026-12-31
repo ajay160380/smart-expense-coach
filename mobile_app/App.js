@@ -18,7 +18,7 @@ if (__DEV__) {
 }
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer, createNavigationContainerRef, getFocusedRouteNameFromRoute, getStateFromPath as defaultGetStateFromPath, DefaultTheme, DarkTheme } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Alert, PermissionsAndroid, DeviceEventEmitter, Vibration, AppState, Modal, NativeModules } from 'react-native';
 
@@ -133,10 +133,10 @@ function HomeStackScreen() {
     <HomeStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: colors.bg } }}>
       <HomeStack.Screen name="DashboardMain" getComponent={getDashboardScreen} />
       <HomeStack.Screen name="Profile" getComponent={getProfileScreen} />
-      <HomeStack.Screen name="AIChat" getComponent={getAIChatScreen} />
-      <HomeStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} />
-      <HomeStack.Screen name="AddExpense" getComponent={getAddExpenseScreen} />
-      <HomeStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} />
+      <HomeStack.Screen name="AIChat" getComponent={getAIChatScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
+      <HomeStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
+      <HomeStack.Screen name="AddExpense" getComponent={getAddExpenseScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
+      <HomeStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
       <HomeStack.Screen name="Subscriptions" getComponent={getSubscriptionsScreen} />
       <HomeStack.Screen name="Notifications" getComponent={getNotificationsScreen} />
       <HomeStack.Screen name="Notepad" getComponent={getNotepadScreen} />
@@ -174,13 +174,13 @@ function MoreStackScreen() {
     <MoreStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: colors.bg } }}>
       <MoreStack.Screen name="MoreMain" getComponent={getMoreFeaturesScreen} />
       <MoreStack.Screen name="Profile" getComponent={getProfileScreen} />
-      <MoreStack.Screen name="AIChat" getComponent={getAIChatScreen} />
+      <MoreStack.Screen name="AIChat" getComponent={getAIChatScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
       <MoreStack.Screen name="Analytics" getComponent={getAnalyticsScreen} />
       <MoreStack.Screen name="MoneyBreakdown" getComponent={getMoneyBreakdownScreen} />
       <MoreStack.Screen name="SavingsGoals" getComponent={getSavingsGoalsScreen} />
-      <MoreStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} />
+      <MoreStack.Screen name="ExpenseSplit" getComponent={getExpenseSplitScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
       <MoreStack.Screen name="Subscriptions" getComponent={getSubscriptionsScreen} />
-      <MoreStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} />
+      <MoreStack.Screen name="VoiceExpense" getComponent={getVoiceExpenseScreen} options={{ ...TransitionPresets.ModalPresentationIOS, gestureEnabled: true }} />
       <MoreStack.Screen name="AdminPanel" getComponent={getAdminPanelScreen} />
       <MoreStack.Screen name="Notepad" getComponent={getNotepadScreen} />
       <MoreStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />

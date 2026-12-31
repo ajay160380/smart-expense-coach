@@ -18,7 +18,7 @@ export function ScreenLoadingSkeleton({ rows = 4 }) {
     return () => loop.stop();
   }, [pulse]);
 
-  const cardBg = isDark ? colors.surface : '#FFFFFF';
+  const cardBg = colors.glass || (isDark ? colors.surface : '#FFFFFF');
   const barBg = isDark ? '#273549' : '#E2E8F0';
 
   return (
@@ -40,6 +40,24 @@ export function ScreenLoadingSkeleton({ rows = 4 }) {
         </Animated.View>
       ))}
     </View>
+  );
+}
+
+export function FadeInContent({ children, style }) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(6)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+      Animated.spring(translateY, { toValue: 0, tension: 120, friction: 14, useNativeDriver: true }),
+    ]).start();
+  }, [opacity, translateY]);
+
+  return (
+    <Animated.View style={[style, { opacity, transform: [{ translateY }] }]}>
+      {children}
+    </Animated.View>
   );
 }
 

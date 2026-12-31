@@ -13,7 +13,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Logo from '../components/Logo';
-import { GlassCard, AnimatedNumber, EmptyState, StatCard, SectionHeader } from '../components/SharedComponents';
+import { GlassCard, EmptyState, StatCard, SectionHeader } from '../components/SharedComponents';
+import NumberRoll from '../components/NumberRoll';
 import DonutChart from '../components/DonutChart';
 import { useTheme } from '../theme/ThemeContext';
 
@@ -1175,8 +1176,8 @@ export default function DashboardScreen({ navigation, route }) {
               <Text style={styles.heroBalanceLabel}>Total Spent</Text>
               <View style={styles.heroBalanceRow}>
                 <Text style={styles.heroCurrencySymbol}>₹</Text>
-                <AnimatedNumber
-                  value={spent}
+                <NumberRoll
+                  value={Math.round(Number(spent) || 0).toLocaleString('en-IN')}
                   style={styles.heroBalanceAmount}
                 />
                 <Text style={styles.heroBalanceCents}>.00</Text>

@@ -384,7 +384,7 @@ export default function AddExpenseScreen({ route, navigation }) {
                   key={val}
                   style={[styles.presetChip, { backgroundColor: selectedCat.color + '20', borderWidth: 1, borderColor: selectedCat.color + '35' }]}
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    Haptics.selectionAsync().catch(() => {});
                     const current = parseFloat(amount) || 0;
                     setAmount(String(current + val));
                   }}
@@ -396,7 +396,7 @@ export default function AddExpenseScreen({ route, navigation }) {
                 <TouchableOpacity
                   style={[styles.presetChip, { backgroundColor: isDark ? colors.bgElevated : '#F1F5F9', borderWidth: 1, borderColor: isDark ? colors.border : '#CBD5E1' }]}
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    Haptics.selectionAsync().catch(() => {});
                     setAmount('');
                   }}
                 >
@@ -426,6 +426,7 @@ export default function AddExpenseScreen({ route, navigation }) {
                       category === cat.key && { backgroundColor: cat.color + '20', borderColor: cat.color, borderWidth: 1.5, shadowColor: cat.color, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 }
                     ]}
                     onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
                       manualCategoryRef.current = true;
                       setCategory(cat.key);
                     }}
@@ -476,7 +477,7 @@ export default function AddExpenseScreen({ route, navigation }) {
                   <TouchableOpacity
                     key={q.label}
                     onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      Haptics.selectionAsync().catch(() => {});
                       setDescription(q.text);
                       setCategory(q.cat);
                     }}
@@ -498,14 +499,14 @@ export default function AddExpenseScreen({ route, navigation }) {
                 <Text style={[styles.label, isDark && { color: colors.textSecondary }, { marginBottom: 0 }]}>DATE</Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <TouchableOpacity 
-                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setExpDate(TODAY); }}
+                    onPress={() => { Haptics.selectionAsync().catch(() => {}); setExpDate(TODAY); }}
                     style={[styles.dateChip, isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border }, expDate === TODAY && { backgroundColor: selectedCat.color + '33', borderColor: selectedCat.color }]}
                   >
                     <Text style={[styles.dateChipText, isDark && { color: colors.textSecondary }, expDate === TODAY && { color: selectedCat.color, fontWeight: '700' }]}>Today</Text>
                   </TouchableOpacity>
                   <TouchableOpacity 
                     onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      Haptics.selectionAsync().catch(() => {});
                       setExpDate(YESTERDAY);
                     }}
                     style={[styles.dateChip, isDark && { backgroundColor: colors.bgElevated, borderColor: colors.border }, expDate === YESTERDAY && { backgroundColor: selectedCat.color + '33', borderColor: selectedCat.color }]}
