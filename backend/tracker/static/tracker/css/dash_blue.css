@@ -40,7 +40,16 @@
     --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 10px 26px -6px rgba(30, 58, 138, 0.11);
     --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 18px 40px -8px rgba(30, 58, 138, 0.16);
-    --glass-filter: none;
+    --glass-filter: blur(18px) saturate(160%);
+    --sp-1: 8px;
+    --sp-2: 16px;
+    --sp-3: 24px;
+    --sp-4: 32px;
+    --sp-5: 40px;
+    --fs-caption: 12px;
+    --fs-body: 14px;
+    --fs-title: 18px;
+    --fs-hero: 28px;
 }
 
 html[data-theme="dark"] {

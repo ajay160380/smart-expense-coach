@@ -42,14 +42,15 @@ html[data-theme="dark"] {
     --shadow-glow: 0 10px 28px rgba(59, 130, 246, 0.30) !important;
 }
 
-/* Global Blue Noir Canvas Grid + Subtle Overhead Blue Aura */
+/* Global Blue Noir Canvas Grid + Dual Ambient Light Glow */
 html[data-theme="dark"] body {
     background-color: #000000 !important;
     background-image:
-        radial-gradient(ellipse 85% 420px at 50% -60px, rgba(59, 130, 246, 0.18), transparent 72%),
+        radial-gradient(ellipse 75% 380px at 82% -40px, rgba(59, 130, 246, 0.22), transparent 68%),
+        radial-gradient(ellipse 65% 360px at 14% 94%, rgba(139, 92, 246, 0.14), transparent 68%),
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 40px 40px, 40px 40px !important;
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px !important;
     background-attachment: fixed !important;
     color: #ffffff !important;
 }
