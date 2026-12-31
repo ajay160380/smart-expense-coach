@@ -29,10 +29,12 @@ export function GlassCard({ children, style, onPress }) {
     <Wrapper
       style={[
         styles.glassCard,
+        {
+          backgroundColor: colors.glass,
+          borderColor: colors.glassBorder,
+        },
         style,
         isDark && {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
           shadowColor: '#000',
           shadowOpacity: 0.35,
         },
@@ -258,12 +260,12 @@ export function SectionHeader({ title, actionText = 'View All >', onAction }) {
 }
 
 const styles = StyleSheet.create({
-  // ── Pure White Card ──
+  // ── Layered Glass Card ──
   glassCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.glass,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: '#F1F3F9',
+    borderColor: COLORS.glassBorder,
     padding: SPACING.lg,
     ...SHADOW.card,
   },
@@ -316,15 +318,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   emptyIcon: {
-    fontSize: 52,
-    marginBottom: 14,
+    fontSize: 28,
+    marginBottom: 16,
   },
   emptyTitle: {
     color: COLORS.textPrimary,
     fontSize: FONT.lg,
     fontWeight: '700',
     textAlign: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   emptyMessage: {
     color: COLORS.textSecondary,
@@ -333,10 +335,10 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   emptyAction: {
-    marginTop: 18,
+    marginTop: 16,
     backgroundColor: COLORS.primary,
-    paddingHorizontal: 22,
-    paddingVertical: 11,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
     borderRadius: RADIUS.pill,
     ...SHADOW.sm,
   },
