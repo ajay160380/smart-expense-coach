@@ -46,7 +46,13 @@ export default function HistoryScreen({ navigation }) {
   const [data, setData] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(searchQuery), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
   const [undoExpenseId, setUndoExpenseId] = useState(null);
   const undoTimerRef = useRef(null);
 
@@ -201,14 +207,14 @@ export default function HistoryScreen({ navigation }) {
     return data.transactions.filter((exp) => {
       const matchesCategory =
         selectedCategory === 'all' || (exp.category || '').toLowerCase() === selectedCategory.toLowerCase();
-      const query = searchQuery.trim().toLowerCase();
+      const query = debouncedQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
         (exp.description && exp.description.toLowerCase().includes(query)) ||
         (exp.category && exp.category.toLowerCase().includes(query));
       return matchesCategory && matchesSearch;
     });
-  }, [data?.transactions, selectedCategory, searchQuery]);
+  }, [data?.transactions, selectedCategory, debouncedQuery]);
 
   const filteredTotal = useMemo(() => {
     return filteredTransactions.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0);

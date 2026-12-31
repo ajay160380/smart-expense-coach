@@ -1088,9 +1088,13 @@
     document.getElementById('month-label').textContent = today.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
     const topSearchEl = document.getElementById('top-search-input');
     if (topSearchEl) {
+      let topSearchTimer = null;
       topSearchEl.addEventListener('input', () => {
-        const s = document.getElementById('search-input');
-        if (s) { s.value = topSearchEl.value; renderTxns(); }
+        clearTimeout(topSearchTimer);
+        topSearchTimer = setTimeout(() => {
+          const s = document.getElementById('search-input');
+          if (s) { s.value = topSearchEl.value; renderTxns(); }
+        }, 200);
       });
       topSearchEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -2483,7 +2487,7 @@
         const data = await res.json();
         if (res.ok && data.profile_picture) {
           const av = document.getElementById('set-avatar-letter');
-          if (av) av.innerHTML = `<img src="${esc(data.profile_picture)}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
+          if (av) av.innerHTML = `<img loading="lazy" src="${esc(data.profile_picture)}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
           showToast('Profile photo updated! 📷', 'success');
         } else {
           showToast(data.error || 'Photo upload failed', 'error');
