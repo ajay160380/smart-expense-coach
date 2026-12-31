@@ -343,12 +343,9 @@ export default function RegisterScreen({ navigation, route }) {
                   </TouchableOpacity>
 
                   <TouchableOpacity activeOpacity={0.85} onPress={handleSendOTP} disabled={loading || googleLoading}>
-                    <LinearGradient
-                      colors={['#2563EB', '#1D4ED8']}
-                      style={[styles.button, loading && { opacity: 0.8 }]}
-                    >
+                    <View style={[styles.button, { backgroundColor: '#2563EB' }, loading && { opacity: 0.8 }]}>
                       {loading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.buttonText}>Send OTP</Text>}
-                    </LinearGradient>
+                    </View>
                   </TouchableOpacity>
                 </>
               ) : (
@@ -368,12 +365,9 @@ export default function RegisterScreen({ navigation, route }) {
                   />
                   
                   <TouchableOpacity activeOpacity={0.85} onPress={handleRegister} disabled={loading} style={{marginTop: 10}}>
-                    <LinearGradient
-                      colors={['#2563EB', '#1D4ED8']}
-                      style={[styles.button, loading && { opacity: 0.8 }]}
-                    >
+                    <View style={[styles.button, { backgroundColor: '#2563EB' }, loading && { opacity: 0.8 }]}>
                       {loading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.buttonText}>Verify & Sign Up</Text>}
-                    </LinearGradient>
+                    </View>
                   </TouchableOpacity>
                   
                   <TouchableOpacity

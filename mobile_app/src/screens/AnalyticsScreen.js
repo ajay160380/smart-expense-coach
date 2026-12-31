@@ -224,12 +224,7 @@ export default function AnalyticsScreen({ navigation }) {
           {/* ── 2 Side-by-Side Summary Cards (Purple & Orange from Image 2 Screen 3) ── */}
           <View style={styles.sideBySideRow}>
             {/* Card 1: Logo Blue (Total Spent / Limit) */}
-            <LinearGradient
-              colors={['#2563EB', '#1D4ED8']}
-              style={styles.statCardHalf}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
+            <View style={[styles.statCardHalf, { backgroundColor: '#2563EB' }]}>
               <Text style={styles.statCardHalfLabel}>Total Spent</Text>
               <Text style={styles.statCardHalfAmount}>
                 ₹{Math.round(stats.total_spent || 0).toLocaleString('en-IN')}
@@ -240,15 +235,10 @@ export default function AnalyticsScreen({ navigation }) {
                   {stats.transaction_count || 0} Txns
                 </Text>
               </View>
-            </LinearGradient>
+            </View>
 
             {/* Card 2: Orange (Daily Average / Pace) */}
-            <LinearGradient
-              colors={['#FF6B35', '#F97316']}
-              style={styles.statCardHalf}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
+            <View style={[styles.statCardHalf, { backgroundColor: '#FF6B35' }]}>
               <Text style={styles.statCardHalfLabel}>Avg / Day</Text>
               <Text style={styles.statCardHalfAmount}>
                 ₹{Math.round(stats.avg_per_day || 0).toLocaleString('en-IN')}
@@ -259,7 +249,7 @@ export default function AnalyticsScreen({ navigation }) {
                   {Math.round(stats.savings_rate || 0)}% Saved
                 </Text>
               </View>
-            </LinearGradient>
+            </View>
           </View>
 
           {/* ── BURN RATE & RUNWAY FORECASTER ── */}

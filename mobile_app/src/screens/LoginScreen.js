@@ -363,10 +363,7 @@ export default function LoginScreen({ navigation }) {
                       onPress={handleVerifyLoginOTP}
                       disabled={loading || googleLoading}
                     >
-                      <LinearGradient
-                        colors={['#10B981', '#059669']}
-                        style={[styles.button, loading && { opacity: 0.8 }]}
-                      >
+                      <View style={[styles.button, { backgroundColor: '#059669' }, loading && { opacity: 0.8 }]}>
                         {loading ? (
                           <ActivityIndicator color="#fff" size="small" />
                         ) : (
@@ -375,7 +372,7 @@ export default function LoginScreen({ navigation }) {
                             <Text style={styles.buttonText}>Verify & Sign In</Text>
                           </View>
                         )}
-                      </LinearGradient>
+                      </View>
                     </TouchableOpacity>
                   </>
                 ) : (
@@ -392,10 +389,7 @@ export default function LoginScreen({ navigation }) {
                       onPress={handleSendLoginOTP}
                       disabled={loading || googleLoading}
                     >
-                      <LinearGradient
-                        colors={['#10B981', '#059669']}
-                        style={[styles.button, loading && { opacity: 0.8 }]}
-                      >
+                      <View style={[styles.button, { backgroundColor: '#059669' }, loading && { opacity: 0.8 }]}>
                         {loading ? (
                           <ActivityIndicator color="#fff" size="small" />
                         ) : (
@@ -404,7 +398,7 @@ export default function LoginScreen({ navigation }) {
                             <Text style={styles.buttonText}>Send Verification OTP</Text>
                           </View>
                         )}
-                      </LinearGradient>
+                      </View>
                     </TouchableOpacity>
                   </>
                 )}
@@ -449,16 +443,13 @@ export default function LoginScreen({ navigation }) {
                   onPress={handleLogin}
                   disabled={loading || googleLoading}
                 >
-                  <LinearGradient
-                    colors={['#7C3AED', '#6D28D9']}
-                    style={[styles.button, loading && { opacity: 0.8 }]}
-                  >
+                  <View style={[styles.button, { backgroundColor: '#2563EB' }, loading && { opacity: 0.8 }]}>
                     {loading ? (
                       <ActivityIndicator color="#fff" size="small" />
                     ) : (
                       <Text style={styles.buttonText}>Sign In</Text>
                     )}
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               </>
             )}

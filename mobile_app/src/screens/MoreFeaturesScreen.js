@@ -613,11 +613,17 @@ export default function MoreFeaturesScreen({ navigation }) {
           )}
         </View>
 
-        <View style={{ alignItems: 'center', marginBottom: 14 }}>
+        <View style={{ marginBottom: 14 }}>
           <ReportBugButton
             context="more_features_support"
             identifier={profile?.email || profile?.phone_number || profile?.username || ''}
             label="Report Bug / Contact Support"
+            style={{
+              width: '100%',
+              justifyContent: 'center',
+              paddingVertical: 12,
+              borderRadius: 12,
+            }}
           />
         </View>
 

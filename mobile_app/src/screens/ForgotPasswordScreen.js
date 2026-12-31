@@ -167,9 +167,9 @@ export default function ForgotPasswordScreen({ navigation, route }) {
                   autoCorrect={false}
                 />
                 <TouchableOpacity activeOpacity={0.85} onPress={handleSendOTP} disabled={loading} style={{marginTop: 10}}>
-                  <LinearGradient colors={loading ? ['#E5E7EB', '#E5E7EB'] : ['#7C3AED', '#6D28D9']} style={styles.button}>
+                  <View style={[styles.button, { backgroundColor: loading ? '#E5E7EB' : '#2563EB' }]}>
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send OTP</Text>}
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               </>
             )}
@@ -187,9 +187,9 @@ export default function ForgotPasswordScreen({ navigation, route }) {
                   maxLength={6}
                 />
                 <TouchableOpacity activeOpacity={0.85} onPress={handleVerifyOTP} disabled={loading} style={{marginTop: 10}}>
-                  <LinearGradient colors={loading ? ['#E5E7EB', '#E5E7EB'] : ['#7C3AED', '#6D28D9']} style={styles.button}>
+                  <View style={[styles.button, { backgroundColor: loading ? '#E5E7EB' : '#2563EB' }]}>
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleSendOTP}
@@ -235,9 +235,9 @@ export default function ForgotPasswordScreen({ navigation, route }) {
                 </View>
 
                 <TouchableOpacity activeOpacity={0.85} onPress={handleResetPassword} disabled={loading} style={{marginTop: 10}}>
-                  <LinearGradient colors={loading ? ['#E5E7EB', '#E5E7EB'] : ['#7C3AED', '#6D28D9']} style={styles.button}>
+                  <View style={[styles.button, { backgroundColor: loading ? '#E5E7EB' : '#2563EB' }]}>
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Set New Password</Text>}
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               </>
             )}
