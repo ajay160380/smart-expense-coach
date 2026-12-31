@@ -51,6 +51,7 @@ import { checkAppVersion, subscribeToUpdateStatus } from './src/utils/versionChe
 import { applyOtaUpdateSafely, useOtaUpdateReady } from './src/utils/updates';
 import { initErrorTracking, markBootHealthy } from './src/utils/errorTracking';
 import OfflineBanner from './src/components/OfflineBanner';
+import AmbientBackground from './src/components/AmbientBackground';
 import RemoteGateModal from './src/components/RemoteGateModal';
 import NotificationPermissionModal from './src/components/NotificationPermissionModal';
 import ConsentPromptModal from './src/components/ConsentPromptModal';
@@ -1091,6 +1092,7 @@ function RootThemedShell({
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors?.bg || '#F7F7FB' }}>
+      <AmbientBackground />
       {!isLoading && <OfflineBanner />}
       {!isLoading && <AppNavigatorContent isAuthenticated={isAuthenticated} />}
       {Boolean(shareProcessing) && (
