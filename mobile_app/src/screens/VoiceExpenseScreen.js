@@ -437,7 +437,7 @@ export default function VoiceExpenseScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Header ── */}

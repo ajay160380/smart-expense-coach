@@ -2448,11 +2448,15 @@ main {
 
 
 /* ── 8-Grid, Layered Glass & Ambient Light Polish (2026-12-31) ── */
-body {
-    background-image:
-        radial-gradient(ellipse 65% 420px at 84% 6%, rgba(59, 130, 246, 0.18), transparent 65%),
-        radial-gradient(ellipse 55% 380px at 14% 78%, rgba(139, 92, 246, 0.13), transparent 65%);
-    background-attachment: fixed;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 68% 420px at 84% 6%, rgba(59, 130, 246, 0.22), transparent 65%),
+        radial-gradient(ellipse 58% 380px at 14% 78%, rgba(139, 92, 246, 0.16), transparent 65%);
 }
 
 .bento-card,

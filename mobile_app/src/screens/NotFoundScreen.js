@@ -54,7 +54,7 @@ export default function NotFoundScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
   },
   content: {
     flex: 1,

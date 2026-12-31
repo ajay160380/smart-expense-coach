@@ -612,7 +612,7 @@ export default function AddExpenseScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
   },
   topHalf: {
     paddingTop: Platform.OS === 'android' ? 28 : 0,

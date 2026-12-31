@@ -417,7 +417,7 @@ function AppNavigatorContent({ isAuthenticated }) {
     colors: {
       ...baseTheme.colors,
       primary: colors.primary,
-      background: colors.bg,
+      background: 'transparent',
       card: colors.surface,
       text: colors.textPrimary,
       border: colors.border,
@@ -426,7 +426,7 @@ function AppNavigatorContent({ isAuthenticated }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <NavigationContainer
         ref={navigationRef}
         linking={linking}
@@ -443,6 +443,7 @@ function AppNavigatorContent({ isAuthenticated }) {
           initialRouteName={isAuthenticated ? 'MainTabs' : 'Welcome'}
           screenOptions={{
             headerShown: false,
+            cardStyle: { backgroundColor: 'transparent' },
             cardStyle: { backgroundColor: colors.bg },
             animationEnabled: false,
           }}

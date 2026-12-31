@@ -1178,7 +1178,7 @@ function SettingsRow({ icon, iconColor = '#2563EB', title, subtitle, badge, badg
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'transparent',
     paddingTop: Platform.OS === 'android' ? (RNStatusBar.currentHeight ? RNStatusBar.currentHeight + 8 : 42) : 0,
   },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },

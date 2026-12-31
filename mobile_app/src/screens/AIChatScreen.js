@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   containerDark: {
-    backgroundColor: '#090D16',
+    backgroundColor: 'transparent',
   },
   containerLight: {
     backgroundColor: '#F8FAFC',

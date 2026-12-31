@@ -166,7 +166,7 @@ export default function AnalyticsScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Top Header with Back Button ── */}
@@ -505,7 +505,7 @@ export default function AnalyticsScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
     paddingTop: Platform.OS === 'android' ? 30 : 0,
   },
   center: {

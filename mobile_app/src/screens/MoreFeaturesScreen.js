@@ -241,7 +241,7 @@ export default function MoreFeaturesScreen({ navigation }) {
   const initialLetter = (fullName ? fullName.charAt(0) : 'U').toUpperCase();
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Top Bar ── */}
@@ -994,7 +994,7 @@ function ListItem({ icon, iconColor, title, desc, badge, badgeColor, showArrow, 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
     paddingTop: Platform.OS === 'android' ? (RNStatusBar.currentHeight ? RNStatusBar.currentHeight + 8 : 42) : 0,
   },
   topBar: {

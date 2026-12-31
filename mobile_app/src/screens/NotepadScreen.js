@@ -133,7 +133,7 @@ export default function NotepadScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Top Bar ── */}
@@ -241,7 +241,7 @@ export default function NotepadScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
     paddingTop: Platform.OS === 'android' ? (RNStatusBar.currentHeight ? RNStatusBar.currentHeight + 8 : 42) : 0,
   },
   topBar: {

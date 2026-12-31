@@ -150,7 +150,7 @@ export default function SubscriptionsScreen({ navigation }) {
   const totalYearly = data?.total_yearly || 0;
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       <View style={[styles.header, isDark && { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
@@ -293,7 +293,7 @@ export default function SubscriptionsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, paddingTop: Platform.OS === 'android' ? 30 : 0 },
+  container: { flex: 1, backgroundColor: 'transparent', paddingTop: Platform.OS === 'android' ? 30 : 0 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
   header: {

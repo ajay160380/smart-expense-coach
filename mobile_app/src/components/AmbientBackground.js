@@ -9,8 +9,8 @@ import { useTheme } from '../theme/ThemeContext';
  */
 export default function AmbientBackground() {
   const { isDark, colors } = useTheme();
-  const topGlow = colors?.ambientTop || (isDark ? 'rgba(59, 130, 246, 0.22)' : 'rgba(37, 99, 235, 0.14)');
-  const bottomGlow = colors?.ambientBottom || (isDark ? 'rgba(139, 92, 246, 0.16)' : 'rgba(56, 189, 248, 0.12)');
+  const topGlow = isDark ? 'rgba(59, 130, 246, 0.30)' : 'rgba(37, 99, 235, 0.22)';
+  const bottomGlow = isDark ? 'rgba(139, 92, 246, 0.24)' : 'rgba(56, 189, 248, 0.18)';
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>

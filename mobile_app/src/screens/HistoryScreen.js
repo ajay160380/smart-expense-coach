@@ -238,7 +238,7 @@ export default function HistoryScreen({ navigation }) {
   const isFiltering = selectedCategory !== 'all' || searchQuery.trim().length > 0;
 
   return (
-    <SafeAreaView style={[styles.container, isDark && { backgroundColor: colors.bg }]}>
+    <SafeAreaView style={[styles.container, isDark && { backgroundColor: 'transparent' }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* ── Top Header ── */}
@@ -520,7 +520,7 @@ export default function HistoryScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7FB',
+    backgroundColor: 'transparent',
     paddingTop: Platform.OS === 'android' ? 30 : 0,
   },
   header: {

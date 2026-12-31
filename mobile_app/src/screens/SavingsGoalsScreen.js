@@ -506,7 +506,7 @@ export default function SavingsGoalsScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: THEME.bg,
+    backgroundColor: 'transparent',
   },
   center: {
     flex: 1,
