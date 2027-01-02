@@ -11,7 +11,7 @@ const money = (value, decimals = 0) => Number(value).toLocaleString('en-IN', {
 function RoundButton({ label, icon, onPress, color, background, children }) {
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={[styles.circle, { backgroundColor: background }]}>
+      activeOpacity={0.75} style={[styles.circle, { backgroundColor: background }]}>
       {children || <Ionicons name={icon} size={23} color={color} />}
     </TouchableOpacity>
   );
@@ -39,7 +39,7 @@ export default function WalletOverview({
   const artWidth = Math.min(width * 0.73, Math.max(195, (available - (compact ? 535 : 570)) * 2.2), 355);
   const action = (key, label, icon, flex) => (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={() => onAction(key)}
-      style={[styles.action, { backgroundColor: mint }, flex ? { flex } : { width: 46 }]}>
+      activeOpacity={0.75} style={[styles.action, { backgroundColor: mint }, flex ? { flex } : { width: 46 }]}>
       <Ionicons name={icon} color={ink} size={22}
         style={key === 'add' ? { transform: [{ rotate: '45deg' }] } : undefined} />
       {flex ? <Text maxFontSizeMultiplier={1.3} adjustsFontSizeToFit numberOfLines={1}
@@ -49,7 +49,7 @@ export default function WalletOverview({
 
   return (
     <View style={{ minHeight: Math.min(contentHeight, 900) }}>
-      <LinearGradient colors={isDark ? ['#112E2A', '#17473C', '#106351'] : ['#C0F6F1', '#DBFFFB', '#93E2D4']}
+      <LinearGradient colors={isDark ? ['#112E2A', '#17473C', '#106351'] : ['#D6F8EB', '#E9FDF5', '#C2F0DC']}
         style={[styles.hero, { paddingTop: topInset + (compact ? 6 : 10) }]}>
         <View style={styles.top}>
           <RoundButton label="Profile" onPress={onProfile} background={glass}>
@@ -66,12 +66,12 @@ export default function WalletOverview({
           {whole == null ? '—' : whole.startsWith('-') ? '−₹' + whole.slice(1) : '₹' + whole}
           {fraction != null && <Text style={{ color: accent }}>.{fraction}</Text>}
         </Text>
-        <TouchableOpacity onPress={onBudget} accessibilityRole="button"
-          style={[styles.trend, { backgroundColor: glass }]}>
+        <TouchableOpacity onPress={onBudget} accessibilityRole="button" activeOpacity={0.75}
+          style={[styles.trend, { backgroundColor: isDark ? glass : '#FFFFFFCC' }]}>
           {change != null && <Ionicons name="arrow-up-outline" size={16} color={ink}
             style={{ transform: [{ rotate: change < 0 ? '135deg' : change > 0 ? '45deg' : '90deg' }] }} />}
           <Text style={[styles.trendText, { color: ink }]}>
-            {change != null ? Math.abs(change) + '% spending vs last month' :
+            {change != null ? Math.abs(change) + '% this month' :
               stats?.month || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </Text>
         </TouchableOpacity>

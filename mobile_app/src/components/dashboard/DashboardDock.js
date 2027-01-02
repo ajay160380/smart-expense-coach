@@ -21,6 +21,7 @@ export default function DashboardDock({ bottomInset, isDark, colors, onHome, onH
           return (
             <TouchableOpacity key={label} onPress={action} accessibilityRole="tab"
               accessibilityState={{ selected: active }} accessibilityLabel={label}
+              activeOpacity={0.75}
               style={[styles.tab, active && { backgroundColor: isDark ? '#17563D' : '#DCFCED' }]}>
               <Ionicons name={icon} color={color} size={small ? 20 : 22} />
               <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}
@@ -29,7 +30,7 @@ export default function DashboardDock({ bottomInset, isDark, colors, onHome, onH
           );
         })}
       </View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a new expense" onPress={onAdd} style={styles.shadow}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a new expense" onPress={onAdd} activeOpacity={0.85} style={styles.shadow}>
         <LinearGradient colors={['#078449', '#004927']} style={styles.add}>
           <Ionicons name="add" size={33} color="#FFFFFF" />
         </LinearGradient>
