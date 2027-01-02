@@ -1,20 +1,59 @@
 :root {
   --font-display: 'DM Sans', sans-serif;
   --font-body: var(--font-display);
-  --bg: #081f20;
-  --bg-top: #092b27;
-  --surface: #103432;
-  --surface-card: #103432e6;
-  --accent-blue: #62ddb1;
-  --accent-blue-bright: #9bf3cb;
-  --text-muted: #b4cec6;
+  --bg: #f9faf4;
+  --bg-top: #f9faf4;
+  --surface: #ffffff;
+  --surface-card: #ffffff;
+  --text: #102d32;
+  --text-main: #102d32;
+  --text-muted: #40585a;
+  --border: #dce4dc;
+  --border-subtle: #dce4dc;
+  --accent-blue: #075541;
+  --accent-blue-bright: #087356;
 }
-.noir-bg {
-  background: var(--bg);
-  filter: hue-rotate(-53deg) saturate(.66);
+html,
+body {
+  background: #f9faf4 !important;
+  color: #102d32 !important;
 }
+.noir-bg,
 .gradient-blur {
-  opacity: .12;
+  display: none !important;
+}
+section,
+.features-section,
+.simulator-section,
+.faq-section,
+.site-footer,
+.footer {
+  background: #f9faf4;
+  color: #102d32;
+}
+.bento-card,
+.glass-card,
+.sim-card,
+.faq-item,
+.wa-sim-shell,
+.contact-card,
+.feature-card {
+  background: #ffffff !important;
+  border: 1px solid #dce4dc !important;
+  color: #102d32 !important;
+  box-shadow: 0 8px 28px rgba(16, 45, 50, 0.06) !important;
+}
+:is(.bento-card, .glass-card, .sim-card, .faq-item, .feature-card, .section-head) :is(h2, h3, h4, strong) {
+  color: #102d32 !important;
+}
+:is(.bento-card, .glass-card, .sim-card, .faq-item, .feature-card, .section-head) :is(p, .section-lead, span, summary) {
+  color: #40585a;
+}
+.section-eyebrow,
+.eyebrow {
+  background: #def6e6 !important;
+  color: #075541 !important;
+  border-color: #b3c8b9 !important;
 }
 .site-header .pill-nav {
   background: #fffffff5;
