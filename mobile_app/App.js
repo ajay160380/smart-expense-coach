@@ -255,7 +255,9 @@ function MainTabNavigator() {
       backBehavior="history"
       screenOptions={({ route }) => {
         const routeName = getFocusedRouteNameFromRoute(route);
-        const shouldHideTab = route.name === 'Add' || Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
+        // The dashboard renders its own floating dock. All other routes keep their tab bar.
+        const onDashboard = route.name === 'Home' && (!routeName || routeName === 'DashboardMain');
+        const shouldHideTab = onDashboard || route.name === 'Add' || Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
 
         return {
           headerShown: false,

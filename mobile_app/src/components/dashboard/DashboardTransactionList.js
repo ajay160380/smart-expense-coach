@@ -5,7 +5,8 @@ import * as Haptics from 'expo-haptics';
 import { CAT_COLORS, CAT_ICONS } from '../../utils/theme';
 import { EmptyState } from '../SharedComponents';
 
-const TransactionRow = React.memo(function TransactionRow({
+export const TransactionRow = React.memo(function TransactionRow({
+  compact = false,
   exp,
   isDark,
   colors,
@@ -38,6 +39,36 @@ const TransactionRow = React.memo(function TransactionRow({
   const handlePress = useCallback(() => {
     onPressExpense(exp);
   }, [exp, onPressExpense]);
+
+  if (compact) {
+    const tint = { food: '#EF7300', transport: '#147FF2', groceries: '#078447', shopping: '#078447' }[catKey] || catColor;
+    const icon = { food: 'restaurant-outline', shopping: 'bag-handle-outline', groceries: 'bag-handle-outline',
+      transport: /metro|train/i.test(exp.description) ? 'train-outline' : 'car-outline' }[catKey] || catIcon;
+    const color = isDark ? colors.textPrimary : '#101412';
+    const time = exp.created_at || (/T\d\d:/.test(exp.date) ? exp.date : null);
+    const subtitle = [formatDate(exp.date)];
+    if (time && !Number.isNaN(Date.parse(time))) {
+      subtitle.push(new Date(time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+    }
+    if (exp.is_pending_sync) subtitle.push('Pending sync');
+    return (
+      <TouchableOpacity accessibilityRole="button" accessibilityHint="Tap to edit or hold for more actions"
+        onPress={handlePress} onLongPress={handleLongPress} style={styles.previewRow}>
+        <View style={[styles.txIconBox, styles.previewIcon, { backgroundColor: tint + '18' }]}>
+          <Ionicons name={icon} size={21} color={tint} />
+        </View>
+        <View style={[styles.previewBody, { borderBottomColor: isDark ? colors.border : '#ECEFEB' }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.previewName, { color }]} numberOfLines={1}>{exp.description || exp.category}</Text>
+            <Text style={{ fontSize: 13, color: isDark ? colors.textSecondary : '#666966' }}>{subtitle.join(', ')}</Text>
+          </View>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.previewAmount, { color }]}>
+            −₹{Number(exp.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity
@@ -156,6 +187,12 @@ const DashboardTransactionList = React.memo(function DashboardTransactionList({
 });
 
 const styles = StyleSheet.create({
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 13 },
+  previewIcon: { width: 42, height: 42, borderRadius: 21 },
+  previewBody: { flexDirection: 'row', alignItems: 'center', flex: 1, gap: 6, minHeight: 53,
+    paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth },
+  previewName: { fontSize: 16, fontWeight: '600', letterSpacing: -0.3, marginBottom: 2 },
+  previewAmount: { fontSize: 16, fontWeight: '500', letterSpacing: -0.35, maxWidth: '49%' },
   txCard: {
     flexDirection: 'row',
     alignItems: 'center',
