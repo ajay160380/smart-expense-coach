@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
-export default function DashboardDock({ bottomInset, isDark, colors, onHome, onHistory, onInsights, onProfile, onAdd }) {
+export default function DashboardDock({ activeTab = 'Home', bottomInset, isDark, colors, onHome, onHistory, onInsights, onProfile, onAdd }) {
   const { width } = useWindowDimensions();
   const small = width < 360;
   const items = [
@@ -15,8 +15,8 @@ export default function DashboardDock({ bottomInset, isDark, colors, onHome, onH
   return (
     <View style={[styles.wrapper, { paddingBottom: Math.max(bottomInset, 16) }]}>
       <View style={[styles.bar, styles.shadow, { backgroundColor: isDark ? colors.surface : '#FFFFFF' }]}>
-        {items.map(([label, icon, action], index) => {
-          const active = index === 0;
+        {items.map(([label, icon, action]) => {
+          const active = label === activeTab;
           const color = active ? (isDark ? '#94FBD1' : '#00572D') : (isDark ? colors.textPrimary : '#151716');
           return (
             <TouchableOpacity key={label} onPress={action} accessibilityRole="tab"

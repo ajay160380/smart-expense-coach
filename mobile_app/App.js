@@ -257,7 +257,7 @@ function MainTabNavigator() {
         const routeName = getFocusedRouteNameFromRoute(route);
         // The dashboard renders its own floating dock. All other routes keep their tab bar.
         const onDashboard = route.name === 'Home' && (!routeName || routeName === 'DashboardMain');
-        const shouldHideTab = onDashboard || route.name === 'Add' || Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
+        const shouldHideTab = onDashboard || route.name === 'Add' || route.name === 'Analytics' || Boolean(routeName && HIDE_TAB_BAR_SCREENS.includes(routeName));
 
         return {
           headerShown: false,

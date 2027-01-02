@@ -23,9 +23,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenLoadingSkeleton, ScreenErrorState } from '../components/ScreenStates';
 import { GlassCard, EmptyState, SectionHeader } from '../components/SharedComponents';
 import DonutChart from '../components/DonutChart';
+import DashboardDock from '../components/dashboard/DashboardDock';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../api/config';
 import { COLORS, CAT_COLORS, CAT_ICONS, RADIUS, SHADOW, getFallbackIcon } from '../utils/theme';
@@ -36,6 +38,7 @@ const PERIOD_LABELS = { week: 'This Week', month: 'This Month', quarter: 'Quarte
 
 export default function AnalyticsScreen({ navigation }) {
   const { isDark, colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState('month');
   const [analytics, setAnalytics] = useState(null);
   const [heatmapWeeks, setHeatmapWeeks] = useState([]);
@@ -237,8 +240,8 @@ export default function AnalyticsScreen({ navigation }) {
               </View>
             </View>
 
-            {/* Card 2: Orange (Daily Average / Pace) */}
-            <View style={[styles.statCardHalf, { backgroundColor: '#FF6B35' }]}>
+            {/* Card 2: Deep Teal-Mint (Daily Average / Pace) */}
+            <View style={[styles.statCardHalf, { backgroundColor: '#0F766E' }]}>
               <Text style={styles.statCardHalfLabel}>Avg / Day</Text>
               <Text style={styles.statCardHalfAmount}>
                 ₹{Math.round(stats.avg_per_day || 0).toLocaleString('en-IN')}
@@ -253,7 +256,7 @@ export default function AnalyticsScreen({ navigation }) {
           </View>
 
           {/* ── BURN RATE & RUNWAY FORECASTER ── */}
-          <View style={[styles.burnCard, isDark && styles.burnCardDark]}>
+          <View style={[styles.burnCard, isDark && [styles.burnCardDark, { backgroundColor: colors.surface, borderColor: colors.border }]]}>
             {/* Header */}
             <View style={styles.burnHeaderRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -485,9 +488,20 @@ export default function AnalyticsScreen({ navigation }) {
             ) : null}
           </View>
 
-          <View style={{ height: 60 }} />
+          <View style={{ height: 110 }} />
         </ScrollView>
       </Animated.View>
+      <DashboardDock
+        activeTab="Insights"
+        bottomInset={insets?.bottom || 0}
+        isDark={isDark}
+        colors={colors}
+        onHome={() => navigation.navigate('Home', { screen: 'DashboardMain' })}
+        onHistory={() => navigation.navigate('Home', { screen: 'History' })}
+        onInsights={() => {}}
+        onProfile={() => navigation.navigate('Home', { screen: 'Profile' })}
+        onAdd={() => navigation.navigate('Add')}
+      />
     </SafeAreaView>
   );
 }
