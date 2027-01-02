@@ -224,7 +224,7 @@ export default function AnalyticsScreen({ navigation }) {
           {/* ── 2 Side-by-Side Summary Cards (Purple & Orange from Image 2 Screen 3) ── */}
           <View style={styles.sideBySideRow}>
             {/* Card 1: Logo Blue (Total Spent / Limit) */}
-            <View style={[styles.statCardHalf, { backgroundColor: '#2563EB' }]}>
+            <View style={[styles.statCardHalf, { backgroundColor: '#09664F' }]}>
               <Text style={styles.statCardHalfLabel}>Total Spent</Text>
               <Text style={styles.statCardHalfAmount}>
                 ₹{Math.round(stats.total_spent || 0).toLocaleString('en-IN')}
@@ -288,7 +288,7 @@ export default function AnalyticsScreen({ navigation }) {
               <View style={[styles.burnMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
               <View style={styles.burnMetricCol}>
                 <Text style={[styles.burnMetricCaption, isDark && { color: colors.textSecondary }]}>LEFT TODAY</Text>
-                <Text style={[styles.burnMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#60A5FA' : '#2563EB') : '#EF4444' }]}>
+                <Text style={[styles.burnMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#79DAB8' : '#09664F') : '#EF4444' }]}>
                   ₹{Math.max(0, remainingTodayVal).toLocaleString('en-IN')}
                 </Text>
               </View>
@@ -340,7 +340,7 @@ export default function AnalyticsScreen({ navigation }) {
                 <View style={styles.catGrid}>
                   {categories.map((cat, idx) => (
                     <View key={idx} style={[styles.catGridItem, isDark && { borderBottomColor: colors.border }]}>
-                      <View style={[styles.catGridDot, { backgroundColor: cat.color || '#2563EB' }]} />
+                      <View style={[styles.catGridDot, { backgroundColor: cat.color || '#09664F' }]} />
                       <Text style={[styles.catGridName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{cat.title || cat.name}</Text>
                       <Text style={[styles.catGridPercent, isDark && { color: colors.textSecondary }]}>{Math.round(cat.percent || 0)}%</Text>
                       <Text style={[styles.catGridAmount, isDark && { color: colors.textPrimary }]}>₹{Math.round(cat.total).toLocaleString('en-IN')}</Text>
@@ -373,7 +373,7 @@ export default function AnalyticsScreen({ navigation }) {
                           styles.bar,
                           {
                             height: Math.max((month.total / maxTrend) * 100, 6),
-                            backgroundColor: idx === trend.length - 1 ? (isDark ? colors.primary : '#2563EB') : (isDark ? '#334155' : '#93C5FD'),
+                            backgroundColor: idx === trend.length - 1 ? (isDark ? colors.primary : '#09664F') : (isDark ? '#334155' : '#93C5FD'),
                           },
                         ]}
                       />
@@ -390,8 +390,8 @@ export default function AnalyticsScreen({ navigation }) {
             <View style={{ marginTop: 12 }}>
               <SectionHeader title="Peak Spending Day" />
               <View style={[styles.whiteCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { flexDirection: 'row', alignItems: 'center' }]}>
-                <View style={[styles.topDayIcon, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-                  <Ionicons name="calendar" size={22} color={isDark ? colors.primary : "#2563EB"} />
+                <View style={[styles.topDayIcon, isDark && { backgroundColor: 'rgba(24, 137, 104, 0.15)' }]}>
+                  <Ionicons name="calendar" size={22} color={isDark ? colors.primary : "#09664F"} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.topDayDate, isDark && { color: colors.textSecondary }]}>
@@ -411,12 +411,12 @@ export default function AnalyticsScreen({ navigation }) {
           {aiReport ? (
             <View style={{ marginTop: 14 }}>
               <SectionHeader title="AI Coach Financial Report" />
-              <View style={[styles.aiReportCard, isDark && { backgroundColor: colors.surface, borderColor: 'rgba(37, 99, 235, 0.25)' }]}>
+              <View style={[styles.aiReportCard, isDark && { backgroundColor: colors.surface, borderColor: 'rgba(9, 102, 79, 0.25)' }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: 'rgba(37, 99, 235, 0.12)', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}>
-                    <Ionicons name="sparkles" size={14} color="#2563EB" />
+                  <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: 'rgba(9, 102, 79, 0.12)', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}>
+                    <Ionicons name="sparkles" size={14} color="#09664F" />
                   </View>
-                  <Text style={{ color: isDark ? '#60A5FA' : '#2563EB', fontWeight: '800', fontSize: 14.5 }}>Smart AI Summary</Text>
+                  <Text style={{ color: isDark ? '#79DAB8' : '#09664F', fontWeight: '800', fontSize: 14.5 }}>Smart AI Summary</Text>
                 </View>
                 {aiReport.split('\n').filter(l => l.trim().length > 0).map((line, idx) => {
                   const cleaned = line.replace(/^[\*\-\•]\s*/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
@@ -443,8 +443,8 @@ export default function AnalyticsScreen({ navigation }) {
                       <View key={wIdx} style={{ gap: 4 }}>
                         {week.map((day, dIdx) => {
                           const lvlColors = isDark
-                            ? ['#1E293B', '#1E3A8A', '#2563EB', '#3B82F6', '#60A5FA']
-                            : ['#F1F5F9', '#DBEAFE', '#93C5FD', '#3B82F6', '#1D4ED8'];
+                            ? ['#1E293B', '#1E3A8A', '#09664F', '#188968', '#79DAB8']
+                            : ['#F1F5F9', '#DBEAFE', '#93C5FD', '#188968', '#06473A'];
                           return (
                             <View
                               key={dIdx}
@@ -473,7 +473,7 @@ export default function AnalyticsScreen({ navigation }) {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <SectionHeader title="AI Habit Pattern Check" />
               <TouchableOpacity onPress={fetchHabitWarning} disabled={habitLoading} activeOpacity={0.75}>
-                <Text style={{ color: '#2563EB', fontWeight: '700', fontSize: 12.5 }}>
+                <Text style={{ color: '#09664F', fontWeight: '700', fontSize: 12.5 }}>
                   {habitLoading ? 'Analyzing...' : (habitWarning ? 'Refresh' : 'Check Habits ✨')}
                 </Text>
               </TouchableOpacity>
@@ -547,8 +547,8 @@ const styles = StyleSheet.create({
     ...SHADOW.sm,
   },
   tabActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#09664F',
+    borderColor: '#09664F',
   },
   tabText: {
     color: '#6B7280',

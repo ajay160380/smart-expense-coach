@@ -199,7 +199,7 @@ function AddButton({ onPress }) {
     <View style={styles.addBtnContainer}>
       <View style={styles.addBtnWhiteRing}>
         <LinearGradient
-          colors={['#3B82F6', '#1D4ED8']}
+          colors={['#188968', '#06473A']}
           style={styles.addBtnGradient}
         >
           <Ionicons name="add" size={30} color="#FFFFFF" />
@@ -278,7 +278,7 @@ function MainTabNavigator() {
                 shadowRadius: 14,
               },
           tabBarActiveTintColor: colors.primary,
-          tabBarInactiveTintColor: isDark ? colors.textSecondary : '#94A3B8',
+          tabBarInactiveTintColor: isDark ? colors.textSecondary : '#647579',
           tabBarLabelStyle: {
             fontSize: 12,
             fontWeight: '700',
@@ -987,13 +987,13 @@ export default function App() {
           <TouchableOpacity 
             style={{
               marginTop: 32,
-              backgroundColor: '#2563EB',
+              backgroundColor: '#09664F',
               paddingHorizontal: 28,
               paddingVertical: 14,
               borderRadius: 24,
               flexDirection: 'row',
               alignItems: 'center',
-              shadowColor: '#2563EB',
+              shadowColor: '#09664F',
               shadowOpacity: 0.4,
               shadowRadius: 10,
               elevation: 6
@@ -1113,7 +1113,7 @@ function RootThemedShell({
             elevation: 8,
           }}
         >
-          <ActivityIndicator size="small" color="#60A5FA" />
+          <ActivityIndicator size="small" color="#79DAB8" />
           <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
             Reading payment & auto-saving...
           </Text>
@@ -1127,7 +1127,7 @@ function RootThemedShell({
             position: 'absolute',
             top: 46,
             alignSelf: 'center',
-            backgroundColor: '#2563EB',
+            backgroundColor: '#09664F',
             paddingHorizontal: 14,
             paddingVertical: 7,
             borderRadius: 999,
@@ -1233,7 +1233,7 @@ const styles = StyleSheet.create({
     padding: 4,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 10,

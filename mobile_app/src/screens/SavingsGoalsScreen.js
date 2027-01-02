@@ -27,13 +27,13 @@ const THEME = {
   sheetBg: '#F7F7FB',
   cardBg: '#FFFFFF',
   cardBorder: '#F1F3F9',
-  primary: '#2563EB',
+  primary: '#09664F',
   accentNeon: '#FF6B35',
   textPrimary: '#1F2937',
   textSecondary: '#6B7280',
   textMuted: '#9CA3AF',
   green: '#22C55E',
-  gradPurple: ['#3B82F6', '#2563EB'],
+  gradPurple: ['#188968', '#09664F'],
   gradNeon: ['#FF6B35', '#FF8C42'],
   gradGreen: ['#22C55E', '#16A34A'],
   gradBlue: ['#4F7CFF', '#3B5BDB'],
@@ -307,7 +307,7 @@ export default function SavingsGoalsScreen({ navigation }) {
                       <View
                         style={[
                           styles.progressBarFill,
-                          { width: `${pct}%`, backgroundColor: pct >= 100 ? '#22C55E' : '#2563EB' },
+                          { width: `${pct}%`, backgroundColor: pct >= 100 ? '#22C55E' : '#09664F' },
                         ]}
                       />
                     </View>
@@ -336,7 +336,7 @@ export default function SavingsGoalsScreen({ navigation }) {
                         style={styles.addMoneyBtn}
                         onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setShowAddMoney(goal.id); setAddMoneyAmount(''); }}
                       >
-                        <View style={[styles.addMoneyGrad, { backgroundColor: '#2563EB' }]}>
+                        <View style={[styles.addMoneyGrad, { backgroundColor: '#09664F' }]}>
                           <Ionicons name="wallet-outline" size={16} color="#fff" />
                           <Text style={styles.addMoneyText}>Add Money</Text>
                         </View>
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 16,
     gap: 6,
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -837,14 +837,14 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   moneyConfirm: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#09664F',
     width: 42,
     height: 42,
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
@@ -951,9 +951,9 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   iconOptionSelected: {
-    borderColor: '#2563EB',
+    borderColor: '#09664F',
     backgroundColor: '#EDE9FE',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOpacity: 0.2,
     shadowRadius: 6,
     elevation: 3,

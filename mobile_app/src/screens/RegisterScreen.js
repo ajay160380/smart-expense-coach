@@ -200,16 +200,16 @@ export default function RegisterScreen({ navigation, route }) {
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessibilityLabel="Go back"
               >
-                <Ionicons name="chevron-back" size={24} color="#111827" />
+                <Ionicons name="chevron-back" size={24} color="#102D32" />
               </TouchableOpacity>
             </View>
 
             {/* Header */}
             <View style={styles.header}>
               <View style={styles.logoSmall}>
-                <Logo size={0.34} circle={true} showText={false} />
+                <Logo size={0.31} circle={false} showText={false} />
               </View>
-              <Text style={styles.title}>Create Account</Text>
+              <Text style={styles.title}>Create account</Text>
               <Text style={styles.subtitle}>Join Expense Tracker — it&apos;s free!</Text>
             </View>
 
@@ -328,7 +328,7 @@ export default function RegisterScreen({ navigation, route }) {
                     <Ionicons
                       name={consentAccepted ? 'checkbox' : 'square-outline'}
                       size={20}
-                      color={consentAccepted ? '#2563EB' : '#9CA3AF'}
+                      color={consentAccepted ? '#09664F' : '#9CA3AF'}
                     />
                     <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                       <Text style={{ fontSize: 12, color: '#6B7280' }}>I agree to the </Text>
@@ -343,7 +343,7 @@ export default function RegisterScreen({ navigation, route }) {
                   </TouchableOpacity>
 
                   <TouchableOpacity activeOpacity={0.85} onPress={handleSendOTP} disabled={loading || googleLoading}>
-                    <View style={[styles.button, { backgroundColor: '#2563EB' }, loading && { opacity: 0.8 }]}>
+                    <View style={[styles.button, { backgroundColor: '#09664F' }, loading && { opacity: 0.8 }]}>
                       {loading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.buttonText}>Send OTP</Text>}
                     </View>
                   </TouchableOpacity>
@@ -365,7 +365,7 @@ export default function RegisterScreen({ navigation, route }) {
                   />
                   
                   <TouchableOpacity activeOpacity={0.85} onPress={handleRegister} disabled={loading} style={{marginTop: 10}}>
-                    <View style={[styles.button, { backgroundColor: '#2563EB' }, loading && { opacity: 0.8 }]}>
+                    <View style={[styles.button, { backgroundColor: '#09664F' }, loading && { opacity: 0.8 }]}>
                       {loading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.buttonText}>Verify & Sign Up</Text>}
                     </View>
                   </TouchableOpacity>
@@ -413,7 +413,7 @@ export default function RegisterScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: 'transparent' },
+  container: { flex: 1, backgroundColor: '#F6F8F3' },
   safeArea: {
     flex: 1,
     paddingTop: Platform.OS === 'android' ? (RNStatusBar.currentHeight ? RNStatusBar.currentHeight + 4 : 24) : 0,
@@ -448,14 +448,14 @@ const styles = StyleSheet.create({
 
   header: { alignItems: 'center', marginBottom: 6, marginTop: -2 },
   logoSmall: { marginBottom: 2 },
-  title: { fontSize: 18, fontWeight: '900', color: '#111827', marginBottom: 1, textAlign: 'center' },
+  title: { fontSize: 29, letterSpacing: -1, fontWeight: '800', color: '#102D32', marginBottom: 1, textAlign: 'center' },
   subtitle: { fontSize: 12.5, color: '#6B7280', textAlign: 'center' },
 
-  formSection: { gap: 8 },
+  formSection: { gap: 12, marginTop: 14 },
   label: { fontSize: 12, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: -4 },
   input: {
     backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 16,
-    color: '#111827', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
+    color: '#102D32', fontSize: 14.5, borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
   passwordRow: {
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
-  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 16, color: '#111827', fontSize: 14.5 },
+  passwordInput: { flex: 1, paddingVertical: 10, paddingHorizontal: 16, color: '#102D32', fontSize: 14.5 },
   eyeBtn: { padding: 10 },
   matchIcon: { padding: 10 },
   strengthRow: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   button: {
     height: 45, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
     marginTop: 2,
-    shadowColor: '#2563EB', shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#09664F', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
   },
   buttonText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },

@@ -465,7 +465,7 @@ export default function AIChatScreen({ navigation }) {
           <Text style={[styles.senderLabel, { textAlign: 'right' }]}>You</Text>
           <View style={styles.userMsgRow}>
             <View style={styles.userBubbleContainer}>
-              <View style={[styles.userBubbleGrad, { backgroundColor: '#2563EB' }]}>
+              <View style={[styles.userBubbleGrad, { backgroundColor: '#09664F' }]}>
                 <Text style={styles.userMsgText}>{item.text}</Text>
               </View>
             </View>
@@ -495,7 +495,7 @@ export default function AIChatScreen({ navigation }) {
 
         <View style={styles.botMsgRow}>
           {/* Glowing Personal Bot Avatar Orb */}
-          <View style={[styles.aiAvatarOrb, { backgroundColor: '#2563EB' }]}>
+          <View style={[styles.aiAvatarOrb, { backgroundColor: '#09664F' }]}>
             <Ionicons name="sparkles" size={15} color="#FFFFFF" />
           </View>
 
@@ -568,7 +568,7 @@ export default function AIChatScreen({ navigation }) {
       <LinearGradient
         colors={
           isDark
-            ? ['rgba(37, 99, 235, 0.25)', 'rgba(56, 189, 248, 0.08)', 'transparent']
+            ? ['rgba(9, 102, 79, 0.25)', 'rgba(56, 189, 248, 0.08)', 'transparent']
             : ['rgba(219, 234, 254, 0.7)', 'transparent']
         }
         start={{ x: 0.8, y: 0 }}
@@ -635,7 +635,7 @@ export default function AIChatScreen({ navigation }) {
                   onPress={() => sendMessage(card.prompt)}
                   activeOpacity={0.8}
                 >
-                  <View style={[styles.promptCardIconBox, { backgroundColor: 'rgba(37, 99, 235, 0.14)' }]}>
+                  <View style={[styles.promptCardIconBox, { backgroundColor: 'rgba(9, 102, 79, 0.14)' }]}>
                     <Ionicons name={card.icon} size={20} color="#38BDF8" />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -670,7 +670,7 @@ export default function AIChatScreen({ navigation }) {
         {/* ── Thinking Indicator ── */}
         {loading && (
           <View style={styles.thinkingContainer}>
-            <View style={[styles.thinkingDot, { backgroundColor: '#2563EB' }]}>
+            <View style={[styles.thinkingDot, { backgroundColor: '#09664F' }]}>
               <ActivityIndicator size="small" color="#FFFFFF" />
             </View>
             <Text style={[styles.thinkingText, isDark && { color: '#94A3B8' }]}>
@@ -710,7 +710,7 @@ export default function AIChatScreen({ navigation }) {
               ]}
               activeOpacity={0.8}
             >
-              <View style={[styles.sendCircleGradient, { backgroundColor: '#2563EB' }]}>
+              <View style={[styles.sendCircleGradient, { backgroundColor: '#09664F' }]}>
                 <Ionicons name="arrow-up" size={18} color="#FFFFFF" />
               </View>
             </TouchableOpacity>
@@ -736,7 +736,7 @@ export default function AIChatScreen({ navigation }) {
 
           {/* Smooth cyan radial glow behind prism */}
           <LinearGradient
-            colors={['rgba(56, 189, 248, 0.28)', 'rgba(37, 99, 235, 0.1)', 'transparent']}
+            colors={['rgba(56, 189, 248, 0.28)', 'rgba(9, 102, 79, 0.1)', 'transparent']}
             start={{ x: 0.5, y: 0.25 }}
             end={{ x: 0.5, y: 0.75 }}
             style={StyleSheet.absoluteFillObject}
@@ -780,7 +780,7 @@ export default function AIChatScreen({ navigation }) {
               ]}
             >
               <LinearGradient
-                colors={['#FFFFFF', '#38BDF8', '#2563EB', '#7C3AED']}
+                colors={['#FFFFFF', '#38BDF8', '#09664F', '#7C3AED']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.prismGradient}
@@ -851,7 +851,7 @@ export default function AIChatScreen({ navigation }) {
               activeOpacity={0.85}
             >
               <LinearGradient
-                colors={['#38BDF8', '#2563EB']}
+                colors={['#38BDF8', '#09664F']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.voiceSendPillGrad}
@@ -1070,8 +1070,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   userAvatarCircleLight: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
+    backgroundColor: '#E1F2EA',
+    borderColor: '#09664F',
   },
   userAvatarImg: {
     width: 32,
@@ -1084,7 +1084,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   userAvatarLetterLight: {
-    color: '#2563EB',
+    color: '#09664F',
   },
 
   // Personal Bot Message
@@ -1367,7 +1367,7 @@ const styles = StyleSheet.create({
   voiceSendPill: {
     borderRadius: 28,
     overflow: 'hidden',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.5,
     shadowRadius: 14,

@@ -75,7 +75,7 @@ const PulseRing = ({ children }) => {
 };
 
 // ── Stylized Curved Underline Graphic ──
-const UnderlineCurve = ({ color = '#2563EB', width = 110 }) => (
+const UnderlineCurve = ({ color = '#09664F', width = 110 }) => (
   <View style={{ width, height: 6, marginTop: -2, marginBottom: 6 }}>
     <View
       style={{
@@ -114,7 +114,7 @@ const NativeMicReceiptArt = () => {
 
       <View style={artStyles.micCapsuleWrapper}>
         <LinearGradient
-          colors={['#60A5FA', '#2563EB', '#1D4ED8']}
+          colors={['#79DAB8', '#09664F', '#075541']}
           style={artStyles.micCapsuleBody}
         >
           <View style={artStyles.micGrilleRing} />
@@ -278,15 +278,15 @@ export default function WelcomeScreen({ navigation, route }) {
   // SLIDE 1: AI VOICE LOGGING (Mockup 1)
   // ═══════════════════════════════════════════════════════════════
   const renderSlide1 = () => (
-    <LinearGradient colors={['#F0F6FF', '#F8FAFC', '#FFFFFF']} style={styles.slide}>
-      <View style={[styles.bgBlob, { top: -40, right: -40, width: 220, height: 220, backgroundColor: '#DBEAFE', opacity: 0.55 }]} />
-      <View style={[styles.bgBlob, { bottom: 60, left: -60, width: 260, height: 260, backgroundColor: '#EFF6FF', opacity: 0.75 }]} />
+    <LinearGradient colors={['#E3F9F2', '#F8FAFC', '#FFFFFF']} style={styles.slide}>
+      <View style={[styles.bgBlob, { top: -40, right: -40, width: 220, height: 220, backgroundColor: '#D6F4E6', opacity: 0.55 }]} />
+      <View style={[styles.bgBlob, { bottom: 60, left: -60, width: 260, height: 260, backgroundColor: '#ECFAF4', opacity: 0.75 }]} />
 
       <View style={[styles.slideInner, { paddingTop: safeTopPadding, paddingBottom: safeBottomPadding }]}>
         {/* Top Header Row with AI Badge & 1/3 + Skip */}
         <View style={styles.topHeaderRow}>
           <View style={styles.voiceBadgePill}>
-            <Ionicons name="pulse" size={14} color="#2563EB" />
+            <Ionicons name="pulse" size={14} color="#09664F" />
             <Text style={styles.voiceBadgeText}>AI Voice Logging</Text>
           </View>
           <View style={styles.topRightControls}>
@@ -305,7 +305,7 @@ export default function WelcomeScreen({ navigation, route }) {
             <Text style={styles.heroTitleMain}>Track Expenses</Text>
             <Text style={styles.heroTitleSub}>With Just Your</Text>
             <Text style={styles.heroTitleHighlightBlue}>Voice</Text>
-            <UnderlineCurve color="#2563EB" width={95} />
+            <UnderlineCurve color="#09664F" width={95} />
           </View>
 
           <Float delay={200} duration={3400} range={-6}>
@@ -323,8 +323,8 @@ export default function WelcomeScreen({ navigation, route }) {
           <View style={[styles.catPill, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
             <Text style={[styles.catPillText, { color: '#92400E' }]}>🍔 Food & Dining</Text>
           </View>
-          <View style={[styles.catPill, { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }]}>
-            <Text style={[styles.catPillText, { color: '#1E40AF' }]}>🚙 Travel & Transport</Text>
+          <View style={[styles.catPill, { backgroundColor: '#ECFAF4', borderColor: '#BFDBFE' }]}>
+            <Text style={[styles.catPillText, { color: '#06473A' }]}>🚙 Travel & Transport</Text>
           </View>
           <View style={[styles.catPill, { backgroundColor: '#FDF2F8', borderColor: '#FBCFE8' }]}>
             <Text style={[styles.catPillText, { color: '#9D174D' }]}>🛍️ Shopping & More</Text>
@@ -348,7 +348,7 @@ export default function WelcomeScreen({ navigation, route }) {
                 style={styles.micButtonContainer}
               >
                 <LinearGradient
-                  colors={['#3B82F6', '#2563EB', '#1D4ED8']}
+                  colors={['#188968', '#09664F', '#075541']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.glowingMicButton}
@@ -410,7 +410,7 @@ export default function WelcomeScreen({ navigation, route }) {
           </TouchableOpacity>
 
           <View style={styles.dotsRow}>
-            <View style={[styles.dotPillActive, { backgroundColor: '#2563EB' }]} />
+            <View style={[styles.dotPillActive, { backgroundColor: '#09664F' }]} />
             <View style={styles.dotCircleInactive} />
             <View style={styles.dotCircleInactive} />
           </View>
@@ -422,7 +422,7 @@ export default function WelcomeScreen({ navigation, route }) {
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             <LinearGradient
-              colors={['#2563EB', '#1D4ED8']}
+              colors={['#09664F', '#075541']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.nextPillBtnGradient}
@@ -616,9 +616,9 @@ export default function WelcomeScreen({ navigation, route }) {
   // SLIDE 3: WELCOME TO EXPENSE TRACKER (Compact, Register/Login UP)
   // ═══════════════════════════════════════════════════════════════
   const renderSlide3 = () => (
-    <LinearGradient colors={['#F0F6FF', '#F8FAFC', '#FFFFFF']} style={styles.slide}>
-      <View style={[styles.bgBlob, { top: -40, left: -40, width: 220, height: 220, backgroundColor: '#DBEAFE', opacity: 0.55 }]} />
-      <View style={[styles.bgBlob, { bottom: 80, right: -50, width: 240, height: 240, backgroundColor: '#EFF6FF', opacity: 0.75 }]} />
+    <LinearGradient colors={['#E3F9F2', '#F8FAFC', '#FFFFFF']} style={styles.slide}>
+      <View style={[styles.bgBlob, { top: -40, left: -40, width: 220, height: 220, backgroundColor: '#D6F4E6', opacity: 0.55 }]} />
+      <View style={[styles.bgBlob, { bottom: 80, right: -50, width: 240, height: 240, backgroundColor: '#ECFAF4', opacity: 0.75 }]} />
 
       <View style={[styles.slideInner, { paddingTop: safeTopPadding, paddingBottom: safeBottomPadding }]}>
         {/* Top Header Row with Previous (← Back) & 3/3 */}
@@ -644,35 +644,35 @@ export default function WelcomeScreen({ navigation, route }) {
             <View style={styles.slide3ShieldFrameOuter}>
               <View style={styles.slide3ShieldFrameInner}>
                 <Image
-                  source={require('../../assets/icon.png')}
+                  source={require('../../assets/wallet-mark.png')}
                   style={styles.slide3OfficialLogoImg}
                   resizeMode="contain"
                 />
               </View>
 
               <View style={styles.shieldBadgeCompanion}>
-                <Ionicons name="thumbs-up" size={17} color="#2563EB" />
+                <Ionicons name="thumbs-up" size={17} color="#09664F" />
               </View>
 
               <View style={styles.sparkleIconTopLeft}>
-                <Ionicons name="sparkles" size={18} color="#60A5FA" />
+                <Ionicons name="sparkles" size={18} color="#79DAB8" />
               </View>
               <View style={styles.sparkleIconBottomRight}>
-                <Ionicons name="sparkles" size={14} color="#3B82F6" />
+                <Ionicons name="sparkles" size={14} color="#188968" />
               </View>
             </View>
           </Float>
 
           {/* Badge: SMART FINANCIAL COACH */}
           <View style={styles.smartCoachBadge}>
-            <Ionicons name="sparkles" size={12} color="#2563EB" />
+            <Ionicons name="sparkles" size={12} color="#09664F" />
             <Text style={styles.smartCoachBadgeText}>SMART FINANCIAL COACH</Text>
           </View>
 
           {/* Title */}
           <Text style={styles.welcomeText}>Welcome to</Text>
           <Text style={styles.expenseTrackerText}>Expense Tracker</Text>
-          <UnderlineCurve color="#2563EB" width={180} />
+          <UnderlineCurve color="#09664F" width={180} />
 
           {/* Subtitle */}
           <Text style={styles.slide3Subtitle}>
@@ -690,7 +690,7 @@ export default function WelcomeScreen({ navigation, route }) {
                 style={styles.primaryBtnShadow}
               >
                 <LinearGradient
-                  colors={['#2563EB', '#1D4ED8']}
+                  colors={['#09664F', '#075541']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.primaryBtnGradient}
@@ -707,7 +707,7 @@ export default function WelcomeScreen({ navigation, route }) {
                   style={styles.primaryBtnShadow}
                 >
                   <LinearGradient
-                    colors={['#2563EB', '#1D4ED8']}
+                    colors={['#09664F', '#075541']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.primaryBtnGradient}
@@ -736,7 +736,7 @@ export default function WelcomeScreen({ navigation, route }) {
         <View style={styles.dotsRowCenter}>
           <View style={styles.dotCircleInactive} />
           <View style={styles.dotCircleInactive} />
-          <View style={[styles.dotPillActive, { backgroundColor: '#2563EB' }]} />
+          <View style={[styles.dotPillActive, { backgroundColor: '#09664F' }]} />
         </View>
       </View>
     </LinearGradient>
@@ -802,7 +802,7 @@ const artStyles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 6,
-    shadowColor: '#1E40AF',
+    shadowColor: '#06473A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,
@@ -815,7 +815,7 @@ const artStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 6,
@@ -823,7 +823,7 @@ const artStyles = StyleSheet.create({
   receiptRupeeText: {
     fontSize: 12,
     fontWeight: '900',
-    color: '#1E40AF',
+    color: '#06473A',
   },
   receiptLineLong: {
     width: '85%',
@@ -872,7 +872,7 @@ const artStyles = StyleSheet.create({
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -902,7 +902,7 @@ const artStyles = StyleSheet.create({
     position: 'absolute',
     width: 8,
     height: 2.5,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#188968',
     borderRadius: 1,
   },
 
@@ -1148,13 +1148,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 12,
     paddingVertical: 5.5,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
-    shadowColor: '#2563EB',
+    borderColor: '#D6F4E6',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
@@ -1163,20 +1163,20 @@ const styles = StyleSheet.create({
   voiceBadgeText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#09664F',
   },
   stepPill: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#D6F4E6',
   },
   stepPillText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#09664F',
   },
 
   // ── Hero Title & Artwork Rows ──
@@ -1213,7 +1213,7 @@ const styles = StyleSheet.create({
   heroTitleHighlightBlue: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#2563EB',
+    color: '#09664F',
     lineHeight: 37,
     letterSpacing: -0.5,
   },
@@ -1278,7 +1278,7 @@ const styles = StyleSheet.create({
   },
   micButtonContainer: {
     borderRadius: 44,
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.38,
     shadowRadius: 16,
@@ -1297,12 +1297,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   accentDash: {
-    color: '#60A5FA',
+    color: '#79DAB8',
     fontSize: 14,
     fontWeight: '800',
   },
   tapToSpeakText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 14.5,
     fontWeight: '800',
     marginHorizontal: 3,
@@ -1319,8 +1319,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#DBEAFE',
-    shadowColor: '#1E40AF',
+    borderColor: '#D6F4E6',
+    shadowColor: '#06473A',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -1490,11 +1490,11 @@ const styles = StyleSheet.create({
     width: 152,
     height: 152,
     borderRadius: 76,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.16,
     shadowRadius: 18,
@@ -1528,10 +1528,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#DBEAFE',
+    borderColor: '#D6F4E6',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
@@ -1551,18 +1551,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#D6F4E6',
     marginBottom: 6,
   },
   smartCoachBadgeText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#09664F',
     letterSpacing: 0.5,
   },
   welcomeText: {
@@ -1575,7 +1575,7 @@ const styles = StyleSheet.create({
   expenseTrackerText: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#2563EB',
+    color: '#09664F',
     lineHeight: 35,
     textAlign: 'center',
     letterSpacing: -0.5,
@@ -1595,7 +1595,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnShadow: {
     width: '100%',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -1628,7 +1628,7 @@ const styles = StyleSheet.create({
   loginHighlightText: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#09664F',
   },
 
   // ── Bottom Footer Controls ──
@@ -1675,7 +1675,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#CBD5E1',
   },
   nextBtnShadow: {
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 10,

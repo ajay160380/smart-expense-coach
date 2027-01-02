@@ -259,7 +259,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           activeOpacity={0.8}
           accessibilityLabel="Open User Profile"
         >
-          <View style={[styles.topProfileGrad, { backgroundColor: '#2563EB' }]}>
+          <View style={[styles.topProfileGrad, { backgroundColor: '#09664F' }]}>
             <Text style={styles.topProfileInitial}>{initialLetter}</Text>
           </View>
         </TouchableOpacity>
@@ -286,7 +286,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           }}
           activeOpacity={0.85}
         >
-          <View style={[styles.profileBannerGrad, { backgroundColor: '#2563EB' }]}>
+          <View style={[styles.profileBannerGrad, { backgroundColor: '#09664F' }]}>
             <View style={styles.bannerAvatarBox}>
               <Text style={styles.bannerAvatarLetter}>{initialLetter}</Text>
             </View>
@@ -341,25 +341,25 @@ export default function MoreFeaturesScreen({ navigation }) {
           <View style={styles.gridRow}>
             <FeatureCard
               icon="sparkles"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="AI Financial Coach"
               desc="Chat with your personal AI advisor"
               badge="AI"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('AIChat')}
             />
             <View style={{ width: 10 }} />
             <FeatureCard
               icon="mic"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="Voice Expense"
               desc="Speak naturally to log spends"
               badge="Fast"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('VoiceExpense')}
             />
           </View>
@@ -368,25 +368,25 @@ export default function MoreFeaturesScreen({ navigation }) {
           <View style={styles.gridRow}>
             <FeatureCard
               icon="people"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="Expense Split"
               desc="Split bills with friends & groups"
               badge="Split"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('ExpenseSplit')}
             />
             <View style={{ width: 10 }} />
             <FeatureCard
               icon="repeat"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="Subscriptions"
               desc="Track Netflix, Spotify, bills"
               badge="Bills"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('Subscriptions')}
             />
           </View>
@@ -395,25 +395,25 @@ export default function MoreFeaturesScreen({ navigation }) {
           <View style={styles.gridRow}>
             <FeatureCard
               icon="flag"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="Savings Goals"
               desc="Milestone targets & piggy bank"
               badge="Goals"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('SavingsGoals')}
             />
             <View style={{ width: 10 }} />
             <FeatureCard
               icon="bar-chart"
-              iconColor="#2563EB"
-              bgGrad={['rgba(37, 99, 235, 0.10)', 'rgba(37, 99, 235, 0.03)']}
-              borderColor="rgba(37, 99, 235, 0.20)"
+              iconColor="#09664F"
+              bgGrad={['rgba(9, 102, 79, 0.10)', 'rgba(9, 102, 79, 0.03)']}
+              borderColor="rgba(9, 102, 79, 0.20)"
               title="Analytics"
               desc="Deep category breakdowns"
               badge="Stats"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('Analytics')}
             />
           </View>
@@ -520,14 +520,14 @@ export default function MoreFeaturesScreen({ navigation }) {
         <View style={[styles.listCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ListItem
             icon="cloud-upload-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Import Bank / UPI Statement"
             desc="Paste SMS alerts or CSV to bulk import"
             onPress={() => setImportModalVisible(true)}
           />
           <ListItem
             icon="document-text-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Personal Financial Notepad"
             desc="Memos, planned purchases & checklists"
             onPress={() => navigation.navigate('Notepad')}
@@ -535,7 +535,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           {Platform.OS === 'android' && (
             <ListItem
               icon="grid-outline"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Home Screen Widget"
               desc="Choose layout & pin widget to home screen"
               onPress={() => {
@@ -550,7 +550,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           )}
           <ListItem
             icon="globe-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Web Cloud Portal"
             desc="expense-coach-prxm.onrender.com"
             showArrow
@@ -568,11 +568,11 @@ export default function MoreFeaturesScreen({ navigation }) {
         <View style={[styles.listCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ListItem
             icon="sparkles"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="App Feature Tour & Walkthrough"
             desc="Interactive guide: WhatsApp bot, Center '+', Widgets"
             badge="Guide"
-            badgeColor="#2563EB"
+            badgeColor="#09664F"
             onPress={() => {
               navigation.navigate('Home');
               setTimeout(() => {
@@ -582,7 +582,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           />
           <ListItem
             icon="chatbubble-ellipses-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Submit Feedback"
             desc="Suggest a feature or report an issue"
             onPress={() => setFeedbackVisible(true)}
@@ -603,7 +603,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           {isAdmin && (
             <ListItem
               icon="shield-checkmark-outline"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Admin Console"
               desc="Manage platform users & database"
               showArrow
@@ -636,7 +636,7 @@ export default function MoreFeaturesScreen({ navigation }) {
         <View style={[styles.listCard, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ListItem
             icon={isDark ? "moon" : "sunny-outline"}
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Night Mode (Dark Theme)"
             desc={isDark ? "Slate night theme active • Tap to switch" : "Clean light theme active • Tap to switch"}
             badge={isDark ? "Dark ON" : "Light"}
@@ -670,7 +670,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           />
           <ListItem
             icon="settings-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Profile & Preferences"
             desc="Manage name, avatar, lock & notifications"
             showArrow
@@ -686,7 +686,7 @@ export default function MoreFeaturesScreen({ navigation }) {
           />
           <ListItem
             icon="newspaper-outline"
-            iconColor="#2563EB"
+            iconColor="#09664F"
             title="Terms of Service"
             desc="Rules of use and legal terms"
             showArrow
@@ -1008,7 +1008,7 @@ const styles = StyleSheet.create({
   },
   topProfileBtn: {
     borderRadius: 24,
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -1388,7 +1388,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   submitFeedbackBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#09664F',
     paddingVertical: 14,
     borderRadius: 16,
     alignItems: 'center',
@@ -1411,7 +1411,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   devFooterLink: {
-    color: '#2563EB',
+    color: '#09664F',
     fontWeight: '700',
   },
   logoutBtn: {

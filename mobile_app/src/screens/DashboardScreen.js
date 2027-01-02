@@ -69,18 +69,18 @@ const AVAILABLE_SHORTCUT_CATEGORIES = [
 const DEFAULT_ACTION_DOCK_KEYS = ['add', 'voice', 'split', 'history'];
 
 const ALL_ACTION_SHORTCUTS = [
-  { id: 'add', label: 'Add', icon: 'add', colors: ['#2563EB', '#1D4ED8'], screen: 'AddExpense', iconSize: 24, desc: 'Quickly log new expense' },
+  { id: 'add', label: 'Add', icon: 'add', colors: ['#09664F', '#075541'], screen: 'AddExpense', iconSize: 24, desc: 'Quickly log new expense' },
   { id: 'voice', label: 'Voice', icon: 'mic', colors: ['#4F46E5', '#3730A3'], screen: 'VoiceExpense', iconSize: 20, desc: 'Speak to record spend' },
   { id: 'afford', label: 'Can I Buy?', icon: 'help-circle', colors: ['#8B5CF6', '#6D28D9'], isAffordModal: true, iconSize: 20, desc: 'AI impulse purchase simulator' },
   { id: 'split', label: 'Split', icon: 'people', colors: ['#059669', '#047857'], screen: 'ExpenseSplit', iconSize: 20, desc: 'Split bills with friends' },
   { id: 'history', label: 'History', icon: 'receipt', colors: ['#0284C7', '#0369A1'], screen: 'History', iconSize: 19, desc: 'All transactions log' },
-  { id: 'ai', label: 'AI Coach', icon: 'sparkles', colors: ['#2563EB', '#0284C7'], screen: 'AIChat', iconSize: 20, desc: 'Financial intelligence AI' },
+  { id: 'ai', label: 'AI Coach', icon: 'sparkles', colors: ['#09664F', '#0284C7'], screen: 'AIChat', iconSize: 20, desc: 'Financial intelligence AI' },
   { id: 'goals', label: 'Goals', icon: 'flag', colors: ['#D97706', '#B45309'], screen: 'SavingsGoals', iconSize: 20, desc: 'Savings & milestone targets' },
   { id: 'subs', label: 'Subs', icon: 'repeat', colors: ['#7C3AED', '#6D28D9'], screen: 'Subscriptions', iconSize: 20, desc: 'Monthly subscriptions' },
   { id: 'notes', label: 'Notepad', icon: 'document-text', colors: ['#6366F1', '#4F46E5'], screen: 'Notepad', iconSize: 20, desc: 'Personal finance notes' },
   { id: 'analytics', label: 'Analytics', icon: 'bar-chart', colors: ['#0EA5E9', '#0284C7'], screen: 'Analytics', iconSize: 20, desc: 'Spending trend charts' },
   { id: 'whatsapp', label: 'WhatsApp', icon: 'logo-whatsapp', colors: ['#25D366', '#128C7E'], isWhatsApp: true, iconSize: 20, desc: 'Track via WhatsApp bot' },
-  { id: 'budget', label: 'Budget', icon: 'wallet', colors: ['#2563EB', '#1E40AF'], isBudget: true, iconSize: 20, desc: 'Update monthly limit' },
+  { id: 'budget', label: 'Budget', icon: 'wallet', colors: ['#09664F', '#06473A'], isBudget: true, iconSize: 20, desc: 'Update monthly limit' },
 ];
 
 
@@ -969,7 +969,7 @@ export default function DashboardScreen({ navigation, route }) {
   } else if (usedPercent > 65) {
     healthScore = 75;
     healthLabel = 'Balanced';
-    healthColor = '#3B82F6';
+    healthColor = '#188968';
   } else {
     healthScore = 94;
     healthLabel = 'Saver Pro';
@@ -1117,9 +1117,9 @@ export default function DashboardScreen({ navigation, route }) {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" />}
           showsVerticalScrollIndicator={false}
         >
-          {/* ── SLEEK OCEAN BLUE LOGO HEADER ── */}
+          {/* ── WALLET HEADER ── */}
           <LinearGradient
-            colors={['#2563EB', '#1D4ED8', '#1E40AF']}
+            colors={['#09664F', '#075541', '#06473A']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[
@@ -1127,8 +1127,12 @@ export default function DashboardScreen({ navigation, route }) {
               { paddingTop: (insets.top > 0 ? insets.top : (Platform.OS === 'ios' ? 44 : 36)) + 12 }
             ]}
           >
-            {/* Subtle Ambient Radial Glows */}
-            <View style={styles.heroGlowCircle} />
+            <Image
+              source={require('../../assets/expense-wallet.jpg')}
+              accessible={false}
+              pointerEvents="none"
+              style={styles.heroArtwork}
+            />
 
             {/* Top Bar: Avatar with Thumbs-up | Month Pill | Notification Bell */}
             <Animated.View style={[styles.topHeaderRow, { opacity: animGreetingOpacity }]}>
@@ -1438,11 +1442,11 @@ export default function DashboardScreen({ navigation, route }) {
                 activeOpacity={0.75}
               >
                 <View style={styles.bentoCardTopRow}>
-                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                    <Ionicons name="pie-chart-outline" size={19} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  <View style={[styles.bentoIconCircle, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#ECFAF4' }]}>
+                    <Ionicons name="pie-chart-outline" size={19} color={isDark ? '#188968' : '#09664F'} />
                   </View>
-                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#3B82F6' : '#2563EB' }]}>Edit Plan</Text>
+                  <View style={[styles.bentoBadge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#ECFAF4' }]}>
+                    <Text style={[styles.bentoBadgeText, { color: isDark ? '#188968' : '#09664F' }]}>Edit Plan</Text>
                   </View>
                 </View>
                 <Text style={[styles.bentoCardLabel, isDark && { color: colors.textSecondary }]}>Budget Limit</Text>
@@ -1470,7 +1474,7 @@ export default function DashboardScreen({ navigation, route }) {
                     styles.budgetHealthFill,
                     {
                       width: `${Math.min(100, Math.max(4, usedPercent))}%`,
-                      backgroundColor: overspent ? '#EF4444' : usedPercent > 80 ? '#F59E0B' : '#2563EB'
+                      backgroundColor: overspent ? '#EF4444' : usedPercent > 80 ? '#F59E0B' : '#09664F'
                     }
                   ]}
                 />
@@ -1595,8 +1599,8 @@ export default function DashboardScreen({ navigation, route }) {
                   style={[styles.quickCustomizeBtn, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="create-outline" size={12} color={isDark ? '#3B82F6' : '#2563EB'} style={{ marginRight: 4 }} />
-                  <Text style={[styles.quickCustomizeText, isDark && { color: '#3B82F6' }]}>Edit & Add</Text>
+                  <Ionicons name="create-outline" size={12} color={isDark ? '#188968' : '#09664F'} style={{ marginRight: 4 }} />
+                  <Text style={[styles.quickCustomizeText, isDark && { color: '#188968' }]}>Edit & Add</Text>
                 </TouchableOpacity>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickLogScroll}>
@@ -1614,7 +1618,7 @@ export default function DashboardScreen({ navigation, route }) {
                     }}
                     activeOpacity={0.75}
                   >
-                    <View style={[styles.quickEmojiBubble, { backgroundColor: (item.color || '#2563EB') + '15' }]}>
+                    <View style={[styles.quickEmojiBubble, { backgroundColor: (item.color || '#09664F') + '15' }]}>
                       <Text style={{ fontSize: 14 }}>{item.icon}</Text>
                     </View>
                     <View style={{ marginLeft: 8 }}>
@@ -1630,8 +1634,8 @@ export default function DashboardScreen({ navigation, route }) {
                   onPress={handleOpenAddShortcut}
                   activeOpacity={0.75}
                 >
-                  <Ionicons name="add" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
-                  <Text style={[styles.quickAddCardText, isDark && { color: '#3B82F6' }]}>Add New</Text>
+                  <Ionicons name="add" size={18} color={isDark ? '#188968' : '#09664F'} />
+                  <Text style={[styles.quickAddCardText, isDark && { color: '#188968' }]}>Add New</Text>
                 </TouchableOpacity>
               </ScrollView>
             </Animated.View>
@@ -1656,7 +1660,7 @@ export default function DashboardScreen({ navigation, route }) {
                       </View>
                       {getCategoryBreakdown(recentExpenses).slice(0, 5).map((cat, idx) => (
                         <View key={idx} style={styles.legendItem}>
-                          <View style={[styles.legendDot, { backgroundColor: cat.color || '#2563EB' }]} />
+                          <View style={[styles.legendDot, { backgroundColor: cat.color || '#09664F' }]} />
                           <Text style={[styles.legendName, isDark && { color: colors.textPrimary }]} numberOfLines={1}>{cat.name}</Text>
                           <Text style={[styles.legendAmount, isDark && { color: colors.textPrimary }]}>₹{cat.total.toLocaleString('en-IN')}</Text>
                         </View>
@@ -1677,19 +1681,19 @@ export default function DashboardScreen({ navigation, route }) {
               <View style={styles.sectionHeaderRow}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, marginRight: 8 }}>
                   <View style={[styles.widgetBadgeIconBox, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-                    <Ionicons name="sparkles" size={13} color={isDark ? '#3B82F6' : '#2563EB'} />
+                    <Ionicons name="sparkles" size={13} color={isDark ? '#188968' : '#09664F'} />
                   </View>
                   <Text style={[styles.sectionTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Financial Widgets</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                   {Platform.OS === 'android' && (
                     <TouchableOpacity
-                      style={[styles.pinHomePill, isDark && { backgroundColor: 'rgba(37, 99, 235, 0.18)', borderColor: '#3B82F6' }]}
+                      style={[styles.pinHomePill, isDark && { backgroundColor: 'rgba(37, 99, 235, 0.18)', borderColor: '#188968' }]}
                       onPress={() => setWidgetModalVisible(true)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="add" size={12} color={isDark ? '#60A5FA' : '#2563EB'} />
-                      <Text style={[styles.pinHomeText, isDark && { color: '#60A5FA' }]}>Pin</Text>
+                      <Ionicons name="add" size={12} color={isDark ? '#79DAB8' : '#09664F'} />
+                      <Text style={[styles.pinHomeText, isDark && { color: '#79DAB8' }]}>Pin</Text>
                     </TouchableOpacity>
                   )}
                   <View style={[styles.widgetLivePill, isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
@@ -1712,8 +1716,8 @@ export default function DashboardScreen({ navigation, route }) {
                   {/* Header */}
                   <View style={styles.widgetHeaderRow}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF' }]}>
-                        <Ionicons name="calendar-outline" size={18} color="#2563EB" />
+                      <View style={[styles.modernWidgetIcon, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#ECFAF4' }]}>
+                        <Ionicons name="calendar-outline" size={18} color="#09664F" />
                       </View>
                       <View>
                         <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]}>Daily Budget</Text>
@@ -1810,7 +1814,7 @@ export default function DashboardScreen({ navigation, route }) {
                   <Text style={[styles.widgetCardSubtitle, isDark && { color: colors.textSecondary }, { marginTop: 3, marginBottom: 10 }]}>
                     Set your monthly budget or income to unlock daily spending limits.
                   </Text>
-                  <View style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
+                  <View style={{ backgroundColor: '#09664F', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
                     <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Set Budget Now ⚡</Text>
                   </View>
                 </TouchableOpacity>
@@ -1859,7 +1863,7 @@ export default function DashboardScreen({ navigation, route }) {
                   <View style={[styles.modernMetricDivider, isDark && { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]} />
                   <View style={styles.modernMetricCol}>
                     <Text style={[styles.modernMetricCaption, isDark && { color: colors.textSecondary }]}>LEFT TODAY</Text>
-                    <Text style={[styles.modernMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#60A5FA' : '#2563EB') : '#EF4444' }]}>
+                    <Text style={[styles.modernMetricValue, { color: remainingTodayVal > 0 ? (isDark ? '#79DAB8' : '#09664F') : '#EF4444' }]}>
                       ₹{Math.max(0, remainingTodayVal).toLocaleString('en-IN')}
                     </Text>
                   </View>
@@ -2028,8 +2032,8 @@ export default function DashboardScreen({ navigation, route }) {
                   {/* Header */}
                   <View style={styles.widgetHeaderRow}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 32 }}>
-                      <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.18)' : '#EFF6FF' }]}>
-                        <Ionicons name="repeat-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+                      <View style={[styles.widgetIconSquare, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.18)' : '#ECFAF4' }]}>
+                        <Ionicons name="repeat-outline" size={18} color={isDark ? '#188968' : '#09664F'} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.widgetCardTitle, isDark && { color: colors.textPrimary }]} numberOfLines={1}>Recurring Radar</Text>
@@ -2112,7 +2116,7 @@ export default function DashboardScreen({ navigation, route }) {
                           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                           navigation.navigate('Subscriptions');
                         }}
-                        style={[styles.widgetEmptyActionBtn, { backgroundColor: isDark ? colors.primary : '#2563EB' }]}
+                        style={[styles.widgetEmptyActionBtn, { backgroundColor: isDark ? colors.primary : '#09664F' }]}
                         activeOpacity={0.8}
                       >
                         <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
@@ -2187,8 +2191,8 @@ export default function DashboardScreen({ navigation, route }) {
                 style={styles.toolBentoCard}
               >
                 <View style={[styles.toolBentoInner, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' }]}>
-                    <Ionicons name="pie-chart-outline" size={18} color={isDark ? '#3B82F6' : '#2563EB'} />
+                  <View style={[styles.toolBentoIconBox, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#ECFAF4' }]}>
+                    <Ionicons name="pie-chart-outline" size={18} color={isDark ? '#188968' : '#09664F'} />
                   </View>
                   <Text style={[styles.toolBentoTitle, isDark && { color: colors.textPrimary }]}>Analytics</Text>
                   <Text style={[styles.toolBentoSub, isDark && { color: colors.textSecondary }]}>Trends & charts</Text>
@@ -2217,7 +2221,7 @@ export default function DashboardScreen({ navigation, route }) {
                   style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Ionicons name="document-text-outline" size={12} color={isDark ? colors.primary : '#09664F'} style={{ marginRight: 4 }} />
                   <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>PDF</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -2225,7 +2229,7 @@ export default function DashboardScreen({ navigation, route }) {
                   style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Ionicons name="download-outline" size={12} color={isDark ? colors.primary : '#09664F'} style={{ marginRight: 4 }} />
                   <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>CSV</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -2233,7 +2237,7 @@ export default function DashboardScreen({ navigation, route }) {
                   style={[styles.txExportBtn, isDark && { backgroundColor: colors.surface, borderColor: colors.border }]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#2563EB'} style={{ marginRight: 4 }} />
+                  <Ionicons name="code-slash-outline" size={12} color={isDark ? colors.primary : '#09664F'} style={{ marginRight: 4 }} />
                   <Text style={[styles.txExportBtnText, isDark && { color: colors.primary }]}>JSON</Text>
                 </TouchableOpacity>
               </View>
@@ -2298,7 +2302,7 @@ export default function DashboardScreen({ navigation, route }) {
           <View style={[styles.modalContent, isDark && { backgroundColor: colors.surface, borderColor: colors.border }, { maxWidth: 360, padding: 22, borderRadius: 28 }]}>
             {/* Elegant Header Icon */}
             <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: isDark ? 'rgba(37, 99, 235, 0.2)' : 'rgba(37, 99, 235, 0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-              <Ionicons name="wallet-outline" size={26} color="#2563EB" />
+              <Ionicons name="wallet-outline" size={26} color="#09664F" />
             </View>
 
             <Text style={[styles.modalTitle, isDark && { color: colors.textPrimary }, { fontSize: 18, fontWeight: '800', marginBottom: 4 }]}>Set Monthly Budget</Text>
@@ -2314,11 +2318,11 @@ export default function DashboardScreen({ navigation, route }) {
               borderColor: isDark ? 'rgba(37, 99, 235, 0.4)' : 'rgba(37, 99, 235, 0.25)',
               marginBottom: 12,
             }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#2563EB', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#09664F', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
                 Monthly Spending Limit
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={{ fontSize: 28, fontWeight: '800', color: '#2563EB', marginRight: 8 }}>₹</Text>
+                <Text style={{ fontSize: 28, fontWeight: '800', color: '#09664F', marginRight: 8 }}>₹</Text>
                 <TextInput
                   style={{ flex: 1, fontSize: 28, fontWeight: '800', color: isDark ? colors.textPrimary : '#0F172A', padding: 0 }}
                   keyboardType="numeric"
@@ -2390,7 +2394,7 @@ export default function DashboardScreen({ navigation, route }) {
                 <Text style={[styles.modalBtnCancelText, isDark && { color: colors.textSecondary }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalBtn, styles.modalBtnSave, { backgroundColor: '#2563EB' }]}
+                style={[styles.modalBtn, styles.modalBtnSave, { backgroundColor: '#09664F' }]}
                 onPress={handleSaveBudget}
                 activeOpacity={0.85}
               >
@@ -2908,7 +2912,7 @@ function getCategoryBreakdown(expenses) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#09664F',
   },
   scrollContent: {
     paddingBottom: 24,
@@ -2926,14 +2930,13 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  heroGlowCircle: {
+  heroArtwork: {
     position: 'absolute',
-    top: -50,
-    right: -40,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    aspectRatio: 2,
+    opacity: 0.16,
   },
   topHeaderRow: {
     flexDirection: 'row',
@@ -2960,7 +2963,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   heroAvatarText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 18,
     fontWeight: '800',
   },
@@ -3012,7 +3015,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#EF4444',
     borderWidth: 1.5,
-    borderColor: '#2563EB',
+    borderColor: '#09664F',
   },
 
   // ── Hero Centered Balance Block ──
@@ -3381,13 +3384,13 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   forThePeriodPill: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 16,
   },
   forThePeriodText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -3407,7 +3410,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   txExportBtnText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -3495,7 +3498,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.22,
     shadowRadius: 8,
@@ -3547,7 +3550,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   viewAllLink: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -3630,13 +3633,13 @@ const styles = StyleSheet.create({
   aiUnifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   aiUnifiedBadgeText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -3644,13 +3647,13 @@ const styles = StyleSheet.create({
   aiUnifiedChatBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   aiUnifiedChatText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '700',
     marginRight: 3,
@@ -3932,7 +3935,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputPrefix: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 18,
     fontWeight: 'bold',
     marginRight: 8,
@@ -3966,7 +3969,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   modalBtnSave: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#09664F',
   },
   modalBtnSaveText: {
     color: '#FFFFFF',
@@ -4159,13 +4162,13 @@ const styles = StyleSheet.create({
   quickCustomizeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   quickCustomizeText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -4210,7 +4213,7 @@ const styles = StyleSheet.create({
   quickAddCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     borderRadius: 16,
     paddingVertical: 9,
     paddingHorizontal: 16,
@@ -4220,7 +4223,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   quickAddCardText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '700',
     marginLeft: 4,
@@ -4242,7 +4245,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 1,
     borderColor: 'rgba(37, 99, 235, 0.35)',
-    shadowColor: '#2563EB',
+    shadowColor: '#09664F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -4736,7 +4739,7 @@ const styles = StyleSheet.create({
   pinHomePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#ECFAF4',
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -4747,7 +4750,7 @@ const styles = StyleSheet.create({
   pinHomeText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#09664F',
   },
   widgetLivePill: {
     flexDirection: 'row',
@@ -4981,7 +4984,7 @@ const styles = StyleSheet.create({
   widgetHeaderLink: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#09664F',
   },
   subRadarRow: {
     flexDirection: 'row',

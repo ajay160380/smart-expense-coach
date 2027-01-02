@@ -1,0 +1,219 @@
+:root,
+html[data-theme='dark'] {
+  --font: 'DM Sans', sans-serif;
+  --display: var(--font);
+  --primary: #09664f;
+  --primary-d: #06473a;
+  --primary-l: #daefe4;
+  --accent: #0d8967;
+  --chart-line: #078363;
+}
+:root:not([data-theme='dark']) {
+  --bg: #f4f7f3;
+  --surface2: #f6f9f5;
+  --surface3: #e8f1eb;
+  --text: #142f31;
+  --text2: #33524f;
+  --text3: #57716d;
+  --border: #dce7df;
+  --border2: #c6d9cf;
+}
+html[data-theme='dark'] {
+  --bg: #0b1d20;
+  --surface: #132a2d;
+  --surface2: #1a3537;
+  --surface3: #234347;
+  --primary: #7ae5ba;
+  --primary-l: #23473d;
+  --accent: #59cb9a;
+  --chart-line: #59cb9a;
+}
+html body .dash-shell,
+html body .blue-rail {
+  background: #103b34 !important;
+}
+html body .rail-logo {
+  background: #fff !important;
+  box-shadow: none !important;
+}
+html body .dash-stage {
+  background: var(--bg) !important;
+}
+html body .dash-stage .fin-card {
+  background: var(--surface) !important;
+  box-shadow: 0 3px 14px #102d3205 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 22px !important;
+}
+html body .dash-stage .ref-hero-dark {
+  background:
+    linear-gradient(105deg, #073b32 15%, #094438ef 42%, #09443852 80%),
+    linear-gradient(transparent 45%, #073b32e8 78%),
+    url(../images/expense-wallet.webp) right center/cover !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+  color: white;
+}
+html body .ref-hero-dark:before,
+html body .ref-hero-dark:after,
+html body .ref-kpi-card:before,
+html body .ref-kpi-card:after {
+  display: none !important;
+}
+html body .ref-hero-dark #progress-fill {
+  background: #aadfb1 !important;
+}
+html body #dash-page-title {
+  font: 700 30px/1.14 var(--font) !important;
+  letter-spacing: -0.05em;
+}
+html body .dash-stage .ref-kpi-card {
+  justify-content: space-between !important;
+  min-height: 155px;
+  gap: 12px;
+}
+html body .ref-kpi-lbl {
+  font: 600 15px var(--font) !important;
+  color: var(--text2) !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+}
+html body .ref-kpi-val {
+  font-weight: 650 !important;
+  letter-spacing: -0.055em !important;
+}
+html body .dash-stage .add-pill-btn,
+html body .dash-stage .tab.active,
+html body #profile-btn,
+html body .ai-fab-btn,
+html body .floating-dock .add-btn,
+html body .btn-primary {
+  background: #09664f !important;
+  color: white !important;
+  box-shadow: none !important;
+}
+html body .dash-stage .voice-pill-btn,
+html body .dash-stage .ref-csv-btn,
+html body .dash-stage .tip-refresh {
+  color: var(--primary) !important;
+  border-color: var(--border2) !important;
+  background: var(--surface) !important;
+}
+html body .tip-section {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+html body .tip-label {
+  color: var(--primary) !important;
+}
+html body .dash-topbar {
+  box-shadow: none !important;
+}
+html body .card-title-lg {
+  letter-spacing: -0.04em !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 768px) {
+  html body #dash-page-title {
+    font-size: 23px !important;
+  }
+  html body .dash-stage .ref-kpi-card {
+    min-height: 124px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html body .dash-stage .ref-kpi-row .ref-kpi-card.fin-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+html body .dash-stage .ref-kpi-card #safe-progress-fill {
+  background: var(--chart-line) !important;
+}
+html body .tip-section:after,
+html body .tip-section:before {
+  display: none !important;
+}
+html body .blue-rail .rail-btn.active svg {
+  color: var(--primary) !important;
+}
+html body .dash-stage .card {
+  border-radius: 22px !important;
+  box-shadow: none !important;
+}
+@media (max-width: 768px) {
+  html body .ai-fab {
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+  html body .ref-kpi-lbl {
+    font-size: 14px !important;
+  }
+}
+
+html body .overlay .submit-btn:not([style]) {
+  background: #075541 !important;
+  border-radius: 16px !important;
+  color: white !important;
+  box-shadow: none !important;
+}
+html body .overlay .submit-btn:hover {
+  filter: brightness(1.1);
+}
+html[data-theme='dark'] body .dash-shell,
+html[data-theme='dark'] body .blue-rail {
+  background: #09221f !important;
+}
+html body .dash-shell .dash-stage {
+  background: var(--bg) !important;
+}
+
+html body .dash-stage .ref-hero-dark .budget-btn {
+  background: #053f33 !important;
+  color: #fff !important;
+  border: 1px solid #ffffff70 !important;
+}
+
+/* Keep Home, all seven destinations and Logout reachable on small screens. */
+@media (max-width: 768px) {
+  html body .blue-rail {
+    --item-size: clamp(32px, 10.4vw, 46px);
+    gap: 0 !important;
+    padding: 6px 4px !important;
+    justify-content: space-between !important;
+  }
+  html body .blue-rail .rail-nav {
+    flex: 1 1 auto !important;
+    justify-content: space-evenly !important;
+    gap: 0 !important;
+  }
+  html body .blue-rail :is(.rail-bottom, .rail-logo, .rail-btn) {
+    flex: 0 0 var(--item-size) !important;
+    width: var(--item-size) !important;
+    height: var(--item-size) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  html body .rail-btn svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  html body .blue-rail .rail-label,
+  html body .blue-rail .rail-divider {
+    display: none !important;
+  }
+  html body .blue-rail .rail-logo img {
+    width: 85%;
+    height: 85%;
+  }
+}
