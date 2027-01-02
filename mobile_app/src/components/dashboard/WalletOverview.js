@@ -105,19 +105,6 @@ export default function WalletOverview({
           {action('voice', 'Voice expense', 'mic-outline', 0)}
           {action('split', 'Split bill', 'people-outline', 1)}
         </View>
-        <View style={[styles.between, { marginTop: spacious ? 15 : 8, minHeight: 34 }]}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.heading, { color: text }]}>Recent transactions</Text>
-          <TouchableOpacity onPress={onHistory} accessibilityRole="button" hitSlop={8}>
-            <Text style={{ color: isDark ? accent : '#075C33', fontSize: 15 }}>View all</Text>
-          </TouchableOpacity>
-        </View>
-        {recent.map((exp, index) => (
-          <TransactionRow key={exp.id ?? index} compact exp={exp} isDark={isDark} colors={colors}
-            formatDate={formatDate} onPressExpense={onEdit} onDeleteExpense={onDelete} />
-        ))}
-        {!recent.length && <Text style={[styles.empty, { color: text }]}>
-          {stats ? 'No expenses yet' : 'Loading transactions…'}
-        </Text>}
       </View>
     </View>
   );

@@ -253,6 +253,7 @@ function MainTabNavigator() {
   return (
     <Tab.Navigator
       backBehavior="history"
+      tabBar={() => null}
       screenOptions={({ route }) => {
         const routeName = getFocusedRouteNameFromRoute(route);
         // The dashboard renders its own floating dock. All other routes keep their tab bar.
