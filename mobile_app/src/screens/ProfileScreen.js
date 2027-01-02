@@ -506,7 +506,7 @@ export default function ProfileScreen({ navigation }) {
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2563EB" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#09664F" />}
         showsVerticalScrollIndicator={false}
       >
         {/* ── 1. PREMIUM USER IDENTITY PROFILE CARD ── */}
@@ -522,7 +522,7 @@ export default function ProfileScreen({ navigation }) {
                   />
                 ) : (
                   <LinearGradient
-                    colors={['#2563EB', '#1D4ED8', '#1E40AF']}
+                    colors={['#09664F', '#06473A', '#123E36']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.avatarGradient}
@@ -559,8 +559,8 @@ export default function ProfileScreen({ navigation }) {
                 style={[styles.editPillBtn, isDark && styles.editPillBtnDark]}
                 activeOpacity={0.75}
               >
-                <Ionicons name="pencil" size={13} color={isDark ? '#60A5FA' : '#2563EB'} style={{ marginRight: 4 }} />
-                <Text style={[styles.editPillText, isDark && { color: '#60A5FA' }]}>Edit</Text>
+                <Ionicons name="pencil" size={13} color={isDark ? '#79DAB8' : '#09664F'} style={{ marginRight: 4 }} />
+                <Text style={[styles.editPillText, isDark && { color: '#79DAB8' }]}>Edit</Text>
               </TouchableOpacity>
             </View>
 
@@ -640,8 +640,8 @@ export default function ProfileScreen({ navigation }) {
                 {profile?.whatsapp_linked ? 'Active • Log spends by texting "₹150 Chai"' : '1-Tap connect to log spends on WhatsApp'}
               </Text>
             </View>
-            <View style={[styles.waStatusBadge, { backgroundColor: profile?.whatsapp_linked ? 'rgba(37, 211, 102, 0.15)' : 'rgba(37, 99, 235, 0.15)' }]}>
-              <Text style={[styles.waStatusText, { color: profile?.whatsapp_linked ? '#25D366' : '#3B82F6' }]}>
+            <View style={[styles.waStatusBadge, { backgroundColor: profile?.whatsapp_linked ? 'rgba(37, 211, 102, 0.15)' : 'rgba(9, 102, 79, 0.15)' }]}>
+              <Text style={[styles.waStatusText, { color: profile?.whatsapp_linked ? '#25D366' : '#188968' }]}>
                 {profile?.whatsapp_linked ? 'Linked ✓' : 'Connect ›'}
               </Text>
             </View>
@@ -654,11 +654,11 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
             <SettingsRow
               icon="notifications"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Smart Spending Alerts"
               subtitle="Automated morning & night nudges"
               badge="Active"
-              badgeColor="#2563EB"
+              badgeColor="#09664F"
               onPress={() => navigation.navigate('Notifications')}
             />
             <SettingsRow
@@ -672,7 +672,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="phone-portrait"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Magic Shake to Add"
               subtitle="Shake your phone to quickly log expense"
               badge={shakeLevel === 'disabled' || shakeLevel === 'off' ? 'Off' : getShakeText(shakeLevel)}
@@ -682,7 +682,7 @@ export default function ProfileScreen({ navigation }) {
             {Platform.OS === 'android' && (
               <SettingsRow
                 icon="grid"
-                iconColor="#2563EB"
+                iconColor="#09664F"
                 title="Home Screen Widget"
                 subtitle="Live expense & balance glance on home screen"
                 onPress={() => {
@@ -706,7 +706,7 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
             <SettingsRow
               icon={isDark ? "moon" : "sunny"}
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Theme & Appearance"
               subtitle={isDark ? "Dark theme active" : "Light theme active"}
               rightComponent={<ThemeToggle size="small" />}
@@ -723,14 +723,14 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="key-outline"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Change Password"
               subtitle="Update your account password"
               onPress={() => setChangePwVisible(true)}
             />
             <SettingsRow
               icon="phone-portrait-outline"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Active Sessions & Devices"
               subtitle="View signed-in devices or logout all"
               onPress={() => setSessionsVisible(true)}
@@ -758,7 +758,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="sparkles"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Interactive Feature Tour"
               subtitle="Step-by-step walkthrough of features"
               onPress={() => {
@@ -770,7 +770,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="compass"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Welcome Onboarding Intro"
               subtitle="Replay 3D walkthrough & feature slides"
               onPress={() => {
@@ -779,14 +779,14 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="chatbubble-ellipses"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Submit Feedback & Ideas"
               subtitle="Help us improve PaisaMitra"
               onPress={() => setFeedbackVisible(true)}
             />
             <SettingsRow
               icon="globe"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Web Dashboard"
               subtitle="expense-coach-prxm.onrender.com"
               onPress={() => openLink('https://expense-coach-prxm.onrender.com')}
@@ -830,7 +830,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <SettingsRow
               icon="newspaper"
-              iconColor="#2563EB"
+              iconColor="#09664F"
               title="Terms of Service"
               subtitle="Terms of use & financial disclaimer"
               onPress={() => navigation.navigate('Terms')}
@@ -846,7 +846,7 @@ export default function ProfileScreen({ navigation }) {
             <View style={[styles.groupedCard, isDark && styles.groupedCardDark]}>
               <SettingsRow
                 icon="key"
-                iconColor="#2563EB"
+                iconColor="#09664F"
                 title="Admin Panel"
                 subtitle="Manage platform users & database"
                 onPress={() => navigation.navigate('AdminPanel')}
@@ -894,7 +894,7 @@ export default function ProfileScreen({ navigation }) {
             }}
             activeOpacity={0.75}
           >
-            <Ionicons name="code-slash" size={13} color="#2563EB" style={{ marginRight: 6 }} />
+            <Ionicons name="code-slash" size={13} color="#09664F" style={{ marginRight: 6 }} />
             <Text style={[styles.devFooterText, isDark && { color: '#64748B' }]}>
               Crafted with ❤️ by <Text style={styles.devFooterLink}>Ajay Vishwakarma</Text>
             </Text>
@@ -1043,7 +1043,7 @@ export default function ProfileScreen({ navigation }) {
             </View>
             <Text style={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 14, marginBottom: 16 }}>
               We sent a 6-digit confirmation code to{' '}
-              <Text style={{ fontWeight: '700', color: isDark ? '#38BDF8' : '#2563EB' }}>
+              <Text style={{ fontWeight: '700', color: isDark ? '#38BDF8' : '#09664F' }}>
                 {pendingVerifyEmail || profile?.email}
               </Text>
               . Enter it below to verify:
@@ -1077,7 +1077,7 @@ export default function ProfileScreen({ navigation }) {
               }}
               disabled={sendingEmailOtp || emailCooldown > 0}
             >
-              <Text style={{ color: emailCooldown > 0 ? '#94A3B8' : (isDark ? '#60A5FA' : '#2563EB'), fontSize: 14, fontWeight: '700' }}>
+              <Text style={{ color: emailCooldown > 0 ? '#94A3B8' : (isDark ? '#79DAB8' : '#09664F'), fontSize: 14, fontWeight: '700' }}>
                 {sendingEmailOtp ? 'Sending code...' : emailCooldown > 0 ? `Resend OTP in ${emailCooldown}s` : 'Didn’t receive code? Resend OTP'}
               </Text>
             </TouchableOpacity>
@@ -1129,7 +1129,7 @@ export default function ProfileScreen({ navigation }) {
   );
 }
 
-function SettingsRow({ icon, iconColor = '#2563EB', title, subtitle, badge, badgeColor = '#94A3B8', onPress, isLast, danger = false, rightComponent }) {
+function SettingsRow({ icon, iconColor = '#09664F', title, subtitle, badge, badgeColor = '#94A3B8', onPress, isLast, danger = false, rightComponent }) {
   const { isDark } = useTheme();
 
   const handlePress = () => {
@@ -1301,7 +1301,7 @@ const styles = StyleSheet.create({
   profileHandleText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#09664F',
   },
   metaDividerDot: {
     width: 3.5,
@@ -1318,19 +1318,19 @@ const styles = StyleSheet.create({
   editPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+    backgroundColor: 'rgba(9, 102, 79, 0.08)',
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(37, 99, 235, 0.2)',
+    borderColor: 'rgba(9, 102, 79, 0.2)',
   },
   editPillBtnDark: {
-    backgroundColor: 'rgba(37, 99, 235, 0.16)',
+    backgroundColor: 'rgba(9, 102, 79, 0.16)',
     borderColor: 'rgba(96, 165, 250, 0.3)',
   },
   editPillText: {
-    color: '#2563EB',
+    color: '#09664F',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1545,7 +1545,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   devFooterLink: {
-    color: '#2563EB',
+    color: '#09664F',
     fontWeight: '700',
   },
   devMiniLinks: {
@@ -1646,7 +1646,7 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
   },
   submitFeedbackBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#09664F',
     paddingVertical: 14,
     borderRadius: 16,
     alignItems: 'center',

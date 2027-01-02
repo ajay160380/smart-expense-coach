@@ -44,7 +44,7 @@ const CATEGORIES = [
   { key: 'shopping', label: 'Shopping', icon: '🛍️', color: '#EC4899' },
   { key: 'health', label: 'Health', icon: '💊', color: '#10B981' },
   { key: 'entertainment', label: 'Fun', icon: '🎬', color: '#8B5CF6' },
-  { key: 'education', label: 'Education', icon: '📚', color: '#3B82F6' },
+  { key: 'education', label: 'Education', icon: '📚', color: '#188968' },
   { key: 'utilities', label: 'Utilities', icon: '⚡', color: '#EAB308' },
   { key: 'other', label: 'Other', icon: '📦', color: '#64748B' },
 ];
@@ -599,7 +599,7 @@ export default function AddExpenseScreen({ route, navigation }) {
                 title={parseFloat(amount) > 0 ? `Save ₹${parseFloat(amount).toLocaleString('en-IN')} • ${selectedCat.label}` : 'Save Expense'}
                 onPress={handleAddExpense}
                 loading={loading}
-                colors={['#2563EB', '#1D4ED8']}
+                colors={['#09664F', '#06473A']}
                 icon={selectedCat.icon}
               />
             )}
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   rupee: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#09664F',
     marginRight: 6,
     marginTop: 8,
   },

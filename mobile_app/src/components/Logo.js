@@ -4,7 +4,7 @@ import React from 'react';
 import { View, Image, StyleSheet } from 'react-native';
 
 export default function Logo({ size = 1, showText = true, circle = true }) {
-  const s = size; 
+  const s = size;
 
   return (
     <View style={styles.center}>
@@ -21,10 +21,10 @@ export default function Logo({ size = 1, showText = true, circle = true }) {
           elevation: 5,
         } : {}
       ]}>
-        <Image 
-          source={require('../../assets/icon.png')} 
+        <Image
+          source={require('../../assets/wallet-mark.png')}
           resizeMode="contain"
-          style={{ width: 180 * s, height: 180 * s, borderRadius: 90 * s }} 
+          style={{ width: 180 * s, height: 180 * s, borderRadius: 24 * s }}
         />
       </View>
     </View>
